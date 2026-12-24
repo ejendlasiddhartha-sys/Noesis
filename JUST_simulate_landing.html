@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="premium">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JUST simulate</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #0c0b0d;
+      --bg-grad: radial-gradient(ellipse 74% 62% at 52% 46%, #1b1714 0%, #121012 52%, #0c0b0d 88%);
+      --surface: rgba(20, 19, 23, 0.72);
+      --gold: #b69b72;
+      --gold-bright: #d4bc94;
+      --gold-dim: rgba(182, 155, 114, 0.22);
+      --soft-chalk: #ece7df;
+      --muted-sand: #9a9082;
+      --text-muted: rgba(154, 144, 130, 0.62);
+      --border-subtle: rgba(182, 155, 114, 0.14);
+      --border-strong: rgba(182, 155, 114, 0.30);
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+      --font-mono: 'JetBrains Mono', "SF Mono", ui-monospace, monospace;
+      --ease-silk: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg);
+      background-image: var(--bg-grad);
+      color: var(--soft-chalk);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Continuation fade-in veil from index.html transition */
+    .entry-veil {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      pointer-events: none;
+      opacity: 1;
+      background:
+        radial-gradient(ellipse 75% 60% at 50% 45%, rgba(25, 21, 19, 0.52), rgba(12, 11, 13, 0.96));
+      transition: opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body.entered .entry-veil,
+    body.instant-entry .entry-veil {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    /* Warm center glow that slowly fades after entry (and on launch transition) */
+    .ambient-glow {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 1;
+      background:
+        radial-gradient(ellipse 70% 60% at 54% 48%, rgba(182, 155, 114, 0.14), transparent 68%),
+        radial-gradient(circle at 66% 48%, rgba(212, 188, 148, 0.095), transparent 56%),
+        radial-gradient(circle at 24% 52%, rgba(182, 155, 114, 0.04), transparent 50%);
+      animation: glowEnterFade 2.6s var(--ease-silk) forwards;
+      transition: opacity 0.65s var(--ease-silk);
+    }
+
+    /* Noticeable dotted drafting backdrop */
+    .bg-detail {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(circle, rgba(182, 155, 114, 0.16) 1.1px, transparent 1.1px),
+        radial-gradient(circle, rgba(212, 188, 148, 0.085) 0.9px, transparent 0.9px);
+      background-size: 100px 100px, 20px 20px;
+      background-position: 0 0, 0 0;
+      -webkit-mask-image: radial-gradient(ellipse 78% 72% at 56% 50%, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.42) 64%, transparent 96%);
+      mask-image: radial-gradient(ellipse 78% 72% at 56% 50%, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.42) 64%, transparent 96%);
+      transition: opacity 0.65s var(--ease-silk);
+    }
+
+    @keyframes glowEnterFade {
+      0% { opacity: 1; transform: scale(1.04); }
+      100% { opacity: 0.52; transform: scale(1); }
+    }
+
+    body.transitioning .ambient-glow,
+    body.transitioning .bg-detail {
+      animation: none;
+      opacity: 0;
+    }
+
+    /* Full-bleed interactive circuit canvas (clipped to right pane until transition) */
+    #circuitCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: block;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 2;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      opacity: 0.25;
+      transform: scale(1.015);
+      transform-origin: center center;
+      transition: opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body.entered .app-shell,
+    body.instant-entry .app-shell {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    body.instant-entry .app-shell {
+      transition: none;
+    }
+
+    /* Top Navigation Bar */
+    .top-nav {
+      height: 76px;
+      padding: 0 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-subtle);
+      background: rgba(12, 11, 13, 0.45);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      flex-shrink: 0;
+      transition: opacity 0.55s var(--ease-silk), transform 0.55s var(--ease-silk);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--soft-chalk);
+    }
+
+    .brand-word {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 5px;
+    }
+
+    .brand .accent-word {
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 30px;
+    }
+
+    .nav-link {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted-sand);
+      text-decoration: none;
+      transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .nav-link:hover {
+      color: var(--soft-chalk);
+    }
+
+    .nav-link.console {
+      padding: 7px 15px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: rgba(182, 155, 114, 0.06);
+      color: var(--soft-chalk);
+    }
+
+    .nav-link.console:hover {
+      border-color: var(--gold);
+      background: rgba(182, 155, 114, 0.12);
+      box-shadow: 0 0 10px rgba(182, 155, 114, 0.08);
+    }
+
+    /* Main Split Content */
+    .main-content {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr 1.12fr;
+      position: relative;
+    }
+
+    /* Left Hero Column */
+    .hero-section {
+      padding: 48px 48px 48px 56px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      position: relative;
+      z-index: 3;
+      transition: opacity 0.55s var(--ease-silk), transform 0.55s var(--ease-silk);
+    }
+
+    .hero-title {
+      font-size: clamp(32px, 3.6vw, 48px);
+      font-weight: 800;
+      line-height: 1.14;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      color: var(--soft-chalk);
+      margin-bottom: 22px;
+    }
+
+    .hero-description {
+      font-size: 15.5px;
+      line-height: 1.65;
+      color: var(--muted-sand);
+      max-width: 460px;
+      margin-bottom: 38px;
+    }
+
+    .btn-start {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      padding: 14px 26px;
+      border-radius: 8px;
+      border: 1px solid rgba(182, 155, 114, 0.44);
+      background: linear-gradient(135deg, rgba(182, 155, 114, 0.12) 0%, rgba(182, 155, 114, 0.03) 100%);
+      color: var(--soft-chalk);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(182, 155, 114, 0.05), inset 0 1px 0 rgba(236, 231, 223, 0.07);
+      transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, transform 0.22s ease;
+    }
+
+    .btn-start:hover {
+      border-color: var(--gold-bright);
+      background: linear-gradient(135deg, rgba(182, 155, 114, 0.20) 0%, rgba(182, 155, 114, 0.06) 100%);
+      box-shadow: 0 0 16px rgba(182, 155, 114, 0.10), inset 0 1px 0 rgba(236, 231, 223, 0.12);
+      transform: translateY(-1px);
+    }
+
+    .btn-start:active {
+      transform: translateY(1px);
+    }
+
+    .btn-arrow {
+      color: var(--gold-bright);
+      transition: transform 0.22s ease;
+    }
+
+    .btn-start:hover .btn-arrow {
+      transform: translateX(3px);
+    }
+
+    .platform-tag {
+      margin-top: 56px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    /* Right Interactive Circuit Area */
+    .circuit-section {
+      position: relative;
+      border-left: 1px solid var(--border-subtle);
+      cursor: crosshair;
+      transition: border-color 0.5s ease;
+    }
+
+    .circuit-section.pointer-hover {
+      cursor: pointer;
+    }
+
+    .circuit-hud {
+      position: absolute;
+      top: 18px;
+      left: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+      user-select: none;
+      transition: opacity 0.45s var(--ease-silk), transform 0.45s var(--ease-silk);
+    }
+
+    .hud-pill {
+      display: inline-flex;
+      align-items: center;
+      height: 26px;
+      padding: 0 10px;
+      border-radius: 7px;
+      border: 1px solid var(--gold-dim);
+      background: rgba(20, 19, 23, 0.64);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      color: var(--muted-sand);
+    }
+
+    .hud-pill.ok {
+      color: var(--gold-bright);
+      border-color: var(--border-strong);
+    }
+
+    /* Control Panel in Bottom-Right Corner */
+    .control-panel {
+      position: absolute;
+      right: 26px;
+      bottom: 26px;
+      width: 224px;
+      padding: 15px 18px;
+      border-radius: 12px;
+      border: 1px solid var(--gold-dim);
+      background: rgba(20, 19, 23, 0.68);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      z-index: 10;
+      user-select: none;
+      cursor: default;
+      transition: opacity 0.45s var(--ease-silk),
+                  transform 0.45s var(--ease-silk),
+                  border-color 0.25s ease;
+    }
+
+    .control-panel:hover {
+      border-color: rgba(182, 155, 114, 0.36);
+    }
+
+    .panel-title {
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: rgba(154, 144, 130, 0.68);
+      text-transform: uppercase;
+    }
+
+    .switch-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .logic-btn {
+      height: 30px;
+      border-radius: 7px;
+      border: 1px solid var(--gold-dim);
+      background: rgba(182, 155, 114, 0.05);
+      color: var(--muted-sand);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .logic-btn:hover {
+      border-color: var(--gold);
+      color: var(--soft-chalk);
+    }
+
+    .logic-btn.active {
+      background: rgba(182, 155, 114, 0.14);
+      border-color: rgba(212, 188, 148, 0.52);
+      color: var(--gold-bright);
+    }
+
+    .control-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--muted-sand);
+    }
+
+    .control-val {
+      color: var(--gold-bright);
+      font-weight: 600;
+    }
+
+    .control-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 3px;
+      border-radius: 99px;
+      background: rgba(182, 155, 114, 0.18);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .control-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--gold);
+      border: 2px solid var(--bg);
+      box-shadow: 0 0 6px rgba(182, 155, 114, 0.22);
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .control-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.16);
+      background: var(--gold-bright);
+    }
+
+    .control-slider::-moz-range-thumb {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--gold);
+      border: 2px solid var(--bg);
+      cursor: pointer;
+    }
+
+    .telemetry-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 9px;
+      border-top: 1px solid rgba(182, 155, 114, 0.12);
+      font-size: 10.5px;
+      color: rgba(154, 144, 130, 0.78);
+    }
+
+    .telemetry-row strong {
+      color: var(--gold-bright);
+    }
+
+    /* Transition Out State — Syncs Directly Into JUST_simulate.html */
+    body.transitioning .top-nav {
+      opacity: 0;
+      transform: translateY(-18px);
+      pointer-events: none;
+    }
+
+    body.transitioning .hero-section {
+      opacity: 0;
+      transform: translateX(-28px);
+      pointer-events: none;
+    }
+
+    body.transitioning .control-panel,
+    body.transitioning .circuit-hud {
+      opacity: 0;
+      transform: translateY(16px) scale(0.97);
+      pointer-events: none;
+    }
+
+    body.transitioning .circuit-section {
+      border-left-color: transparent;
+      cursor: default;
+    }
+
+    @media (max-width: 900px) {
+      .top-nav {
+        padding: 0 22px;
+        height: 64px;
+      }
+      .nav-links {
+        gap: 16px;
+      }
+      .nav-link:not(.console) {
+        display: none;
+      }
+      .main-content {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 1fr;
+      }
+      .hero-section {
+        padding: 32px 24px 24px;
+      }
+      .platform-tag {
+        margin-top: 24px;
+      }
+      .circuit-section {
+        border-left: none;
+        border-top: 1px solid var(--border-subtle);
+      }
+      .control-panel {
+        right: 16px;
+        bottom: 16px;
+        width: 204px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="entry-veil" id="entryVeil" aria-hidden="true"></div>
+  <div class="ambient-glow"></div>
+  <div class="bg-detail"></div>
+  <canvas id="circuitCanvas"></canvas>
+
+  <div class="app-shell">
+    <header class="top-nav">
+      <div class="brand">
+        <div class="brand-word">
+          <span>JUST</span><span class="accent-word">simulate</span>
+        </div>
+      </div>
+      <nav class="nav-links">
+        <a href="JUST_simulate.html" class="nav-link launch-trigger">Parts Library</a>
+        <a href="JUST_simulate.html" class="nav-link launch-trigger">Logic Analyzer</a>
+        <a href="JUST_simulate.html" class="nav-link launch-trigger">Truth Table</a>
+        <a href="JUST_simulate.html" class="nav-link launch-trigger">Workspace</a>
+        <a href="JUST_simulate.html" class="nav-link console launch-trigger">Launch Studio</a>
+      </nav>
+    </header>
+
+    <main class="main-content">
+      <section class="hero-section">
+        <h1 class="hero-title">
+          Simulate Everything.<br />
+          Just What You Need.
+        </h1>
+        <p class="hero-description">
+          A curated digital &amp; analog circuit studio with 74xx TTL ICs, live 4-state signal probing, logic analyzer waveforms, and truth table synthesis.
+        </p>
+        <a href="JUST_simulate.html" class="btn-start launch-trigger" id="startBtn">
+          <span>Initialize Simulator</span>
+          <span class="btn-arrow">&rarr;</span>
+        </a>
+        <div class="platform-tag">
+          JUST. Digital Circuit Studio &amp; Schematic Engine
+        </div>
+      </section>
+
+      <section class="circuit-section" id="circuitSection">
+        <div class="circuit-hud">
+          <div class="hud-pill">LIVE HALF-ADDER</div>
+          <div class="hud-pill ok">NO CONFLICTS</div>
+        </div>
+
+        <div class="control-panel" id="controlPanel">
+          <div class="panel-title">Interactive Inputs</div>
+          <div class="switch-row">
+            <button type="button" class="logic-btn active" id="btnInA">IN A: 1</button>
+            <button type="button" class="logic-btn" id="btnInB">IN B: 0</button>
+          </div>
+          <div class="control-row">
+            <div class="control-label">
+              <span>Auto Clock</span>
+              <span class="control-val" id="clkVal">OFF</span>
+            </div>
+            <input type="range" class="control-slider" id="clkSlider" min="0" max="4" step="0.5" value="0" />
+          </div>
+          <div class="telemetry-row">
+            <span>SUM: <strong id="sumReadout">1</strong></span>
+            <span>CARRY: <strong id="carryReadout">0</strong></span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const navEntry = performance.getEntriesByType?.('navigation')?.[0];
+      const isBackForward = navEntry?.type === 'back_forward';
+
+      function triggerEntryFade() {
+        if (isBackForward) {
+          document.body.classList.add('instant-entry');
+          return;
+        }
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            document.body.classList.add('entered');
+          });
+        });
+      }
+
+      window.addEventListener('pageshow', (event) => {
+        if (event.persisted || isBackForward) {
+          document.body.classList.add('instant-entry');
+        }
+      });
+
+      triggerEntryFade();
+
+      const canvas = document.getElementById('circuitCanvas');
+      const ctx = canvas.getContext('2d');
+      const circuitSection = document.getElementById('circuitSection');
+      const controlPanel = document.getElementById('controlPanel');
+      const btnInA = document.getElementById('btnInA');
+      const btnInB = document.getElementById('btnInB');
+      const clkSlider = document.getElementById('clkSlider');
+      const clkVal = document.getElementById('clkVal');
+      const sumReadout = document.getElementById('sumReadout');
+      const carryReadout = document.getElementById('carryReadout');
+      const launchTriggers = document.querySelectorAll('.launch-trigger');
+
+      const THEME = {
+        dotGrid: 'rgba(182, 155, 114, 0.15)',
+        dotSubtle: 'rgba(182, 155, 114, 0.085)',
+        gridMajor: 'rgba(212, 188, 148, 0.24)',
+        accent: '#b69b72',
+        wireHigh: '#d4bc94',
+        wireLow: 'rgba(154, 144, 130, 0.28)',
+        compFill: 'rgba(20, 19, 23, 0.96)',
+        compInner: 'rgba(34, 31, 36, 0.55)',
+        compStroke: 'rgba(182, 155, 114, 0.42)',
+        compStrokeActive: '#ece7df',
+        compText: '#ece7df',
+        compSub: '#9a9082',
+        pinFill: '#121114',
+        pinStroke: 'rgba(182, 155, 114, 0.52)'
+      };
+
+      let vw = window.innerWidth;
+      let vh = window.innerHeight;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      let inA = 1;
+      let inB = 0;
+      let animSwA = 1;
+      let animSwB = 0;
+      let clkFreq = 0;
+      let clkAccum = 0;
+      let clkStep = 1;
+
+      const mountTime = performance.now();
+      let lastFrameTime = mountTime;
+      let previewResizePaused = false;
+      let renderFrameId = 0;
+      let simTime = 0;
+
+      let mouseX = -9999;
+      let mouseY = -9999;
+      let hoveredItem = null;
+      let hitboxes = [];
+
+      let isTransitioning = false;
+      let transitionStart = 0;
+      const TRANSITION_DURATION = 950;
+      let transitionStartRect = null;
+
+      function getSimulatorStageRect() {
+        const topbarH = vw <= 640 ? 46 : (vw <= 980 ? 48 : 52);
+        const left = vw > 980 ? 274 : 0;
+        const right = vw > 980 ? vw - 266 : vw;
+        return { left, top: topbarH, right: Math.max(left + 1, right), bottom: vh };
+      }
+
+      function updateSliderFill(slider) {
+        const min = parseFloat(slider.min);
+        const max = parseFloat(slider.max);
+        const val = parseFloat(slider.value);
+        const pct = ((val - min) / (max - min)) * 100;
+        slider.style.background = `linear-gradient(90deg, #b69b72 ${pct}%, rgba(182, 155, 114, 0.18) ${pct}%)`;
+      }
+
+      function syncControls() {
+        const sum = inA ^ inB;
+        const carry = inA & inB;
+        btnInA.textContent = `IN A: ${inA}`;
+        btnInB.textContent = `IN B: ${inB}`;
+        btnInA.classList.toggle('active', inA === 1);
+        btnInB.classList.toggle('active', inB === 1);
+        sumReadout.textContent = sum;
+        carryReadout.textContent = carry;
+      }
+
+      updateSliderFill(clkSlider);
+      syncControls();
+
+      btnInA.addEventListener('click', (e) => { e.stopPropagation(); inA ^= 1; syncControls(); });
+      btnInB.addEventListener('click', (e) => { e.stopPropagation(); inB ^= 1; syncControls(); });
+
+      clkSlider.addEventListener('input', () => {
+        clkFreq = parseFloat(clkSlider.value);
+        clkVal.textContent = clkFreq === 0 ? 'OFF' : `${clkFreq.toFixed(1)} Hz`;
+        updateSliderFill(clkSlider);
+      });
+
+      function resizeCanvas() {
+        vw = window.innerWidth;
+        vh = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(vw * dpr);
+        canvas.height = Math.floor(vh * dpr);
+        canvas.style.width = vw + 'px';
+        canvas.style.height = vh + 'px';
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      circuitSection.addEventListener('mousemove', (e) => {
+        if (isTransitioning || controlPanel.contains(e.target)) {
+          mouseX = -9999; mouseY = -9999; circuitSection.classList.remove('pointer-hover'); return;
+        }
+        mouseX = e.clientX; mouseY = e.clientY;
+      });
+
+      circuitSection.addEventListener('mouseleave', () => {
+        mouseX = -9999; mouseY = -9999; hoveredItem = null; circuitSection.classList.remove('pointer-hover');
+      });
+
+      circuitSection.addEventListener('click', (e) => {
+        if (isTransitioning || controlPanel.contains(e.target)) return;
+        for (const hb of hitboxes) {
+          if (hb.clickable && Math.abs(e.clientX - hb.x) <= hb.hw && Math.abs(e.clientY - hb.y) <= hb.hh) {
+            if (hb.id === 'SWA') inA ^= 1;
+            if (hb.id === 'SWB') inB ^= 1;
+            syncControls(); break;
+          }
+        }
+      });
+
+      function lerp(a, b, t) { return a + (b - a) * t; }
+      function easeInOutCubic(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+      function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+
+      function polyLength(pts) {
+        let len = 0;
+        for (let i = 1; i < pts.length; i++) len += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+        return len;
+      }
+
+      function pointAtLength(pts, dist) {
+        let acc = 0;
+        for (let i = 1; i < pts.length; i++) {
+          const seg = Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+          if (acc + seg >= dist) {
+            const t = seg > 0 ? (dist - acc) / seg : 0;
+            return { x: lerp(pts[i - 1].x, pts[i].x, t), y: lerp(pts[i - 1].y, pts[i].y, t) };
+          }
+          acc += seg;
+        }
+        return pts[pts.length - 1];
+      }
+
+      function drawRoundedWire(pts, isHigh, fade, now, phaseOffset = 0) {
+        if (pts.length < 2) return;
+        ctx.save();
+        ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length - 1; i++) {
+          const prev = pts[i - 1], curr = pts[i], next = pts[i + 1];
+          const r = Math.min(7, Math.hypot(curr.x - prev.x, curr.y - prev.y) * 0.45, Math.hypot(next.x - curr.x, next.y - curr.y) * 0.45);
+          if (r > 0.5) ctx.arcTo(curr.x, curr.y, next.x, next.y, r); else ctx.lineTo(curr.x, curr.y);
+        }
+        ctx.lineTo(pts[pts.length - 1].x, pts[pts.length - 1].y);
+        ctx.globalAlpha = fade;
+        ctx.strokeStyle = isHigh ? THEME.wireHigh : THEME.wireLow;
+        ctx.lineWidth = isHigh ? 1.65 : 1.2; ctx.stroke();
+
+        if (isHigh) {
+          ctx.globalAlpha = 0.34 * fade; ctx.strokeStyle = THEME.compText; ctx.lineWidth = 1.6;
+          ctx.setLineDash([1.6, 12]); ctx.lineDashOffset = -(now * 0.024 + phaseOffset); ctx.stroke(); ctx.setLineDash([]);
+          const totalLen = polyLength(pts);
+          if (totalLen > 16) {
+            const travel = (now * 0.075 + phaseOffset * 3.2) % (totalLen + 44);
+            if (travel <= totalLen) {
+              const p = pointAtLength(pts, travel);
+              ctx.globalAlpha = 0.65 * fade; ctx.beginPath(); ctx.arc(p.x, p.y, 2.2, 0, Math.PI * 2);
+              ctx.fillStyle = THEME.compText; ctx.fill();
+            }
+          }
+        }
+        ctx.restore();
+      }
+
+      function drawPin(x, y, isHigh, fade) {
+        ctx.save(); ctx.globalAlpha = fade; ctx.beginPath(); ctx.arc(x, y, 2.6, 0, Math.PI * 2);
+        ctx.fillStyle = isHigh ? THEME.wireHigh : THEME.pinFill;
+        ctx.strokeStyle = isHigh ? THEME.wireHigh : THEME.pinStroke;
+        ctx.lineWidth = 1.15; ctx.fill(); ctx.stroke(); ctx.restore();
+      }
+
+      function drawSwitch(cx, cy, t, label, isHover, fade) {
+        const w = 54, h = 28;
+        ctx.save(); ctx.globalAlpha = fade; ctx.translate(cx, cy);
+        ctx.beginPath(); ctx.moveTo(w / 2, 0); ctx.lineTo(36, 0);
+        ctx.strokeStyle = t > 0.5 ? THEME.wireHigh : THEME.compStroke; ctx.lineWidth = t > 0.5 ? 1.65 : 1.2; ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, h / 2);
+        ctx.fillStyle = t > 0.5 ? 'rgba(182, 155, 114, 0.12)' : THEME.compFill;
+        ctx.strokeStyle = isHover ? THEME.compStrokeActive : (t > 0.5 ? THEME.wireHigh : THEME.compStroke);
+        ctx.lineWidth = isHover ? 1.7 : 1.3; ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(-11 + t * 22, 0, 9, 0, Math.PI * 2);
+        ctx.fillStyle = t > 0.5 ? THEME.wireHigh : 'rgba(182, 155, 114, 0.42)'; ctx.fill();
+        ctx.fillStyle = THEME.compSub; ctx.font = '600 10.5px "JetBrains Mono", monospace'; ctx.textAlign = 'center';
+        ctx.fillText(label, 0, -h / 2 - 9); ctx.restore();
+        drawPin(cx + 36, cy, t > 0.5, fade);
+      }
+
+      function traceXorBody(hw, hh) {
+        const shift = 6;
+        ctx.beginPath();
+        ctx.moveTo(-hw + shift, -hh);
+        ctx.bezierCurveTo(-2, -hh, hw - 8, -hh * 0.42, hw, 0);
+        ctx.bezierCurveTo(hw - 8, hh * 0.42, -2, hh, -hw + shift, hh);
+        ctx.quadraticCurveTo(-hw + 14 + shift, 0, -hw + shift, -hh);
+        ctx.closePath();
+      }
+
+      function traceAndBody(hw, hh) {
+        ctx.beginPath();
+        ctx.moveTo(-hw, -hh); ctx.lineTo(hw - hh, -hh);
+        ctx.arc(hw - hh, 0, hh, -Math.PI / 2, Math.PI / 2);
+        ctx.lineTo(-hw, hh); ctx.closePath();
+      }
+
+      function drawGate(cx, cy, kind, in1, in2, out, isHover, fade, pulse) {
+        const w = 56, h = 44, hw = w / 2, hh = h / 2;
+        ctx.save(); ctx.globalAlpha = fade; ctx.translate(cx, cy);
+        const pins = [{ x: -38, y: -10, v: in1 }, { x: -38, y: 10, v: in2 }, { x: 38, y: 0, v: out }];
+        for (const p of pins) {
+          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x * 0.64, p.y);
+          ctx.strokeStyle = p.v ? THEME.wireHigh : THEME.compStroke; ctx.lineWidth = p.v ? 1.65 : 1.2; ctx.stroke();
+        }
+        const activeStroke = isHover ? THEME.compStrokeActive : (out ? `rgba(212, 188, 148, ${0.52 + pulse * 0.18})` : THEME.compStroke);
+        ctx.fillStyle = THEME.compFill; ctx.strokeStyle = activeStroke; ctx.lineWidth = isHover ? 1.75 : 1.4;
+        if (kind === 'AND') {
+          traceAndBody(hw, hh); ctx.fill(); ctx.stroke();
+          ctx.save(); ctx.clip(); ctx.strokeStyle = THEME.compInner; ctx.lineWidth = 3; ctx.stroke(); ctx.restore();
+        } else {
+          traceXorBody(hw, hh); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(-hw - 2, -hh); ctx.quadraticCurveTo(-hw + 11, 0, -hw - 2, hh);
+          ctx.strokeStyle = activeStroke; ctx.lineWidth = isHover ? 1.75 : 1.4; ctx.stroke();
+        }
+        ctx.fillStyle = out ? THEME.accent : THEME.compSub; ctx.font = '600 10px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center'; ctx.fillText(kind, 2, -hh - 9); ctx.restore();
+        for (const p of pins) drawPin(cx + p.x, cy + p.y, p.v, fade);
+      }
+
+      function drawLED(cx, cy, val, label, isHover, fade, pulse) {
+        ctx.save(); ctx.globalAlpha = fade; ctx.translate(cx, cy);
+        ctx.beginPath(); ctx.moveTo(-28, 0); ctx.lineTo(-15, 0);
+        ctx.strokeStyle = val ? THEME.wireHigh : THEME.compStroke; ctx.lineWidth = val ? 1.65 : 1.2; ctx.stroke();
+        if (val) {
+          const radius = 21 + pulse * 3.5;
+          const halo = ctx.createRadialGradient(0, 0, 10, 0, 0, radius);
+          halo.addColorStop(0, `rgba(182, 155, 114, ${0.12 + pulse * 0.05})`); halo.addColorStop(1, 'rgba(182, 155, 114, 0)');
+          ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(0, 0, radius, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.beginPath(); ctx.arc(0, 0, 15, 0, Math.PI * 2);
+        if (val) {
+          ctx.fillStyle = THEME.wireHigh; ctx.fill(); ctx.strokeStyle = 'rgba(236, 231, 223, 0.52)'; ctx.lineWidth = 1.1; ctx.stroke();
+        } else {
+          ctx.fillStyle = THEME.compFill; ctx.fill(); ctx.strokeStyle = isHover ? THEME.compStrokeActive : THEME.compStroke; ctx.lineWidth = isHover ? 1.7 : 1.3; ctx.stroke();
+        }
+        ctx.fillStyle = val ? '#121114' : THEME.compSub; ctx.font = '700 10.5px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(val ? '1' : '0', 0, 0.5);
+        ctx.fillStyle = THEME.compSub; ctx.font = '600 10.5px "JetBrains Mono", monospace';
+        ctx.textBaseline = 'alphabetic'; ctx.fillText(label, 0, -23); ctx.restore();
+        drawPin(cx - 28, cy, val, fade);
+      }
+
+      function render(now) {
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
+        lastFrameTime = now; simTime += dt * 1000;
+
+        if (clkFreq > 0 && !isTransitioning) {
+          clkAccum += dt;
+          if (clkAccum >= 1 / clkFreq) {
+            clkAccum = 0; clkStep = (clkStep + 1) & 3;
+            inA = (clkStep >> 1) & 1; inB = clkStep & 1; syncControls();
+          }
+        }
+
+        const damp = 1 - Math.exp(-18 * dt);
+        animSwA += (inA - animSwA) * damp; animSwB += (inB - animSwB) * damp;
+
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, vw, vh);
+
+        const baseRect = isTransitioning ? transitionStartRect : circuitSection.getBoundingClientRect();
+        const targetRect = getSimulatorStageRect();
+
+        let rawP = 0, easeP = 0;
+        if (isTransitioning) {
+          rawP = Math.min(1, (now - transitionStart) / TRANSITION_DURATION);
+          easeP = easeInOutCubic(rawP);
+        }
+
+        const clipLeft = lerp(baseRect.left, targetRect.left, easeP);
+        const clipTop = lerp(baseRect.top, targetRect.top, easeP);
+        const clipRight = lerp(baseRect.right, targetRect.right, easeP);
+        const clipBottom = lerp(baseRect.bottom, targetRect.bottom, easeP);
+        const clipW = Math.max(1, clipRight - clipLeft);
+        const clipH = Math.max(1, clipBottom - clipTop);
+
+        const ox = lerp(baseRect.left + baseRect.width * 0.5, targetRect.left + (targetRect.right - targetRect.left) * 0.5, easeP);
+        const oy = lerp(baseRect.top + baseRect.height * 0.46, targetRect.top + (targetRect.bottom - targetRect.top) * 0.5, easeP);
+
+        const zoom = lerp(1.0, 1.05, easeP);
+        const minorPx = 10 * zoom, majorPx = 100 * zoom;
+        const enterAge = (now - mountTime) / 2600;
+        const enterGlowFactor = lerp(1.0, 0.42, easeOutCubic(Math.min(1, Math.max(0, enterAge))));
+
+        ctx.save(); ctx.beginPath(); ctx.rect(clipLeft, clipTop, clipW, clipH); ctx.clip();
+
+        const poolGrad = ctx.createRadialGradient(ox, oy, 12, ox, oy, Math.max(clipW, clipH) * 0.65);
+        poolGrad.addColorStop(0, `rgba(182, 155, 114, ${lerp(0.11 * enterGlowFactor, 0.032, easeP)})`);
+        poolGrad.addColorStop(0.55, `rgba(182, 155, 114, ${lerp(0.038 * enterGlowFactor, 0.012, easeP)})`);
+        poolGrad.addColorStop(1, 'rgba(182, 155, 114, 0)');
+        ctx.fillStyle = poolGrad; ctx.fillRect(clipLeft, clipTop, clipW, clipH);
+
+        ctx.beginPath();
+        const minIx = Math.floor((clipLeft - ox) / minorPx), maxIx = Math.ceil((clipRight - ox) / minorPx);
+        const minIy = Math.floor((clipTop - oy) / minorPx), maxIy = Math.ceil((clipBottom - oy) / minorPx);
+        for (let ix = minIx; ix <= maxIx; ix++) {
+          const x = ox + ix * minorPx;
+          for (let iy = minIy; iy <= maxIy; iy++) {
+            if (ix % 10 === 0 && iy % 10 === 0) continue;
+            const y = oy + iy * minorPx; ctx.moveTo(x + 1.05, y); ctx.arc(x, y, 1.05, 0, Math.PI * 2);
+          }
+        }
+        ctx.fillStyle = THEME.dotGrid; ctx.fill();
+
+        ctx.beginPath();
+        const startMajX = Math.floor((clipLeft - ox) / majorPx) * majorPx + ox;
+        const startMajY = Math.floor((clipTop - oy) / majorPx) * majorPx + oy;
+        for (let x = startMajX; x <= clipRight; x += majorPx) {
+          for (let y = startMajY; y <= clipBottom; y += majorPx) {
+            ctx.moveTo(x + 1.75, y); ctx.arc(x, y, 1.75, 0, Math.PI * 2);
+          }
+        }
+        ctx.fillStyle = THEME.gridMajor; ctx.fill();
+
+        const circuitFade = isTransitioning ? Math.max(0, 1 - easeOutCubic(Math.min(1, rawP * 1.35))) : 1;
+        if (circuitFade > 0.002) {
+          const sum = inA ^ inB, carry = inA & inB;
+          const pulse = 0.5 + 0.5 * Math.sin(simTime * 0.0032);
+          const spanX = Math.min(clipW * 0.34, 175), spanY = Math.min(clipH * 0.17, 68);
+          const swA = { x: ox - spanX, y: oy - spanY }, swB = { x: ox - spanX, y: oy + spanY };
+          const xorG = { x: ox + 6, y: oy - spanY }, andG = { x: ox + 6, y: oy + spanY };
+          const ledSum = { x: ox + spanX, y: oy - spanY }, ledCry = { x: ox + spanX, y: oy + spanY };
+          const busAX = swA.x + 56, busBX = swB.x + 78, pinEntryX = xorG.x - 38;
+
+          hitboxes = [
+            { id: 'SWA', x: swA.x, y: swA.y, hw: 32, hh: 18, clickable: true, label: `SW A = ${inA ? 'HIGH (1)' : 'LOW (0)'} · Click to toggle` },
+            { id: 'SWB', x: swB.x, y: swB.y, hw: 32, hh: 18, clickable: true, label: `SW B = ${inB ? 'HIGH (1)' : 'LOW (0)'} · Click to toggle` },
+            { id: 'XOR', x: xorG.x, y: xorG.y, hw: 34, hh: 26, clickable: false, label: `XOR Gate · Y = ${sum ? 'HIGH (1)' : 'LOW (0)'}` },
+            { id: 'AND', x: andG.x, y: andG.y, hw: 34, hh: 26, clickable: false, label: `AND Gate · Y = ${carry ? 'HIGH (1)' : 'LOW (0)'}` },
+            { id: 'SUM', x: ledSum.x, y: ledSum.y, hw: 20, hh: 20, clickable: false, label: `LED SUM = ${sum ? 'HIGH (1)' : 'LOW (0)'}` },
+            { id: 'CRY', x: ledCry.x, y: ledCry.y, hw: 20, hh: 20, clickable: false, label: `LED CARRY = ${carry ? 'HIGH (1)' : 'LOW (0)'}` }
+          ];
+
+          hoveredItem = null;
+          if (!isTransitioning) {
+            for (const hb of hitboxes) {
+              if (Math.abs(mouseX - hb.x) <= hb.hw && Math.abs(mouseY - hb.y) <= hb.hh) { hoveredItem = hb; break; }
+            }
+          }
+          circuitSection.classList.toggle('pointer-hover', !!(hoveredItem && hoveredItem.clickable));
+
+          drawRoundedWire([{ x: swA.x + 36, y: swA.y }, { x: busAX, y: swA.y }, { x: busAX, y: xorG.y - 10 }, { x: pinEntryX, y: xorG.y - 10 }], inA === 1, circuitFade, simTime, 0);
+          drawRoundedWire([{ x: busAX, y: swA.y }, { x: busAX, y: andG.y - 10 }, { x: pinEntryX, y: andG.y - 10 }], inA === 1, circuitFade, simTime, 12);
+          drawRoundedWire([{ x: swB.x + 36, y: swB.y }, { x: busBX, y: swB.y }, { x: busBX, y: andG.y + 10 }, { x: pinEntryX, y: andG.y + 10 }], inB === 1, circuitFade, simTime, 6);
+          drawRoundedWire([{ x: busBX, y: swB.y }, { x: busBX, y: xorG.y + 10 }, { x: pinEntryX, y: xorG.y + 10 }], inB === 1, circuitFade, simTime, 18);
+          drawRoundedWire([{ x: xorG.x + 38, y: xorG.y }, { x: ledSum.x - 28, y: ledSum.y }], sum === 1, circuitFade, simTime, 4);
+          drawRoundedWire([{ x: andG.x + 38, y: andG.y }, { x: ledCry.x - 28, y: ledCry.y }], carry === 1, circuitFade, simTime, 14);
+
+          drawSwitch(swA.x, swA.y, animSwA, 'IN A', hoveredItem?.id === 'SWA', circuitFade);
+          drawSwitch(swB.x, swB.y, animSwB, 'IN B', hoveredItem?.id === 'SWB', circuitFade);
+          drawGate(xorG.x, xorG.y, 'XOR', inA, inB, sum, hoveredItem?.id === 'XOR', circuitFade, pulse);
+          drawGate(andG.x, andG.y, 'AND', inA, inB, carry, hoveredItem?.id === 'AND', circuitFade, pulse);
+          drawLED(ledSum.x, ledSum.y, sum, 'SUM', hoveredItem?.id === 'SUM', circuitFade, pulse);
+          drawLED(ledCry.x, ledCry.y, carry, 'CARRY', hoveredItem?.id === 'CRY', circuitFade, pulse);
+        }
+
+        ctx.restore();
+        if (!previewResizePaused) renderFrameId = requestAnimationFrame(render);
+      }
+
+      window.addEventListener('message', (event) => {
+        if (event.source !== window.parent || event.data?.type !== 'just-preview-resize') return;
+        const shouldPause = event.data.resizing === true;
+        if (shouldPause === previewResizePaused) return;
+        previewResizePaused = shouldPause;
+        if (shouldPause) {
+          cancelAnimationFrame(renderFrameId);
+        } else {
+          lastFrameTime = performance.now();
+          renderFrameId = requestAnimationFrame(render);
+        }
+      });
+
+      renderFrameId = requestAnimationFrame(render);
+
+      function startTransition(e) {
+        e.preventDefault();
+        if (isTransitioning) return;
+
+        transitionStartRect = circuitSection.getBoundingClientRect();
+        hoveredItem = null;
+        isTransitioning = true;
+        transitionStart = performance.now();
+        document.body.classList.add('transitioning');
+
+        setTimeout(() => { window.location.href = 'JUST_simulate.html'; }, TRANSITION_DURATION + 40);
+      }
+
+      launchTriggers.forEach(el => el.addEventListener('click', startTransition));
+    })();
+  </script>
+</body>
+</html>

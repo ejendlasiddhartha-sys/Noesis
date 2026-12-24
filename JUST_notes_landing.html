@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="premium">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JUST notes</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #0c0b0d;
+      --bg-grad: radial-gradient(ellipse 74% 62% at 52% 46%, #1b1714 0%, #121012 52%, #0c0b0d 88%);
+      --app-bg-grad: radial-gradient(circle at 50% 35%, #161419 0%, #0c0b0d 80%);
+      --gold: #b69b72;
+      --gold-bright: #d4bc94;
+      --gold-dim: rgba(182, 155, 114, 0.22);
+      --soft-chalk: #ece7df;
+      --muted-sand: #9a9082;
+      --text-muted: rgba(154, 144, 130, 0.62);
+      --border-subtle: rgba(182, 155, 114, 0.14);
+      --border-strong: rgba(182, 155, 114, 0.30);
+      --glass-border: rgba(182, 155, 114, 0.22);
+      --glass-bg: rgba(20, 19, 23, 0.56);
+      --btn-bg: rgba(182, 155, 114, 0.07);
+      --input-bg: rgba(0, 0, 0, 0.30);
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+      --font-mono: 'JetBrains Mono', "SF Mono", ui-monospace, monospace;
+      --ease-silk: cubic-bezier(0.22, 1, 0.36, 1);
+      --transition-ms: 780ms;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg);
+      background-image: var(--bg-grad);
+      color: var(--soft-chalk);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Entry veil (only fades in on initial page load) */
+    .entry-veil {
+      position: fixed;
+      inset: 0;
+      z-index: 9998;
+      pointer-events: none;
+      opacity: 1;
+      background: #0c0b0d;
+      transition: opacity 0.85s var(--ease-silk), visibility 0.85s var(--ease-silk);
+    }
+
+    body.entered .entry-veil,
+    body.instant-entry .entry-veil {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    /* Ambient Glow & Drafting Backdrop */
+    .ambient-glow {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.52;
+      background:
+        radial-gradient(ellipse 70% 60% at 54% 48%, rgba(182, 155, 114, 0.14), transparent 68%),
+        radial-gradient(circle at 66% 48%, rgba(212, 188, 148, 0.095), transparent 56%),
+        radial-gradient(circle at 24% 52%, rgba(182, 155, 114, 0.04), transparent 50%);
+      animation: glowEnterFade 2.2s var(--ease-silk) forwards;
+      transition: opacity 0.6s var(--ease-silk);
+    }
+
+    .bg-detail {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(circle, rgba(182, 155, 114, 0.16) 1.1px, transparent 1.1px),
+        radial-gradient(circle, rgba(212, 188, 148, 0.085) 0.9px, transparent 0.9px);
+      background-size: 100px 100px, 20px 20px;
+      -webkit-mask-image: radial-gradient(ellipse 78% 72% at 56% 50%, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.42) 64%, transparent 96%);
+      mask-image: radial-gradient(ellipse 78% 72% at 56% 50%, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.42) 64%, transparent 96%);
+      transition: opacity 0.6s var(--ease-silk);
+    }
+
+    @keyframes glowEnterFade {
+      0% { opacity: 1; transform: scale(1.04); }
+      100% { opacity: 0.52; transform: scale(1); }
+    }
+
+    body.transitioning .ambient-glow,
+    body.transitioning .bg-detail {
+      animation: none;
+      opacity: 0;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 2;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      opacity: 0;
+      transform: scale(1.015);
+      transition: opacity 0.85s var(--ease-silk), transform 0.85s var(--ease-silk);
+    }
+
+    body.entered .app-shell,
+    body.instant-entry .app-shell {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    body.instant-entry .app-shell {
+      transition: none;
+    }
+
+    /* Top Navigation Bar */
+    .top-nav {
+      height: 76px;
+      padding: 0 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-subtle);
+      background: rgba(12, 11, 13, 0.45);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      flex-shrink: 0;
+      transition: opacity 0.45s var(--ease-silk), transform 0.45s var(--ease-silk);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 5px;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--soft-chalk);
+    }
+
+    .brand .accent-word {
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 30px;
+    }
+
+    .nav-link {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted-sand);
+      text-decoration: none;
+      transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .nav-link:hover {
+      color: var(--soft-chalk);
+    }
+
+    .nav-link.console {
+      padding: 7px 15px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: rgba(182, 155, 114, 0.06);
+      color: var(--soft-chalk);
+    }
+
+    .nav-link.console:hover {
+      border-color: var(--gold);
+      background: rgba(182, 155, 114, 0.12);
+    }
+
+    /* Main Split */
+    .main-content {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr 1.12fr;
+      position: relative;
+    }
+
+    .hero-section {
+      padding: 48px 48px 44px 64px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      position: relative;
+      z-index: 3;
+      transition: opacity 0.45s var(--ease-silk), transform 0.45s var(--ease-silk);
+    }
+
+    .hero-inner {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .hero-title {
+      font-size: clamp(32px, 3.5vw, 48px);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.025em;
+      text-transform: uppercase;
+      color: var(--soft-chalk);
+      margin-bottom: 20px;
+    }
+
+    .hero-title .title-sub {
+      display: block;
+      margin-top: 4px;
+      font-size: clamp(28px, 3.1vw, 40px);
+    }
+
+    .hero-title .gradient-text {
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-image: linear-gradient(135deg, var(--soft-chalk) 0%, var(--gold-bright) 100%);
+    }
+
+    .hero-description {
+      font-size: 15px;
+      line-height: 1.7;
+      color: var(--muted-sand);
+      max-width: 430px;
+      margin-bottom: 34px;
+    }
+
+    .btn-start {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      padding: 14px 26px;
+      border-radius: 8px;
+      border: 1px solid rgba(182, 155, 114, 0.48);
+      background: linear-gradient(135deg, rgba(182, 155, 114, 0.16) 0%, rgba(182, 155, 114, 0.05) 100%);
+      color: var(--soft-chalk);
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.25s ease, border-color 0.25s ease, transform 0.22s var(--ease-silk), box-shadow 0.25s ease;
+    }
+
+    .btn-start:hover {
+      border-color: var(--gold-bright);
+      background: linear-gradient(135deg, rgba(182, 155, 114, 0.26) 0%, rgba(182, 155, 114, 0.09) 100%);
+      box-shadow: 0 0 24px rgba(182, 155, 114, 0.18);
+      transform: translateY(-1.5px);
+    }
+
+    .btn-arrow {
+      color: var(--gold-bright);
+      transition: transform 0.22s ease;
+    }
+
+    .btn-start:hover .btn-arrow {
+      transform: translateX(3px);
+    }
+
+    .platform-tag {
+      margin-top: 48px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    /* Right Preview Stage */
+    .note-section {
+      position: relative;
+      border-left: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+      transition: border-color 0.45s ease;
+    }
+
+    /* Preview Frame holding a scaled 1:1 viewport replica */
+    .preview-box {
+      position: relative;
+      width: 100%;
+      max-width: 600px;
+      border-radius: 16px;
+      border: 1px solid rgba(182, 155, 114, 0.30);
+      background-color: var(--bg);
+      background-image: var(--app-bg-grad);
+      box-shadow:
+        0 26px 64px rgba(0, 0, 0, 0.62),
+        0 0 0 1px rgba(255, 255, 255, 0.03) inset,
+        0 0 36px rgba(182, 155, 114, 0.08);
+      overflow: hidden;
+      cursor: pointer;
+      user-select: none;
+      z-index: 5;
+      transition: transform 0.45s var(--ease-silk), border-color 0.35s ease, box-shadow 0.45s var(--ease-silk);
+    }
+
+    .preview-box:hover {
+      transform: scale(1.016);
+      border-color: rgba(212, 188, 148, 0.65);
+      box-shadow:
+        0 32px 76px rgba(0, 0, 0, 0.72),
+        0 0 48px rgba(182, 155, 114, 0.20);
+    }
+
+    .preview-badge {
+      position: absolute;
+      bottom: 14px;
+      right: 16px;
+      z-index: 20;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(212, 188, 148, 0.42);
+      background: rgba(16, 15, 19, 0.86);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--gold-bright);
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.28s var(--ease-silk), transform 0.28s var(--ease-silk);
+      pointer-events: none;
+    }
+
+    .preview-box:hover .preview-badge {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Full 1:1 replica of JUST_note.html scaled to fit preview-box */
+    .live-stage {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform-origin: top left;
+      background-color: var(--bg);
+      background-image: var(--app-bg-grad);
+      color: var(--soft-chalk);
+      font-family: var(--font-sans);
+      pointer-events: none;
+      overflow: hidden;
+      will-change: transform;
+    }
+
+    .live-stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image: radial-gradient(circle, rgba(182, 155, 114, 0.14) 1px, transparent 1px);
+      background-size: 24px 24px;
+      opacity: 0.30;
+    }
+
+    /* Exact JUST_note.html Topbar (52px) */
+    .jn-topbar {
+      position: relative;
+      z-index: 2;
+      height: 52px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--glass-bg);
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .jn-left, .jn-right {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .jn-brand {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 4px;
+      margin-right: 4px;
+    }
+
+    .jn-brand span { color: var(--gold); }
+
+    .jn-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--glass-border);
+      background: var(--btn-bg);
+      color: var(--soft-chalk);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .jn-btn.primary {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #12100d;
+    }
+
+    .jn-btn svg {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .jn-aa {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+    }
+
+    .jn-aa small { font-size: 10px; opacity: 0.85; }
+
+    .jn-theme-switch {
+      display: inline-grid;
+      grid-template-columns: repeat(4, 34px);
+      align-items: center;
+      padding: 3px;
+      gap: 2px;
+      border-radius: 12px;
+      background: rgba(12, 11, 14, 0.72);
+      border: 1px solid var(--glass-border);
+    }
+
+    .jn-theme-slot {
+      width: 34px;
+      height: 28px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted-sand);
+    }
+
+    .jn-theme-slot.active {
+      background: var(--gold);
+      color: #12100d;
+    }
+
+    .jn-theme-slot svg {
+      width: 15px;
+      height: 15px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Exact JUST_note.html Workspace */
+    .jn-workspace {
+      position: relative;
+      z-index: 2;
+      height: calc(100% - 52px);
+      display: flex;
+    }
+
+    .jn-sidebar {
+      width: 288px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      background: rgba(20, 19, 23, 0.44);
+      border-right: 1px solid var(--glass-border);
+    }
+
+    .jn-side-controls {
+      padding: 10px 10px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .jn-input {
+      width: 100%;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--glass-border);
+      background: var(--input-bg);
+      padding: 0 10px;
+      font-size: 12px;
+      color: var(--muted-sand);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .jn-note-list {
+      flex: 1;
+      padding: 8px 8px 16px;
+      overflow: hidden;
+    }
+
+    .jn-group-label {
+      font: 700 10px/1 var(--font-mono);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted-sand);
+      padding: 10px 6px 5px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .jn-card {
+      padding: 9px 10px;
+      border-radius: 10px;
+      margin-bottom: 4px;
+      border: 1px solid var(--gold);
+      background: rgba(182, 155, 114, 0.14);
+    }
+
+    .jn-card-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--soft-chalk);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .jn-card-meta {
+      font-size: 11px;
+      color: var(--muted-sand);
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .jn-side-footer {
+      padding: 8px 12px;
+      border-top: 1px solid var(--glass-border);
+      font: 10px var(--font-mono);
+      color: var(--muted-sand);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .jn-editor-pane {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .jn-ribbon {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 12px;
+      min-height: 41px;
+      background: var(--glass-bg);
+      border-bottom: 1px solid var(--glass-border);
+      font-size: 12px;
+      color: var(--soft-chalk);
+      overflow: hidden;
+    }
+
+    .jn-rgroup {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding-right: 10px;
+      border-right: 1px solid var(--glass-border);
+      white-space: nowrap;
+    }
+
+    .jn-rgroup:last-child { border-right: none; }
+
+    .jn-rselect {
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 6px;
+      border: 1px solid var(--glass-border);
+      background: var(--input-bg);
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 11.5px;
+    }
+
+    .jn-note-header {
+      padding: 14px 24px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .jn-timestamp {
+      font: 11px var(--font-mono);
+      color: var(--muted-sand);
+      text-align: center;
+    }
+
+    .jn-title {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--soft-chalk);
+    }
+
+    .jn-title.is-placeholder {
+      color: var(--muted-sand);
+      opacity: 0.55;
+    }
+
+    .jn-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .jn-tags-box {
+      width: 320px;
+      max-width: 55%;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--glass-border);
+      background: var(--input-bg);
+      padding: 0 10px;
+      font-size: 12px;
+      color: rgba(154, 144, 130, 0.72);
+      display: flex;
+      align-items: center;
+    }
+
+    .jn-body-wrap {
+      flex: 1;
+      padding: 18px 28px 40px;
+      overflow: hidden;
+    }
+
+    .jn-body {
+      max-width: 900px;
+      margin: 0 auto;
+      font-size: 15px;
+      line-height: 1.7;
+      color: var(--soft-chalk);
+    }
+
+    .jn-body.is-placeholder {
+      color: var(--muted-sand);
+      opacity: 0.5;
+    }
+
+    .jn-statusbar {
+      height: 30px;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--glass-border);
+      font: 11px var(--font-mono);
+      color: var(--muted-sand);
+      background: rgba(20, 19, 23, 0.25);
+    }
+
+    /* Seamless Full-Screen Expansion Layer */
+    .transition-portal {
+      position: fixed;
+      z-index: 10000;
+      overflow: hidden;
+      pointer-events: none;
+      background-color: var(--bg);
+      background-image: var(--app-bg-grad);
+      will-change: top, left, width, height, border-radius;
+      transition:
+        top var(--transition-ms) var(--ease-silk),
+        left var(--transition-ms) var(--ease-silk),
+        width var(--transition-ms) var(--ease-silk),
+        height var(--transition-ms) var(--ease-silk),
+        border-radius var(--transition-ms) var(--ease-silk),
+        border-color var(--transition-ms) var(--ease-silk),
+        box-shadow var(--transition-ms) var(--ease-silk);
+    }
+
+    .transition-portal .live-stage {
+      transition: transform var(--transition-ms) var(--ease-silk);
+    }
+
+    .transition-portal .preview-badge {
+      opacity: 0 !important;
+    }
+
+    body.transitioning .top-nav {
+      opacity: 0;
+      transform: translateY(-16px);
+      pointer-events: none;
+    }
+
+    body.transitioning .hero-section {
+      opacity: 0;
+      transform: translateX(-24px);
+      pointer-events: none;
+    }
+
+    body.transitioning .note-section {
+      border-left-color: transparent;
+    }
+
+    @media (max-width: 900px) {
+      .top-nav { padding: 0 22px; height: 64px; }
+      .nav-links { gap: 16px; }
+      .nav-link:not(.console) { display: none; }
+      .main-content { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+      .hero-section { padding: 32px 24px 20px; }
+      .hero-inner { max-width: 100%; }
+      .hero-description { margin-bottom: 24px; }
+      .platform-tag { margin-top: 20px; }
+      .note-section { border-left: none; border-top: 1px solid var(--border-subtle); padding: 24px; }
+      .preview-box { max-width: 460px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .entry-veil, .app-shell, .ambient-glow, .transition-portal, .transition-portal .live-stage {
+        transition-duration: 120ms !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="entry-veil" id="entryVeil" aria-hidden="true"></div>
+  <div class="ambient-glow"></div>
+  <div class="bg-detail"></div>
+
+  <div class="app-shell">
+    <header class="top-nav">
+      <div class="brand">
+        <span>JUST</span><span class="accent-word">notes</span>
+      </div>
+      <nav class="nav-links">
+        <a href="JUST_note.html" class="nav-link launch-trigger">Editor</a>
+        <a href="JUST_note.html" class="nav-link launch-trigger">Markdown</a>
+        <a href="JUST_note.html" class="nav-link launch-trigger">Sketch</a>
+        <a href="JUST_note.html" class="nav-link launch-trigger">Themes</a>
+        <a href="JUST_note.html" class="nav-link console launch-trigger">Launch Studio</a>
+      </nav>
+    </header>
+
+    <main class="main-content">
+      <section class="hero-section">
+        <div class="hero-inner">
+          <h1 class="hero-title">
+            Write Clearly.
+            <span class="title-sub"><span class="gradient-text">Just What You Need.</span></span>
+          </h1>
+          <p class="hero-description">
+            A curated local-first note studio with liquid glass themes, rich formatting, inline checklists, sketch markup, and distraction-free Markdown preview.
+          </p>
+          <a href="JUST_note.html" class="btn-start launch-trigger" id="startBtn">
+            <span>Initialize Notes</span>
+            <span class="btn-arrow">&rarr;</span>
+          </a>
+        </div>
+        <div class="platform-tag">
+          JUST. Notes Studio &amp; Rich Editor
+        </div>
+      </section>
+
+      <section class="note-section" id="noteSection">
+        <div class="preview-box" id="previewBox" role="button" tabindex="0" aria-label="Enter JUST notes">
+          <div class="preview-badge" aria-hidden="true">Click to enter JUST notes &#x2197;</div>
+
+          <!-- Pixel-accurate 1:1 viewport replica of JUST_note.html -->
+          <div class="live-stage" id="liveStage" aria-hidden="true">
+            <div class="jn-topbar">
+              <div class="jn-left">
+                <div class="jn-brand">JUST <span>notes</span></div>
+                <div class="jn-btn">
+                  <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg>
+                </div>
+                <div class="jn-btn primary">
+                  <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                </div>
+                <div class="jn-btn"><span class="jn-aa">A<small>a</small></span></div>
+              </div>
+              <div class="jn-right">
+                <div class="jn-btn">
+                  <svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 19h14"/></svg>
+                </div>
+                <div class="jn-theme-switch">
+                  <div class="jn-theme-slot"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M4.93 4.93l1.56 1.56M17.51 17.51l1.56 1.56M2 12h2.2M19.8 12H22"/></svg></div>
+                  <div class="jn-theme-slot"><svg viewBox="0 0 24 24"><path d="M20.3 15.2A8.5 8.5 0 0 1 8.8 3.7a8.5 8.5 0 1 0 11.5 11.5Z"/></svg></div>
+                  <div class="jn-theme-slot active"><svg viewBox="0 0 24 24"><path d="m12 3 2.1 4.9L19 10l-4.9 2.1L12 17l-2.1-4.9L5 10l4.9-2.1L12 3Z"/></svg></div>
+                  <div class="jn-theme-slot"><svg viewBox="0 0 24 24"><path d="m13 2-8.5 11h7l-1 9L19 11h-7l1-9Z"/></svg></div>
+                </div>
+                <div class="jn-btn">
+                  <svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
+                </div>
+              </div>
+            </div>
+
+            <div class="jn-workspace">
+              <div class="jn-sidebar">
+                <div class="jn-side-controls">
+                  <div class="jn-input">Search title, body, or tag…</div>
+                  <div class="jn-input"><span>All tags</span><span>▾</span></div>
+                </div>
+                <div class="jn-note-list">
+                  <div class="jn-group-label"><span id="repGroup">TODAY</span><span id="repGroupCount">1</span></div>
+                  <div class="jn-card">
+                    <div class="jn-card-title" id="repCardTitle">Untitled</div>
+                    <div class="jn-card-meta" id="repCardMeta">21 Dec · No additional text</div>
+                  </div>
+                </div>
+                <div class="jn-side-footer">
+                  <span id="repNoteCount">1 note</span>
+                  <span>LOCAL</span>
+                </div>
+              </div>
+
+              <div class="jn-editor-pane">
+                <div class="jn-ribbon">
+                  <div class="jn-rgroup"><span>↶</span><span>↷</span></div>
+                  <div class="jn-rgroup">
+                    <span class="jn-rselect">Inter <span>▾</span></span>
+                    <span class="jn-rselect">15 <span>▾</span></span>
+                    <span>A+</span><span>A-</span>
+                  </div>
+                  <div class="jn-rgroup">
+                    <strong>B</strong><em>I</em><u>U</u><s>S</s>
+                  </div>
+                  <div class="jn-rgroup"><span>•</span><span>1.</span><span>☑</span></div>
+                  <div class="jn-rgroup">
+                    <span class="jn-rselect">1.7 <span>▾</span></span>
+                    <span>⊞</span><span>📎</span><span>✎</span>
+                  </div>
+                </div>
+
+                <div class="jn-note-header">
+                  <div class="jn-timestamp" id="repTimestamp">21 December 2026 at 19:50</div>
+                  <div class="jn-title is-placeholder" id="repTitle">Note title…</div>
+                  <div class="jn-meta-row">
+                    <div class="jn-tags-box" id="repTags">Tags (comma-separated, e.g. work, math)</div>
+                    <div class="jn-right">
+                      <div class="jn-btn"><svg viewBox="0 0 24 24"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/></svg></div>
+                      <div class="jn-btn"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></div>
+                      <div class="jn-btn"><svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M5.5 7l1 13h11l1-13"/><path d="M9 7V4h6v3"/></svg></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="jn-body-wrap">
+                  <div class="jn-body is-placeholder" id="repBody">Start writing…</div>
+                </div>
+
+                <div class="jn-statusbar">
+                  <span>Saved</span>
+                  <span id="repStats">0 words · 0 chars</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const TRANSITION_MS = 780;
+      const previewBox = document.getElementById('previewBox');
+      const liveStage = document.getElementById('liveStage');
+      const launchTriggers = document.querySelectorAll('.launch-trigger');
+      let isTransitioning = false;
+      let currentFitScale = 0.4;
+
+      const navEntry = performance.getEntriesByType?.('navigation')?.[0];
+      const isBackForward = navEntry?.type === 'back_forward';
+
+      /* Sync preview with user's actual localStorage notes if available */
+      function hydratePreviewFromStorage() {
+        try {
+          const raw = JSON.parse(localStorage.getItem('just-notes-v5') || '[]');
+          if (!Array.isArray(raw) || !raw.length) return;
+          const note = raw[0];
+          const tmp = document.createElement('div');
+          tmp.innerHTML = note.body || '';
+          const text = (tmp.textContent || '').replace(/\s+/g, ' ').trim();
+          const words = text ? text.split(/\s+/).length : 0;
+
+          document.getElementById('repNoteCount').textContent = `${raw.length} ${raw.length === 1 ? 'note' : 'notes'}`;
+          document.getElementById('repGroupCount').textContent = String(raw.length);
+          document.getElementById('repCardTitle').textContent = note.title || 'Untitled';
+          const dt = new Date(note.updatedAt || Date.now()).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+          document.getElementById('repCardMeta').textContent = `${dt} · ${text.slice(0, 36) || 'No additional text'}`;
+          document.getElementById('repTimestamp').textContent = new Date(note.updatedAt || Date.now()).toLocaleString(undefined, {
+            day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit'
+          });
+
+          const titleEl = document.getElementById('repTitle');
+          if (note.title) {
+            titleEl.textContent = note.title;
+            titleEl.classList.remove('is-placeholder');
+          }
+          if (Array.isArray(note.tags) && note.tags.length) {
+            document.getElementById('repTags').textContent = note.tags.join(', ');
+          }
+          const bodyEl = document.getElementById('repBody');
+          if (text) {
+            bodyEl.textContent = text.slice(0, 260);
+            bodyEl.classList.remove('is-placeholder');
+          }
+          document.getElementById('repStats').textContent = `${words} words · ${text.length} chars`;
+        } catch {}
+      }
+
+      /* Match preview-box aspect ratio to exact viewport so expansion is 1:1 distortion-free */
+      function syncStageScale() {
+        if (!previewBox || !liveStage || isTransitioning) return;
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const boxW = previewBox.clientWidth || 560;
+        const boxH = Math.round(boxW * (vh / vw));
+
+        previewBox.style.height = `${boxH}px`;
+        liveStage.style.width = `${vw}px`;
+        liveStage.style.height = `${vh}px`;
+
+        currentFitScale = boxW / vw;
+        liveStage.style.transform = `scale(${currentFitScale})`;
+      }
+
+      function cleanupTransition() {
+        document.body.classList.remove('transitioning');
+        const portal = document.getElementById('transitionPortal');
+        if (portal) portal.remove();
+        if (previewBox) previewBox.style.visibility = '';
+        isTransitioning = false;
+        syncStageScale();
+      }
+
+      function triggerEntryFade() {
+        if (isBackForward) {
+          document.body.classList.add('instant-entry');
+          return;
+        }
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            document.body.classList.add('entered');
+          });
+        });
+      }
+
+      window.addEventListener('pageshow', (event) => {
+        if (event.persisted || isBackForward) {
+          cleanupTransition();
+          document.body.classList.add('instant-entry');
+        }
+      });
+
+      window.addEventListener('resize', syncStageScale);
+
+      hydratePreviewFromStorage();
+      syncStageScale();
+      triggerEntryFade();
+
+      function startTransition(e) {
+        if (e) e.preventDefault();
+        if (isTransitioning || !previewBox) return;
+
+        const targetHref = (e?.currentTarget?.getAttribute('href')) || 'JUST_note.html';
+        isTransitioning = true;
+
+        const rect = previewBox.getBoundingClientRect();
+
+        // Clone preview box into a fixed portal layer at its exact starting rect
+        const portal = previewBox.cloneNode(true);
+        portal.id = 'transitionPortal';
+        portal.className = 'preview-box transition-portal';
+        portal.style.top = `${rect.top}px`;
+        portal.style.left = `${rect.left}px`;
+        portal.style.width = `${rect.width}px`;
+        portal.style.height = `${rect.height}px`;
+        portal.style.maxWidth = 'none';
+        portal.style.transform = 'none';
+
+        const portalStage = portal.querySelector('.live-stage');
+        portalStage.style.transform = `scale(${currentFitScale})`;
+
+        document.body.appendChild(portal);
+        previewBox.style.visibility = 'hidden';
+        document.body.classList.add('transitioning');
+
+        // Force layout commit before starting the dual container + inner-scale transition
+        void portal.offsetWidth;
+
+        requestAnimationFrame(() => {
+          portal.style.top = '0px';
+          portal.style.left = '0px';
+          portal.style.width = '100vw';
+          portal.style.height = '100vh';
+          portal.style.borderRadius = '0px';
+          portal.style.borderColor = 'transparent';
+          portal.style.boxShadow = 'none';
+          portalStage.style.transform = 'scale(1)';
+        });
+
+        window.setTimeout(() => {
+          window.location.href = targetHref;
+        }, TRANSITION_MS + 20);
+      }
+
+      if (previewBox) {
+        previewBox.addEventListener('click', startTransition);
+        previewBox.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            startTransition(e);
+          }
+        });
+      }
+
+      launchTriggers.forEach((el) => {
+        el.addEventListener('click', startTransition);
+      });
+    })();
+  </script>
+</body>
+</html>

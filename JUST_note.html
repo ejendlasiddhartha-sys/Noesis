@@ -1,0 +1,1714 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="premium">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0c0b0d" />
+  <title>JUST notes</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Lato:wght@400;700&family=Lora:ital,wght@0,400;0,600;1,400&family=Manrope:wght@400;500;600;700&family=Merriweather:wght@400;700&family=Montserrat:wght@400;500;600;700&family=Nunito:wght@400;600;700&family=Open+Sans:wght@400;600;700&family=Playfair+Display:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&family=Roboto:wght@400;500;700&family=Source+Serif+4:wght@400;600;700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --glass-opacity: 0.22;
+      --glass-blur: 14px;
+      --btn-glass-alpha: 0.16;
+      --btn-tint-alpha: 0.26;
+      --bg-opacity: 0.85;
+      --glow-mult: 0.6;
+      --radius-lg: 16px;
+      --radius-md: 11px;
+      --radius-sm: 8px;
+      --header-h: 52px;
+      --sidebar-w: 288px;
+      --custom-w: 304px;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, monospace;
+      --ease-silk: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
+      --grain-svg: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.065'/%3E%3C/svg%3E");
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #101012;
+      --bg-grad: radial-gradient(circle at 50% 32%, #1a1a1e 0%, #101012 78%);
+      --glass-rgb: 22, 22, 25;
+      --glass-border: rgba(255, 255, 255, 0.10);
+      --glass-highlight: rgba(255, 255, 255, 0.08);
+      --text: #f2f2f3;
+      --text-muted: #9a9aa2;
+      --accent: #d4d4d8;
+      --accent-rgb: 212, 212, 216;
+      --accent-text: #111113;
+      --btn-bg: rgba(255, 255, 255, 0.05);
+      --btn-hover: rgba(255, 255, 255, 0.11);
+      --input-bg: rgba(0, 0, 0, 0.28);
+      --slider-track: rgba(255, 255, 255, 0.14);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.16);
+      --bg-scrim: rgba(12, 12, 14, 0.58);
+      --texture-opacity: 0.9;
+    }
+
+    [data-theme="light"] {
+      color-scheme: light;
+      --bg: #f5f7fb;
+      --bg-grad: radial-gradient(circle at 50% 35%, #ffffff 0%, #eff3f9 82%);
+      --glass-rgb: 255, 255, 255;
+      --glass-border: rgba(15, 23, 42, 0.11);
+      --glass-highlight: rgba(255, 255, 255, 0.85);
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --accent: #2f74ff;
+      --accent-rgb: 47, 116, 255;
+      --accent-text: #ffffff;
+      --btn-bg: rgba(15, 23, 42, 0.045);
+      --btn-hover: rgba(15, 23, 42, 0.09);
+      --input-bg: rgba(15, 23, 42, 0.04);
+      --slider-track: rgba(15, 23, 42, 0.13);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.12);
+      --bg-scrim: rgba(245, 247, 251, 0.54);
+      --texture-opacity: 0.55;
+    }
+
+    [data-theme="premium"] {
+      color-scheme: dark;
+      --bg: #0c0b0d;
+      --bg-grad: radial-gradient(circle at 50% 35%, #161419 0%, #0c0b0d 80%);
+      --glass-rgb: 20, 19, 23;
+      --glass-border: rgba(182, 155, 114, 0.22);
+      --glass-highlight: rgba(196, 173, 136, 0.10);
+      --text: #ece7df;
+      --text-muted: #9a9082;
+      --accent: #b69b72;
+      --accent-rgb: 182, 155, 114;
+      --accent-text: #12100d;
+      --btn-bg: rgba(182, 155, 114, 0.07);
+      --btn-hover: rgba(182, 155, 114, 0.15);
+      --input-bg: rgba(0, 0, 0, 0.30);
+      --slider-track: rgba(182, 155, 114, 0.18);
+      --danger: #d47a7a;
+      --danger-soft: rgba(212, 122, 122, 0.16);
+      --bg-scrim: rgba(4, 4, 6, 0.58);
+      --texture-opacity: 0.85;
+    }
+
+    [data-theme="neon"] {
+      color-scheme: dark;
+      --bg: #02060a;
+      --bg-grad: radial-gradient(circle at 50% 42%, #05131c 0%, #02060a 78%);
+      --glass-rgb: 5, 20, 28;
+      --glass-border: rgba(0, 238, 255, 0.24);
+      --glass-highlight: rgba(0, 238, 255, 0.14);
+      --text: #e6fcff;
+      --text-muted: #6ea9b5;
+      --accent: #00e8ff;
+      --accent-rgb: 0, 232, 255;
+      --accent-text: #021318;
+      --btn-bg: rgba(0, 232, 255, 0.07);
+      --btn-hover: rgba(0, 232, 255, 0.15);
+      --input-bg: rgba(0, 10, 15, 0.45);
+      --slider-track: rgba(0, 232, 255, 0.18);
+      --danger: #ff5c8d;
+      --danger-soft: rgba(255, 92, 141, 0.16);
+      --bg-scrim: rgba(2, 6, 10, 0.58);
+      --texture-opacity: 0.65;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; overflow: hidden; }
+    body {
+      position: relative;
+      font-family: var(--sans);
+      background: var(--bg);
+      background-image: var(--bg-grad);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.45s var(--ease-silk), color 0.3s ease;
+    }
+    body.is-resizing, body.is-resizing * { cursor: col-resize !important; user-select: none !important; }
+
+    .bg-stage {
+      position: fixed; inset: 0; z-index: -3; pointer-events: none; overflow: hidden;
+      opacity: var(--bg-opacity); transition: opacity 0.25s var(--ease-silk);
+    }
+    .bg-layer {
+      position: absolute; inset: -3%;
+      background-position: center; background-repeat: no-repeat; background-size: cover;
+      opacity: 0; transform: scale(1.05);
+      transition: opacity 0.72s var(--ease-silk), transform 0.95s var(--ease-silk);
+      will-change: opacity, transform;
+    }
+    .bg-layer.is-active { opacity: 1; transform: scale(1); }
+    .bg-layer.is-exiting { opacity: 0; transform: scale(0.97); }
+
+    body::before {
+      content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
+      background-image:
+        radial-gradient(circle, rgba(var(--accent-rgb), 0.14) 1px, transparent 1px),
+        linear-gradient(45deg, rgba(var(--accent-rgb), 0.03) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(var(--accent-rgb), 0.03) 25%, transparent 25%);
+      background-size: 24px 24px, 12px 12px, 12px 12px;
+      background-position: 0 0, 0 0, 0 6px;
+      opacity: calc(0.36 * var(--texture-opacity));
+      transition: opacity 0.4s ease;
+    }
+    body::after {
+      content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+      background-image: var(--grain-svg);
+      background-size: 180px 180px;
+      opacity: var(--texture-opacity);
+      mix-blend-mode: overlay;
+    }
+    body.has-custom-background::before { opacity: 0.12; }
+
+    .bg-scrim {
+      position: fixed; inset: 0; z-index: -1; pointer-events: none;
+      background: var(--bg-scrim); opacity: 0;
+      transition: opacity 0.65s var(--ease-silk), background 0.35s ease;
+    }
+    body.has-custom-background .bg-scrim { opacity: 1; }
+
+    .glass {
+      background: rgba(var(--glass-rgb), calc(var(--glass-opacity) + 0.34));
+      backdrop-filter: blur(var(--glass-blur));
+      -webkit-backdrop-filter: blur(var(--glass-blur));
+      border: 1px solid var(--glass-border);
+    }
+    body.liquid-glass .glass {
+      background: linear-gradient(145deg,
+        rgba(var(--glass-rgb), calc(var(--glass-opacity) + 0.22)) 0%,
+        rgba(var(--glass-rgb), calc(var(--glass-opacity) + 0.06)) 100%);
+      backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+      box-shadow: inset 0 1px 0 var(--glass-highlight);
+    }
+
+    body.has-custom-background.custom-img-glass .icon-btn,
+    body.has-custom-background.custom-img-glass .theme-switch {
+      background: rgba(255, 255, 255, var(--btn-glass-alpha));
+      border-color: rgba(255, 255, 255, calc(var(--btn-glass-alpha) + 0.14));
+      backdrop-filter: blur(var(--glass-blur)) saturate(165%);
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(165%);
+    }
+    body.has-custom-background.custom-img-glass .icon-btn.primary {
+      background: rgba(255, 255, 255, calc(var(--btn-glass-alpha) + 0.16));
+      border-color: rgba(255, 255, 255, 0.45);
+      color: #ffffff;
+    }
+    body.has-custom-background.custom-img-tinted .icon-btn,
+    body.has-custom-background.custom-img-tinted .theme-switch {
+      background: rgba(var(--accent-rgb), var(--btn-tint-alpha));
+      border-color: rgba(var(--accent-rgb), calc(var(--btn-tint-alpha) + 0.22));
+      backdrop-filter: blur(var(--glass-blur)) saturate(165%);
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(165%);
+    }
+
+    button, input, select { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+
+    /* ================= MINIMAL TOP BAR ================= */
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; height: var(--header-h);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 14px; gap: 8px; z-index: 40;
+      border-top: none; border-left: none; border-right: none; border-radius: 0;
+    }
+    .top-left, .top-right { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+    .brand {
+      font-size: 16px; font-weight: 700; letter-spacing: -0.02em;
+      display: inline-flex; align-items: baseline; gap: 4px; margin-right: 4px; white-space: nowrap;
+    }
+    .brand span { color: var(--accent); }
+
+    .icon-btn {
+      width: 34px; height: 34px; border-radius: 9px;
+      border: 1px solid var(--glass-border); background: var(--btn-bg); color: var(--text);
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: background 0.18s var(--ease-silk), border-color 0.18s var(--ease-silk), color 0.18s var(--ease-silk), transform 0.22s var(--ease-spring);
+      padding: 0; flex-shrink: 0;
+    }
+    .icon-btn:hover { background: var(--btn-hover); border-color: var(--accent); color: var(--accent); transform: translateY(-1px); }
+    .icon-btn:active { transform: scale(0.95); }
+    .icon-btn.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+    .icon-btn.primary:hover { opacity: 0.94; color: var(--accent-text); }
+    .icon-btn.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+    .icon-btn.danger:hover { color: var(--danger); border-color: var(--danger); background: var(--danger-soft); }
+    .icon-btn svg {
+      width: 16px; height: 16px; fill: none; stroke: currentColor;
+      stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; display: block;
+    }
+    .aa-glyph {
+      font-size: 13px; font-weight: 700; letter-spacing: -0.04em; line-height: 1;
+      display: inline-flex; align-items: baseline;
+    }
+    .aa-glyph small { font-size: 10px; font-weight: 600; opacity: 0.85; }
+
+    .theme-switch {
+      position: relative; display: inline-grid; grid-template-columns: repeat(4, 34px);
+      align-items: center; padding: 3px; gap: 2px; border-radius: 12px;
+      background: rgba(12, 11, 14, 0.72); border: 1px solid var(--glass-border);
+    }
+    .theme-indicator {
+      position: absolute; top: 3px; left: 3px; width: 34px; height: 28px;
+      border-radius: 9px; background: var(--accent);
+      transform: translateX(calc(var(--theme-idx, 2) * 36px));
+      transition: transform 0.36s var(--ease-spring), background 0.25s ease;
+      pointer-events: none; will-change: transform;
+    }
+    .theme-btn {
+      position: relative; z-index: 1; width: 34px; height: 28px;
+      border: 0; background: transparent; color: var(--text-muted);
+      display: inline-flex; align-items: center; justify-content: center; border-radius: 9px; padding: 0;
+      transition: color 0.2s ease, transform 0.2s var(--ease-spring);
+    }
+    .theme-btn:hover { color: var(--text); }
+    .theme-btn:active { transform: scale(0.92); }
+    .theme-btn.active { color: var(--accent-text); }
+    .theme-btn svg {
+      width: 15px; height: 15px; fill: none; stroke: currentColor;
+      stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; display: block;
+    }
+
+    [data-theme="neon"] .icon-btn.primary,
+    [data-theme="neon"] .theme-indicator {
+      box-shadow: 0 0 calc(10px * var(--glow-mult)) rgba(var(--accent-rgb), 0.72);
+    }
+
+    .export-wrap { position: relative; }
+    .export-menu {
+      position: absolute; top: calc(100% + 8px); right: 0; width: 186px;
+      border-radius: 12px; padding: 6px; display: flex; flex-direction: column; gap: 4px; z-index: 60;
+      background: rgba(var(--glass-rgb), 0.96) !important;
+      backdrop-filter: blur(20px) saturate(140%) !important;
+      -webkit-backdrop-filter: blur(20px) saturate(140%) !important;
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.48);
+      opacity: 0; pointer-events: none; transform: translate3d(0, -6px, 0) scale(0.97);
+      transition: opacity 0.2s var(--ease-silk), transform 0.26s var(--ease-spring);
+      will-change: transform, opacity;
+    }
+    .export-menu.open { opacity: 1; pointer-events: auto; transform: translate3d(0, 0, 0) scale(1); }
+    .menu-item {
+      width: 100%; height: 36px; padding: 0 10px; border-radius: 8px;
+      border: 0; background: transparent; color: var(--text);
+      display: flex; align-items: center; gap: 9px; font-size: 12.5px; font-weight: 500; text-align: left;
+    }
+    .menu-item:hover { background: var(--btn-hover); color: var(--accent); }
+    .menu-item svg {
+      width: 15px; height: 15px; flex-shrink: 0;
+      fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round;
+    }
+
+    /* ================= LAYOUT & RESIZE HANDLES ================= */
+    .workspace {
+      position: fixed; top: var(--header-h); left: 0; right: 0; bottom: 0;
+      display: flex; overflow: hidden;
+    }
+
+    .panel-resize-handle {
+      position: absolute; top: 0; bottom: 0; width: 8px; z-index: 30;
+      cursor: col-resize; touch-action: none;
+    }
+    .panel-resize-handle::after {
+      content: ""; position: absolute; top: 14px; bottom: 14px; left: 3px; width: 2px;
+      border-radius: 99px; background: transparent;
+      transition: background 0.16s ease, opacity 0.16s ease;
+    }
+    .panel-resize-handle:hover::after,
+    .panel-resize-handle.active::after { background: var(--accent); }
+    .sidebar .panel-resize-handle { right: -4px; }
+    .customize-panel .panel-resize-handle { left: -4px; }
+
+    .sidebar {
+      position: relative; width: var(--sidebar-w); flex-shrink: 0; display: flex; flex-direction: column;
+      border-top: none; border-bottom: none; border-left: none;
+      margin-left: 0; transform: translate3d(0, 0, 0); opacity: 1;
+      transition: margin-left 0.34s var(--ease-silk), transform 0.34s var(--ease-silk), opacity 0.2s ease;
+      will-change: margin-left, transform, opacity;
+      contain: layout style; z-index: 20;
+    }
+    .sidebar.resizing, .customize-panel.resizing, body.custom-open.is-resizing .editor-pane {
+      transition: none !important;
+    }
+    .sidebar.collapsed {
+      margin-left: calc(-1 * var(--sidebar-w));
+      transform: translate3d(-24px, 0, 0);
+      opacity: 0; pointer-events: none;
+    }
+
+    .sidebar-controls {
+      padding: 10px 10px 8px; display: flex; flex-direction: column; gap: 7px;
+      border-bottom: 1px solid var(--glass-border);
+    }
+    .search-box, .tag-filter, .tag-input {
+      width: 100%; height: 32px; border-radius: 8px;
+      border: 1px solid var(--glass-border); background: var(--input-bg);
+      padding: 0 10px; font-size: 12px; outline: none;
+    }
+    .search-box:focus, .tag-filter:focus, .tag-input:focus {
+      border-color: var(--accent); box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.16);
+    }
+    .tag-filter option { background: var(--bg); color: var(--text); }
+
+    .note-list {
+      flex: 1; overflow-y: auto; padding: 8px 8px 16px; cursor: pointer;
+      scrollbar-width: thin; scrollbar-color: var(--glass-border) transparent;
+    }
+    .empty-list {
+      height: 100%; min-height: 180px; padding: 28px 14px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+      text-align: center; color: var(--text-muted); font-size: 12px; line-height: 1.5;
+    }
+    .group-label {
+      font: 700 10px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--text-muted); padding: 10px 6px 5px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    @keyframes cardIn {
+      from { opacity: 0; transform: translate3d(-10px, 0, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    .note-card {
+      position: relative; padding: 9px 10px; border-radius: 10px; margin-bottom: 4px;
+      border: 1px solid transparent; cursor: pointer;
+      display: flex; gap: 8px; align-items: flex-start;
+      animation: cardIn 0.24s var(--ease-silk) both;
+      transition: background 0.16s, border-color 0.16s;
+    }
+    .note-card:hover { background: var(--btn-bg); }
+    .note-card.active { background: rgba(var(--accent-rgb), 0.14); border-color: var(--accent); }
+    .note-card-main { min-width: 0; flex: 1; padding-right: 4px; }
+    .note-card-title {
+      font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      display: flex; align-items: center; gap: 5px;
+    }
+    .note-card-title svg { width: 12px; height: 12px; color: var(--accent); flex-shrink: 0; }
+    .note-card-meta {
+      font-size: 11px; color: var(--text-muted); margin-top: 3px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .note-card-tags { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 5px; }
+    .tag-chip {
+      font: 500 9.5px var(--mono); padding: 1px 6px; border-radius: 5px;
+      background: rgba(var(--accent-rgb), 0.11); border: 1px solid var(--glass-border); color: var(--accent);
+    }
+    .note-thumb {
+      width: 38px; height: 38px; border-radius: 6px; object-fit: cover;
+      border: 1px solid var(--glass-border); flex-shrink: 0;
+    }
+
+    .card-actions {
+      position: absolute; top: 6px; right: 6px;
+      display: flex; gap: 3px; opacity: 0; pointer-events: none;
+      transition: opacity 0.16s ease;
+      background: rgba(var(--glass-rgb), 0.94);
+      padding: 2px; border-radius: 7px; border: 1px solid var(--glass-border);
+    }
+    .note-card:hover .card-actions,
+    .note-card:focus-within .card-actions { opacity: 1; pointer-events: auto; }
+    .card-act-btn {
+      width: 24px; height: 24px; border-radius: 5px; border: 0;
+      background: transparent; color: var(--text-muted);
+      display: inline-flex; align-items: center; justify-content: center; padding: 0;
+    }
+    .card-act-btn:hover { background: var(--btn-hover); color: var(--accent); }
+    .card-act-btn.active { color: var(--accent); }
+    .card-act-btn.del:hover { color: var(--danger); background: var(--danger-soft); }
+    .card-act-btn svg {
+      width: 13px; height: 13px; fill: none; stroke: currentColor;
+      stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+    }
+
+    .sidebar-footer {
+      padding: 8px 12px; border-top: 1px solid var(--glass-border);
+      font: 10px var(--mono); color: var(--text-muted); display: flex; justify-content: space-between;
+    }
+
+    .editor-pane {
+      flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; position: relative;
+      transition: padding-right 0.34s var(--ease-silk);
+    }
+    body.custom-open .editor-pane { padding-right: calc(var(--custom-w) + 12px); }
+
+    .empty-editor {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 12px; color: var(--text-muted); text-align: center; padding: 24px; cursor: pointer;
+    }
+    .empty-editor > svg {
+      width: 40px; height: 40px; stroke: var(--accent); opacity: 0.72;
+      fill: none; stroke-width: 1.45; stroke-linecap: round; stroke-linejoin: round;
+    }
+    #emptyNewNoteBtn { width: 42px; height: 42px; border-radius: 12px; }
+    #emptyNewNoteBtn svg {
+      width: 18px; height: 18px; stroke: var(--accent-text); opacity: 1; stroke-width: 2.2;
+    }
+    .editor-wrap { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    .editor-wrap[hidden], .empty-editor[hidden] { display: none; }
+
+    .ribbon {
+      display: flex; align-items: center; flex-wrap: wrap; gap: 4px;
+      padding: 6px 12px; border-top: none; border-left: none; border-right: none; border-radius: 0; z-index: 15;
+    }
+    .ribbon.hidden { display: none; }
+    .r-group {
+      display: inline-flex; align-items: center; gap: 2px;
+      padding-right: 6px; border-right: 1px solid var(--glass-border);
+    }
+    .r-group:last-child { border-right: none; padding-right: 0; }
+    .r-btn {
+      width: 28px; height: 28px; padding: 0; border-radius: 6px;
+      border: 1px solid transparent; background: transparent; color: var(--text);
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .r-btn:hover { background: var(--btn-hover); border-color: var(--glass-border); color: var(--accent); }
+    .r-btn svg {
+      width: 15px; height: 15px; fill: none; stroke: currentColor;
+      stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round;
+    }
+    .r-select {
+      height: 28px; border-radius: 6px; border: 1px solid var(--glass-border);
+      background: var(--input-bg); color: var(--text); font-size: 11.5px; padding: 0 6px; outline: none;
+    }
+    .r-select option { background: var(--bg); color: var(--text); }
+    .r-color {
+      position: relative; display: inline-flex; align-items: center; justify-content: center;
+      width: 28px; height: 28px; border-radius: 6px; border: 1px solid transparent; cursor: pointer;
+    }
+    .r-color:hover { background: var(--btn-hover); border-color: var(--glass-border); }
+    .r-color input[type="color"] { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+    .r-color svg {
+      width: 15px; height: 15px; pointer-events: none;
+      fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round;
+    }
+
+    .note-header {
+      padding: 14px 24px 10px; display: flex; flex-direction: column; gap: 8px;
+      border-bottom: 1px solid var(--glass-border);
+    }
+    .note-timestamp { font: 11px var(--mono); color: var(--text-muted); text-align: center; }
+    .note-title-input {
+      width: 100%; border: 0; background: transparent; outline: none;
+      font-size: 26px; font-weight: 700; letter-spacing: -0.02em; color: var(--text);
+    }
+    .note-title-input::placeholder { color: var(--text-muted); opacity: 0.55; }
+    .note-meta-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .tag-input { flex: 1; min-width: 200px; max-width: 320px; height: 32px; }
+    .note-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    .editor-scroll {
+      flex: 1; overflow-y: auto; padding: 18px 28px 40px;
+      scrollbar-width: thin; scrollbar-color: var(--glass-border) transparent;
+    }
+    .editor-body {
+      min-height: 100%; max-width: 900px; margin: 0 auto; outline: none;
+      font-size: 15px; line-height: 1.7; color: var(--text);
+    }
+    .editor-body:empty::before { content: "Start writing…"; color: var(--text-muted); opacity: 0.5; }
+    .editor-body img { max-width: 100%; border-radius: 10px; margin: 10px 0; border: 1px solid var(--glass-border); }
+    .editor-body table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+    .editor-body th, .editor-body td { border: 1px solid var(--glass-border); padding: 7px 10px; min-width: 60px; }
+    .editor-body th { background: var(--btn-bg); font-weight: 600; }
+    .editor-body code {
+      font-family: var(--mono); background: var(--input-bg);
+      border: 1px solid var(--glass-border); border-radius: 5px; padding: 1px 5px; font-size: 0.9em;
+    }
+    .editor-body blockquote {
+      border-left: 3px solid var(--accent); margin: 10px 0; padding: 4px 12px; color: var(--text-muted);
+    }
+    .checklist-item { display: flex; align-items: flex-start; gap: 8px; margin: 4px 0; }
+    .checklist-item input[type="checkbox"] {
+      margin-top: 5px; width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer;
+    }
+    .checklist-item.checked .cl-text { text-decoration: line-through; color: var(--text-muted); }
+
+    .statusbar {
+      height: 30px; padding: 0 18px; display: flex; align-items: center; justify-content: space-between;
+      border-top: 1px solid var(--glass-border); font: 11px var(--mono); color: var(--text-muted);
+      background: rgba(var(--glass-rgb), 0.25);
+    }
+
+    .customize-panel {
+      position: fixed; top: calc(var(--header-h) + 12px); right: 12px; bottom: 12px;
+      width: var(--custom-w); border-radius: var(--radius-lg); padding: 14px;
+      display: flex; flex-direction: column; gap: 12px; overflow-y: auto; z-index: 35;
+      transform: translate3d(0, 0, 0); opacity: 1;
+      transition: transform 0.34s var(--ease-silk), opacity 0.2s ease;
+      will-change: transform, opacity; contain: layout style paint;
+    }
+    .customize-panel.collapsed {
+      transform: translate3d(calc(100% + 28px), 0, 0);
+      opacity: 0; pointer-events: none;
+    }
+    .custom-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 8px; border-bottom: 1px solid var(--glass-border); }
+    .custom-title { font: 700 10px var(--mono); letter-spacing: 0.12em; color: var(--text-muted); }
+    .range-row { display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
+    .range-row span { display: flex; justify-content: space-between; }
+    .range-row output { color: var(--accent); font: 11px var(--mono); }
+    input[type="range"] {
+      -webkit-appearance: none; appearance: none; width: 100%; height: 4px;
+      border-radius: 99px; background: var(--slider-track); outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%;
+      background: var(--accent); border: 2px solid var(--bg); cursor: pointer;
+    }
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; font-size: 12px; }
+    .toggle-row input { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
+    .custom-sec { padding-top: 10px; border-top: 1px solid var(--glass-border); display: flex; flex-direction: column; gap: 9px; }
+
+    .choice-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+    .choice-pill {
+      height: 30px; border: 1px solid var(--glass-border); border-radius: 8px;
+      background: var(--btn-bg); color: var(--text-muted); font-size: 10.5px; font-weight: 600;
+    }
+    .choice-pill.is-active { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+
+    .swatch-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .swatch {
+      width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.22);
+      cursor: pointer; padding: 0;
+    }
+    .swatch.active { border-color: #fff; box-shadow: 0 0 0 2px var(--accent); }
+
+    .color-row { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; }
+    .color-picker-wrap { display: inline-flex; align-items: center; gap: 8px; }
+    .color-picker-wrap input[type="color"] {
+      width: 34px; height: 26px; padding: 0; border: 1px solid var(--glass-border);
+      border-radius: 6px; background: transparent; cursor: pointer;
+    }
+    .color-hex { font: 10.5px var(--mono); color: var(--accent); }
+    .premium-note { margin: 0; font-size: 10px; color: var(--text-muted); }
+
+    .bg-gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .bg-gallery:empty { display: none; }
+    .bg-tile {
+      position: relative; aspect-ratio: 16/10; border-radius: 7px; overflow: hidden;
+      border: 2px solid transparent; cursor: pointer;
+    }
+    .bg-tile.active { border-color: var(--accent); }
+    .bg-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .bg-tile-del {
+      position: absolute; top: 3px; right: 3px; width: 18px; height: 18px; border-radius: 50%;
+      border: 0; background: rgba(0,0,0,0.72); color: #fff;
+      display: flex; align-items: center; justify-content: center; opacity: 0; padding: 0;
+    }
+    .bg-tile:hover .bg-tile-del { opacity: 1; }
+    .bg-tile-del svg { width: 10px; height: 10px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.62); z-index: 60;
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: min(680px, 100%); border-radius: var(--radius-lg); padding: 14px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    #sketchCanvas {
+      width: 100%; height: 340px; border-radius: 10px;
+      background: #ffffff; border: 1px solid var(--glass-border); cursor: crosshair; touch-action: none;
+    }
+
+    .toast {
+      position: fixed; bottom: 42px; left: 50%; transform: translate3d(-50%, 10px, 0);
+      padding: 7px 14px; border-radius: 99px; font-size: 12px; color: var(--accent);
+      background: rgba(var(--glass-rgb), 0.94);
+      opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.24s var(--ease-spring); z-index: 80;
+    }
+    .toast.show { opacity: 1; transform: translate3d(-50%, 0, 0); }
+
+    @media (max-width: 760px) {
+      .panel-resize-handle { display: none; }
+      .sidebar { position: fixed; top: var(--header-h); bottom: 0; left: 0; margin-left: 0 !important; }
+      .sidebar.collapsed { transform: translate3d(-110%, 0, 0); margin-left: 0 !important; }
+      body.custom-open .editor-pane { padding-right: 0; }
+      .note-header { padding: 10px 14px; }
+      .note-title-input { font-size: 21px; }
+      .editor-scroll { padding: 14px; }
+      .theme-switch { grid-template-columns: repeat(4, 28px); }
+      .theme-btn { width: 28px; }
+      .theme-indicator { width: 28px; transform: translateX(calc(var(--theme-idx, 2) * 30px)); }
+    }
+  </style>
+</head>
+<body class="liquid-glass custom-img-glass">
+  <div class="bg-stage" id="bgStage" aria-hidden="true">
+    <div class="bg-layer" id="bgLayerA"></div>
+    <div class="bg-layer" id="bgLayerB"></div>
+  </div>
+  <div class="bg-scrim" aria-hidden="true"></div>
+
+  <header class="topbar glass">
+    <div class="top-left">
+      <div class="brand">JUST <span>notes</span></div>
+      <button class="icon-btn" id="toggleSidebarBtn" title="Toggle Sidebar" aria-label="Toggle Sidebar">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg>
+      </button>
+      <button class="icon-btn primary" id="newNoteBtn" title="New Note" aria-label="New Note">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+      <button class="icon-btn" id="toggleRibbonBtn" title="Toggle Formatting Ribbon" aria-label="Toggle Formatting Ribbon">
+        <span class="aa-glyph">A<small>a</small></span>
+      </button>
+    </div>
+
+    <div class="top-right">
+      <div class="export-wrap">
+        <button class="icon-btn" id="exportMenuBtn" title="Export Note" aria-label="Export Note">
+          <svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 19h14"/></svg>
+        </button>
+        <div class="export-menu glass" id="exportMenu">
+          <button class="menu-item" id="exportWordBtn">
+            <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m8 13 1.5 5 2-4 2 4 1.5-5"/></svg>
+            Export as Word
+          </button>
+          <button class="menu-item" id="exportPdfBtn">
+            <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+            Export as PDF
+          </button>
+        </div>
+      </div>
+
+      <div class="theme-switch" role="group" aria-label="Theme">
+        <div class="theme-indicator"></div>
+        <button class="theme-btn" data-theme="light" data-idx="0" title="Light" aria-label="Light theme">
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2.2M12 19.8V22M4.93 4.93l1.56 1.56M17.51 17.51l1.56 1.56M2 12h2.2M19.8 12H22M4.93 19.07l1.56-1.56M17.51 6.49l1.56-1.56"/>
+          </svg>
+        </button>
+        <button class="theme-btn" data-theme="dark" data-idx="1" title="Dark" aria-label="Dark theme">
+          <svg viewBox="0 0 24 24">
+            <path d="M20.3 15.2A8.5 8.5 0 0 1 8.8 3.7a8.5 8.5 0 1 0 11.5 11.5Z"/>
+          </svg>
+        </button>
+        <button class="theme-btn active" data-theme="premium" data-idx="2" title="Premium" aria-label="Premium theme">
+          <svg viewBox="0 0 24 24">
+            <path d="m12 3 2.1 4.9L19 10l-4.9 2.1L12 17l-2.1-4.9L5 10l4.9-2.1L12 3Z"/>
+            <path d="m18.5 15.5.8 1.8 1.8.8-1.8.8-.8 1.8-.8-1.8-1.8-.8 1.8-.8.8-1.8Z"/>
+          </svg>
+        </button>
+        <button class="theme-btn" data-theme="neon" data-idx="3" title="Neon" aria-label="Neon theme">
+          <svg viewBox="0 0 24 24">
+            <path d="m13 2-8.5 11h7l-1 9L19 11h-7l1-9Z"/>
+          </svg>
+        </button>
+      </div>
+
+      <button class="icon-btn" id="toggleCustomizeBtn" title="Customize" aria-label="Customize">
+        <svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <aside class="sidebar glass" id="sidebar">
+      <div class="sidebar-controls">
+        <input class="search-box" id="searchInput" type="search" placeholder="Search title, body, or tag…" />
+        <select class="tag-filter" id="tagFilter">
+          <option value="">All tags</option>
+        </select>
+      </div>
+      <div class="note-list" id="noteList" title="Click empty space to add a note"></div>
+      <div class="sidebar-footer">
+        <span id="notesCount">0 notes</span>
+        <span>LOCAL</span>
+      </div>
+      <div class="panel-resize-handle" data-resize="sidebar" title="Drag to resize, double-click to reset"></div>
+    </aside>
+
+    <main class="editor-pane">
+      <div class="empty-editor" id="emptyEditor" title="Click to add a note">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>
+        <div>No note selected</div>
+        <button class="icon-btn primary" id="emptyNewNoteBtn" title="New Note" aria-label="New Note">
+          <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+      </div>
+
+      <div class="editor-wrap" id="editorWrap" hidden>
+        <div class="ribbon glass" id="ribbon">
+          <div class="r-group">
+            <button class="r-btn" data-cmd="undo" title="Undo (Ctrl+Z)" aria-label="Undo">
+              <svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+            </button>
+            <button class="r-btn" data-cmd="redo" title="Redo (Ctrl+Y)" aria-label="Redo">
+              <svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>
+            </button>
+          </div>
+
+          <div class="r-group">
+            <select class="r-select" id="fontFamilySelect" title="Font Family" style="max-width:136px;"></select>
+            <select class="r-select" id="fontSizeSelect" title="Font Size">
+              <option value="2">12</option>
+              <option value="3" selected>15</option>
+              <option value="4">18</option>
+              <option value="5">24</option>
+              <option value="6">32</option>
+            </select>
+            <button class="r-btn" id="sizeIncBtn" title="Increase Font Size" aria-label="Increase Font Size">
+              <svg viewBox="0 0 24 24"><path d="m4 19 4.5-12L13 19M5.5 15h6"/><path d="M18 7v6M15 10h6"/></svg>
+            </button>
+            <button class="r-btn" id="sizeDecBtn" title="Decrease Font Size" aria-label="Decrease Font Size">
+              <svg viewBox="0 0 24 24"><path d="m4 19 4.5-12L13 19M5.5 15h6"/><path d="M15 10h6"/></svg>
+            </button>
+            <button class="r-btn" data-cmd="removeFormat" title="Clear Formatting" aria-label="Clear Formatting">
+              <svg viewBox="0 0 24 24"><path d="M4 7V4h16v3M9 20h6M12 4 8 20"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="21" y1="15" x2="15" y2="21"/></svg>
+            </button>
+          </div>
+
+          <div class="r-group">
+            <button class="r-btn" data-cmd="bold" title="Bold (Ctrl+B)" aria-label="Bold">
+              <svg viewBox="0 0 24 24"><path d="M6 4h8a4 4 0 0 1 0 8H6z"/><path d="M6 12h9a4 4 0 0 1 0 8H6z"/></svg>
+            </button>
+            <button class="r-btn" data-cmd="italic" title="Italic (Ctrl+I)" aria-label="Italic">
+              <svg viewBox="0 0 24 24"><line x1="19" y1="4" x2="10" y2="4"/><line x1="14" y1="20" x2="5" y2="20"/><line x1="15" y1="4" x2="9" y2="20"/></svg>
+            </button>
+            <button class="r-btn" data-cmd="underline" title="Underline (Ctrl+U)" aria-label="Underline">
+              <svg viewBox="0 0 24 24"><path d="M6 3v7a6 6 0 0 0 12 0V3"/><line x1="4" y1="21" x2="20" y2="21"/></svg>
+            </button>
+            <button class="r-btn" data-cmd="strikeThrough" title="Strikethrough" aria-label="Strikethrough">
+              <svg viewBox="0 0 24 24"><path d="M16 4H9a3 3 0 0 0-2.83 4"/><path d="M14 12a4 4 0 0 1 0 8H6"/><line x1="4" y1="12" x2="20" y2="12"/></svg>
+            </button>
+            <button class="r-btn" data-cmd="subscript" title="Subscript" aria-label="Subscript">
+              <svg viewBox="0 0 24 24"><path d="m4 5 8 8M12 5l-8 8"/><path d="M20 19h-4c0-1.5.44-2 1.5-2.5S20 15.33 20 14c0-.47-.17-.93-.48-1.29a2.11 2.11 0 0 0-2.62-.44c-.42.24-.74.62-.9 1.07"/></svg>
+            </button>
+            <button class="r-btn" data-cmd="superscript" title="Superscript" aria-label="Superscript">
+              <svg viewBox="0 0 24 24"><path d="m4 11 8 8M12 11l-8 8"/><path d="M20 11h-4c0-1.5.44-2 1.5-2.5S20 7.33 20 6c0-.47-.17-.93-.48-1.29a2.11 2.11 0 0 0-2.62-.44c-.42.24-.74.62-.9 1.07"/></svg>
+            </button>
+          </div>
+
+          <div class="r-group">
+            <label class="r-color" title="Highlight Color" aria-label="Highlight Color">
+              <svg viewBox="0 0 24 24"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg>
+              <input type="color" id="hiliteColorInput" value="#facc15" />
+            </label>
+            <label class="r-color" title="Text Color" aria-label="Text Color">
+              <svg viewBox="0 0 24 24"><path d="m5 18 7-14 7 14"/><path d="M7.5 13h9"/><line x1="4" y1="21" x2="20" y2="21" stroke="#f87171" stroke-width="2.2"/></svg>
+              <input type="color" id="foreColorInput" value="#f87171" />
+            </label>
+          </div>
+
+          <div class="r-group">
+            <button class="r-btn" data-cmd="insertUnorderedList" title="Bullet List" aria-label="Bullet List">
+              <svg viewBox="0 0 24 24"><line x1="9" y1="6" x2="20" y2="6"/><line x1="9" y1="12" x2="20" y2="12"/><line x1="9" y1="18" x2="20" y2="18"/><circle cx="5" cy="6" r="1"/><circle cx="5" cy="12" r="1"/><circle cx="5" cy="18" r="1"/></svg>
+            </button>
+            <button class="r-btn" data-cmd="insertOrderedList" title="Numbered List" aria-label="Numbered List">
+              <svg viewBox="0 0 24 24"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4M4 10h2M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
+            </button>
+            <button class="r-btn" id="insertChecklistBtn" title="Insert Checklist" aria-label="Insert Checklist">
+              <svg viewBox="0 0 24 24"><rect x="3" y="5" width="6" height="6" rx="1"/><path d="m3 17 2 2 4-4"/><line x1="13" y1="8" x2="21" y2="8"/><line x1="13" y1="17" x2="21" y2="17"/></svg>
+            </button>
+            <button class="r-btn" data-cmd="outdent" title="Outdent" aria-label="Outdent">
+              <svg viewBox="0 0 24 24"><line x1="21" y1="6" x2="11" y2="6"/><line x1="21" y1="12" x2="11" y2="12"/><line x1="21" y1="18" x2="11" y2="18"/><path d="m7 8-4 4 4 4"/></svg>
+            </button>
+            <button class="r-btn" data-cmd="indent" title="Indent" aria-label="Indent">
+              <svg viewBox="0 0 24 24"><line x1="21" y1="6" x2="11" y2="6"/><line x1="21" y1="12" x2="11" y2="12"/><line x1="21" y1="18" x2="11" y2="18"/><path d="m3 8 4 4-4 4"/></svg>
+            </button>
+          </div>
+
+          <div class="r-group">
+            <button class="r-btn" data-cmd="justifyLeft" title="Align Left" aria-label="Align Left">
+              <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="15" y2="12"/><line x1="3" y1="18" x2="18" y2="18"/></svg>
+            </button>
+            <button class="r-btn" data-cmd="justifyCenter" title="Center" aria-label="Align Center">
+              <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="6" y1="12" x2="18" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+            </button>
+            <button class="r-btn" data-cmd="justifyRight" title="Align Right" aria-label="Align Right">
+              <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="9" y1="12" x2="21" y2="12"/><line x1="6" y1="18" x2="21" y2="18"/></svg>
+            </button>
+            <button class="r-btn" data-cmd="justifyFull" title="Justify" aria-label="Justify">
+              <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
+            <select class="r-select" id="lineHeightSelect" title="Line Spacing">
+              <option value="1.3">1.3</option>
+              <option value="1.5">1.5</option>
+              <option value="1.7" selected>1.7</option>
+              <option value="2.0">2.0</option>
+            </select>
+            <button class="r-btn" id="sortLinesBtn" title="Sort Lines A–Z" aria-label="Sort Lines A–Z">
+              <svg viewBox="0 0 24 24"><path d="m3 16 4 4 4-4M7 20V4"/><path d="M14 6h7M14 12h5M14 18h3"/></svg>
+            </button>
+          </div>
+
+          <div class="r-group">
+            <button class="r-btn" id="insertTableBtn" title="Insert Table" aria-label="Insert Table">
+              <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+            </button>
+            <button class="r-btn" id="attachFileBtn" title="Attach Image" aria-label="Attach Image">
+              <svg viewBox="0 0 24 24"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+            </button>
+            <input type="file" id="attachFileInput" accept="image/*" hidden />
+            <button class="r-btn" id="openSketchBtn" title="Sketch / Markup" aria-label="Sketch / Markup">
+              <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="note-header">
+          <div class="note-timestamp" id="noteTimestamp"></div>
+          <input class="note-title-input" id="noteTitle" type="text" placeholder="Note title…" />
+          <div class="note-meta-row">
+            <input class="tag-input" id="noteTags" type="text" placeholder="Tags (comma-separated, e.g. work, math)" />
+            <div class="note-actions">
+              <button class="icon-btn" id="pinBtn" title="Pin / Unpin Note" aria-label="Pin Note">
+                <svg viewBox="0 0 24 24"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/></svg>
+              </button>
+              <button class="icon-btn" id="mdPreviewBtn" title="Markdown Preview" aria-label="Markdown Preview">
+                <svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+              <button class="icon-btn danger" id="deleteNoteBtn" title="Delete Note" aria-label="Delete Note">
+                <svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M5.5 7l1 13h11l1-13"/><path d="M9 7V4h6v3"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="editor-scroll">
+          <div class="editor-body" id="editorBody" contenteditable="true" spellcheck="true"></div>
+          <div class="editor-body" id="mdPreview" hidden></div>
+        </div>
+
+        <div class="statusbar">
+          <span id="saveStatus">Saved</span>
+          <span id="wordStats">0 words · 0 chars</span>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <aside class="customize-panel glass collapsed" id="customizePanel">
+    <div class="panel-resize-handle" data-resize="customize" title="Drag to resize, double-click to reset"></div>
+    <div class="custom-head">
+      <span class="custom-title">CUSTOMIZE</span>
+      <button class="icon-btn" id="closeCustomizeBtn" style="width:28px;height:28px;" aria-label="Close Customize">
+        <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+
+    <label class="toggle-row">
+      <span>Liquid Glass</span>
+      <input type="checkbox" id="optLiquidGlass" checked />
+    </label>
+
+    <label class="range-row">
+      <span>Glass Opacity <output id="outOpacity">22%</output></span>
+      <input type="range" id="optOpacity" min="0" max="75" value="22" />
+    </label>
+
+    <label class="range-row">
+      <span>Glass Blur <output id="outBlur">14 px</output></span>
+      <input type="range" id="optBlur" min="0" max="32" value="14" />
+    </label>
+
+    <label class="range-row" id="neonGlowRow" style="display:none;">
+      <span>Neon Glow <output id="outGlow">0.6x</output></span>
+      <input type="range" id="optGlow" min="0" max="3" step="0.1" value="0.6" />
+    </label>
+
+    <div class="custom-sec">
+      <span class="custom-title">BACKGROUND IMAGES</span>
+      <label class="range-row">
+        <span>Image Opacity <output id="outBgOpacity">85%</output></span>
+        <input type="range" id="optBgOpacity" min="5" max="100" value="85" />
+      </label>
+      <div style="display:flex;gap:8px;">
+        <label class="icon-btn" style="flex:1;width:auto;padding:0 12px;gap:6px;font-size:12px;cursor:pointer;" title="Add Background Images">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.08-3.08a2 2 0 0 0-2.83 0L6 21"/></svg>
+          Add Images
+          <input type="file" id="bgFileInput" accept="image/*" multiple hidden />
+        </label>
+        <button class="icon-btn danger" id="clearBgBtn" title="Remove All Backgrounds" aria-label="Remove All Backgrounds">
+          <svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M5.5 7l1 13h11l1-13"/><path d="M9 7V4h6v3"/></svg>
+        </button>
+      </div>
+      <div class="bg-gallery" id="bgGallery"></div>
+    </div>
+
+    <div class="custom-sec" id="accentSection">
+      <span class="custom-title">BUTTON &amp; ACCENT STYLE</span>
+      <div class="choice-pills" role="group" aria-label="Button style">
+        <button class="choice-pill is-active" type="button" data-img-style="glass">Glass</button>
+        <button class="choice-pill" type="button" data-img-style="tinted">Tinted</button>
+        <button class="choice-pill" type="button" data-img-style="color">Color</button>
+      </div>
+      <div class="swatch-row" id="accentSwatches"></div>
+      <label class="color-row" id="customImgColorRow" for="customAccentColor">
+        <span>Custom Color</span>
+        <span class="color-picker-wrap">
+          <span class="color-hex" id="customAccentHex">#4C8DFF</span>
+          <input id="customAccentColor" type="color" value="#4c8dff" />
+        </span>
+      </label>
+      <p class="premium-note" id="premiumColorNote" hidden>Custom accent color is locked while Premium theme is active.</p>
+    </div>
+
+    <div class="custom-sec">
+      <span class="custom-title">UI TYPEFACE</span>
+      <select class="tag-filter" id="uiFontSelect"></select>
+    </div>
+  </aside>
+
+  <div class="modal-backdrop" id="sketchModal">
+    <div class="modal glass">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong>Sketch</strong>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <input type="color" id="sketchColor" value="#111827" />
+          <input type="range" id="sketchSize" min="1" max="16" value="3" style="width:86px;" />
+          <button class="icon-btn" id="sketchClearBtn" title="Clear Canvas" aria-label="Clear Canvas">
+            <svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M5.5 7l1 13h11l1-13"/><path d="M9 7V4h6v3"/></svg>
+          </button>
+          <button class="icon-btn primary" id="sketchInsertBtn" title="Insert Sketch" aria-label="Insert Sketch">
+            <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          </button>
+          <button class="icon-btn" id="sketchCloseBtn" title="Close" aria-label="Close">
+            <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+      <canvas id="sketchCanvas" width="650" height="340"></canvas>
+    </div>
+  </div>
+
+  <div class="toast glass" id="toast"></div>
+
+  <script>
+    (() => {
+      "use strict";
+      const STORE_KEY = "just-notes-v5";
+      const PREF_KEY = "just-notes-prefs-v5";
+      const BG_LIST_KEY = "just-notes-bg-list-v5";
+
+      const DEFAULT_SIDEBAR_W = 288;
+      const DEFAULT_CUSTOM_W = 304;
+
+      const FONTS = [
+        ["Inter", "'Inter', sans-serif"],
+        ["DM Sans", "'DM Sans', sans-serif"],
+        ["Manrope", "'Manrope', sans-serif"],
+        ["Plus Jakarta Sans", "'Plus Jakarta Sans', sans-serif"],
+        ["Roboto", "'Roboto', sans-serif"],
+        ["Open Sans", "'Open Sans', sans-serif"],
+        ["Lato", "'Lato', sans-serif"],
+        ["Poppins", "'Poppins', sans-serif"],
+        ["Montserrat", "'Montserrat', sans-serif"],
+        ["Nunito", "'Nunito', sans-serif"],
+        ["Work Sans", "'Work Sans', sans-serif"],
+        ["Merriweather", "'Merriweather', serif"],
+        ["Lora", "'Lora', serif"],
+        ["Playfair Display", "'Playfair Display', serif"],
+        ["Source Serif 4", "'Source Serif 4', serif"],
+        ["JetBrains Mono", "'JetBrains Mono', monospace"]
+      ];
+
+      const DEFAULT_ACCENTS = ["#4c8dff", "#22c55e", "#f59e0b", "#ec4899", "#a855f7", "#00e8ff", "#ef4444"];
+      const THEME_PRESETS = {
+        dark: { accent: "#d4d4d8", rgb: "212, 212, 216" },
+        light: { accent: "#2f74ff", rgb: "47, 116, 255" },
+        premium: { accent: "#b69b72", rgb: "182, 155, 114" },
+        neon: { accent: "#00e8ff", rgb: "0, 232, 255" }
+      };
+
+      const $ = id => document.getElementById(id);
+
+      const fontOptionsHtml = FONTS.map(([label, val]) => `<option value="${val}">${label}</option>`).join("");
+      $("fontFamilySelect").innerHTML = fontOptionsHtml;
+      $("uiFontSelect").innerHTML = fontOptionsHtml;
+
+      let notes = loadNotes();
+      let activeId = notes[0]?.id || null;
+      let mdMode = false;
+      let saveTimer = null;
+
+      let bgImages = loadBgList();
+      let activeBgIdx = bgImages.length ? 0 : -1;
+      let activeLayerIdx = 0;
+      const bgLayers = [$("bgLayerA"), $("bgLayerB")];
+
+      let imgStyleMode = "glass";
+      let customAccent = "#4c8dff";
+      let sidebarWidth = DEFAULT_SIDEBAR_W;
+      let customWidth = DEFAULT_CUSTOM_W;
+
+      function normalizeHex(hex) {
+        return typeof hex === "string" && /^#[0-9a-fA-F]{6}$/.test(hex) ? hex.toLowerCase() : "#4c8dff";
+      }
+      function hexToRgbTuple(hex) {
+        const c = normalizeHex(hex).slice(1);
+        return `${parseInt(c.slice(0,2),16)}, ${parseInt(c.slice(2,4),16)}, ${parseInt(c.slice(4,6),16)}`;
+      }
+      function parseTags(raw) {
+        const seen = new Set();
+        return String(raw || "")
+          .split(",")
+          .map(t => t.trim().replace(/^#+/, "").toLowerCase())
+          .filter(t => {
+            if (!t || seen.has(t)) return false;
+            seen.add(t);
+            return true;
+          });
+      }
+
+      function loadNotes() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(STORE_KEY) || "[]");
+          if (!Array.isArray(parsed)) return [];
+          return parsed.map(n => ({
+            id: String(n.id || uid()),
+            title: String(n.title || ""),
+            body: String(n.body || ""),
+            tags: parseTags(Array.isArray(n.tags) ? n.tags.join(",") : ""),
+            pinned: Boolean(n.pinned),
+            updatedAt: Number(n.updatedAt) || Date.now()
+          }));
+        } catch { return []; }
+      }
+      function saveNotes() {
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(notes)); } catch {}
+        $("saveStatus").textContent = "Saved";
+      }
+      function loadBgList() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(BG_LIST_KEY) || "[]");
+          return Array.isArray(parsed) ? parsed : [];
+        } catch { return []; }
+      }
+      function saveBgList() {
+        try { localStorage.setItem(BG_LIST_KEY, JSON.stringify(bgImages)); }
+        catch { toast("Storage full — remove an image to save more."); }
+      }
+
+      function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+      function toast(msg) {
+        const el = $("toast"); el.textContent = msg; el.classList.add("show");
+        clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("show"), 2000);
+      }
+      function esc(s) {
+        return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+      }
+      function plainText(html) {
+        const d = document.createElement("div"); d.innerHTML = html || "";
+        return (d.textContent || "").replace(/\s+/g, " ").trim();
+      }
+      function firstImage(html) {
+        const m = (html || "").match(/<img[^>]+src="([^"]+)"/i);
+        return m ? m[1] : null;
+      }
+      function dateGroup(ts) {
+        const now = new Date(), d = new Date(ts);
+        const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+        const diffDays = (startToday - new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()) / 86400000;
+        if (diffDays <= 0) return "Today";
+        if (diffDays === 1) return "Yesterday";
+        if (diffDays <= 7) return "Previous 7 Days";
+        return "Older";
+      }
+      function formatStamp(ts) {
+        return new Date(ts).toLocaleString(undefined, {
+          day: "numeric", month: "long", year: "numeric", hour: "numeric", minute: "2-digit"
+        });
+      }
+      function getActive() { return notes.find(n => n.id === activeId) || null; }
+
+      /* ================= RESIZABLE SIDE PANELS ================= */
+      function applyPanelWidths() {
+        document.documentElement.style.setProperty("--sidebar-w", `${sidebarWidth}px`);
+        document.documentElement.style.setProperty("--custom-w", `${customWidth}px`);
+      }
+
+      document.querySelectorAll(".panel-resize-handle").forEach(handle => {
+        const target = handle.dataset.resize;
+
+        handle.addEventListener("pointerdown", e => {
+          if (e.button !== 0 || window.innerWidth <= 760) return;
+          e.preventDefault();
+          const panel = target === "sidebar" ? $("sidebar") : $("customizePanel");
+          const startX = e.clientX;
+          const startW = target === "sidebar" ? sidebarWidth : customWidth;
+
+          handle.setPointerCapture(e.pointerId);
+          handle.classList.add("active");
+          panel.classList.add("resizing");
+          document.body.classList.add("is-resizing");
+
+          const onMove = ev => {
+            const delta = target === "sidebar" ? (ev.clientX - startX) : (startX - ev.clientX);
+            if (target === "sidebar") {
+              sidebarWidth = Math.max(210, Math.min(Math.min(480, window.innerWidth - 260), startW + delta));
+            } else {
+              customWidth = Math.max(250, Math.min(Math.min(440, window.innerWidth - 260), startW + delta));
+            }
+            applyPanelWidths();
+          };
+
+          const onEnd = ev => {
+            handle.removeEventListener("pointermove", onMove);
+            handle.removeEventListener("pointerup", onEnd);
+            handle.removeEventListener("pointercancel", onEnd);
+            if (handle.hasPointerCapture(ev.pointerId)) handle.releasePointerCapture(ev.pointerId);
+            handle.classList.remove("active");
+            panel.classList.remove("resizing");
+            document.body.classList.remove("is-resizing");
+            savePrefs();
+          };
+
+          handle.addEventListener("pointermove", onMove);
+          handle.addEventListener("pointerup", onEnd);
+          handle.addEventListener("pointercancel", onEnd);
+        });
+
+        handle.addEventListener("dblclick", () => {
+          if (target === "sidebar") sidebarWidth = DEFAULT_SIDEBAR_W;
+          else customWidth = DEFAULT_CUSTOM_W;
+          applyPanelWidths();
+          savePrefs();
+        });
+      });
+
+      /* ================= ACCENT COLORS & SWATCHES ================= */
+      const swatchesEl = $("accentSwatches");
+      DEFAULT_ACCENTS.forEach(hex => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "swatch"; b.style.background = hex;
+        b.dataset.color = hex; b.title = hex.toUpperCase();
+        b.addEventListener("click", () => {
+          customAccent = hex;
+          if (document.documentElement.getAttribute("data-theme") === "premium") {
+            toast("Switch away from Premium theme to apply custom accent");
+            return;
+          }
+          imgStyleMode = "color";
+          syncAccentControls(); savePrefs();
+        });
+        swatchesEl.appendChild(b);
+      });
+
+      function syncAccentControls() {
+        const theme = document.documentElement.getAttribute("data-theme");
+        const isPremium = theme === "premium";
+        const hasBg = activeBgIdx >= 0 && Boolean(bgImages[activeBgIdx]);
+
+        document.querySelectorAll("[data-img-style]").forEach(btn => {
+          btn.classList.toggle("is-active", btn.dataset.imgStyle === imgStyleMode);
+        });
+        document.querySelectorAll(".swatch").forEach(sw => {
+          sw.classList.toggle("active", normalizeHex(customAccent) === sw.dataset.color);
+        });
+
+        $("customImgColorRow").hidden = isPremium;
+        $("accentSwatches").style.opacity = isPremium ? "0.4" : "1";
+        $("premiumColorNote").hidden = !isPremium;
+
+        const hex = normalizeHex(customAccent);
+        $("customAccentColor").value = hex;
+        $("customAccentHex").textContent = hex.toUpperCase();
+
+        document.body.classList.toggle("custom-img-glass", hasBg && imgStyleMode === "glass");
+        document.body.classList.toggle("custom-img-tinted", hasBg && imgStyleMode === "tinted");
+
+        if (imgStyleMode === "color" && !isPremium) {
+          document.documentElement.style.setProperty("--accent", hex);
+          document.documentElement.style.setProperty("--accent-rgb", hexToRgbTuple(hex));
+        } else {
+          const p = THEME_PRESETS[theme] || THEME_PRESETS.premium;
+          document.documentElement.style.setProperty("--accent", p.accent);
+          document.documentElement.style.setProperty("--accent-rgb", p.rgb);
+        }
+      }
+
+      document.querySelectorAll("[data-img-style]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          imgStyleMode = btn.dataset.imgStyle;
+          syncAccentControls(); savePrefs();
+        });
+      });
+      $("customAccentColor").addEventListener("input", e => {
+        customAccent = normalizeHex(e.currentTarget.value);
+        imgStyleMode = "color";
+        syncAccentControls();
+      });
+      $("customAccentColor").addEventListener("change", savePrefs);
+
+      function animateBackgroundLayer(dataUrl) {
+        if (!dataUrl) {
+          document.body.classList.remove("has-custom-background");
+          bgLayers.forEach(l => { l.classList.remove("is-active"); l.classList.add("is-exiting"); });
+          syncAccentControls();
+          return;
+        }
+        document.body.classList.add("has-custom-background");
+        const nextIdx = activeLayerIdx === 0 ? 1 : 0;
+        const nextLayer = bgLayers[nextIdx], prevLayer = bgLayers[activeLayerIdx];
+        nextLayer.style.backgroundImage = `url("${dataUrl}")`;
+        nextLayer.classList.remove("is-exiting");
+        requestAnimationFrame(() => {
+          nextLayer.classList.add("is-active");
+          prevLayer.classList.remove("is-active");
+          prevLayer.classList.add("is-exiting");
+        });
+        activeLayerIdx = nextIdx;
+        syncAccentControls();
+      }
+
+      function renderBgGallery() {
+        const g = $("bgGallery"); g.innerHTML = "";
+        bgImages.forEach((src, i) => {
+          const tile = document.createElement("div");
+          tile.className = "bg-tile" + (i === activeBgIdx ? " active" : "");
+          tile.innerHTML = `<img src="${src}" alt="Background ${i + 1}" />
+            <button type="button" class="bg-tile-del" title="Remove" aria-label="Remove">
+              <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>`;
+          tile.addEventListener("click", () => {
+            activeBgIdx = i;
+            animateBackgroundLayer(bgImages[i]);
+            renderBgGallery(); savePrefs();
+          });
+          tile.querySelector(".bg-tile-del").addEventListener("click", e => {
+            e.stopPropagation();
+            bgImages.splice(i, 1);
+            if (!bgImages.length) activeBgIdx = -1;
+            else if (activeBgIdx >= bgImages.length) activeBgIdx = bgImages.length - 1;
+            saveBgList();
+            animateBackgroundLayer(activeBgIdx >= 0 ? bgImages[activeBgIdx] : null);
+            renderBgGallery(); savePrefs();
+          });
+          g.appendChild(tile);
+        });
+      }
+
+      function compressImage(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+              const canvas = document.createElement("canvas");
+              const scale = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+              canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+              canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+              canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+              resolve(canvas.toDataURL("image/webp", 0.78));
+            };
+            img.onerror = reject;
+            img.src = reader.result;
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+
+      $("bgFileInput").addEventListener("change", async e => {
+        const files = [...e.target.files];
+        if (!files.length) return;
+        for (const f of files) {
+          if (!f.type.startsWith("image/")) continue;
+          try {
+            bgImages.push(await compressImage(f));
+            activeBgIdx = bgImages.length - 1;
+          } catch {}
+        }
+        saveBgList();
+        if (activeBgIdx >= 0) animateBackgroundLayer(bgImages[activeBgIdx]);
+        renderBgGallery(); savePrefs();
+        e.target.value = "";
+      });
+
+      $("clearBgBtn").addEventListener("click", () => {
+        bgImages = []; activeBgIdx = -1;
+        localStorage.removeItem(BG_LIST_KEY);
+        animateBackgroundLayer(null);
+        renderBgGallery(); savePrefs();
+        toast("Backgrounds cleared");
+      });
+
+      function renderTagOptions() {
+        const sel = $("tagFilter"), cur = sel.value, set = new Set();
+        notes.forEach(n => (n.tags || []).forEach(t => set.add(t)));
+        const sorted = [...set].sort();
+        sel.innerHTML = '<option value="">All tags</option>' +
+          sorted.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join("");
+        sel.value = sorted.includes(cur) ? cur : "";
+      }
+
+      function renderList() {
+        renderTagOptions();
+        const q = $("searchInput").value.trim().toLowerCase();
+        const tag = $("tagFilter").value;
+        const filtered = notes
+          .filter(n => {
+            if (tag && !(n.tags || []).includes(tag)) return false;
+            if (!q) return true;
+            return (n.title || "").toLowerCase().includes(q)
+              || plainText(n.body).toLowerCase().includes(q)
+              || (n.tags || []).some(t => t.toLowerCase().includes(q));
+          })
+          .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || b.updatedAt - a.updatedAt);
+
+        const listEl = $("noteList");
+        listEl.innerHTML = "";
+        $("notesCount").textContent = `${filtered.length} ${filtered.length === 1 ? "note" : "notes"}`;
+
+        if (!filtered.length) {
+          listEl.innerHTML = `<div class="empty-list"><span>${notes.length ? "No matching notes" : "No notes yet"}</span><span>Click to add</span></div>`;
+          return;
+        }
+
+        const groups = {};
+        filtered.forEach(n => {
+          const g = n.pinned ? "Pinned" : dateGroup(n.updatedAt);
+          (groups[g] = groups[g] || []).push(n);
+        });
+
+        ["Pinned", "Today", "Yesterday", "Previous 7 Days", "Older"].forEach(gName => {
+          const arr = groups[gName]; if (!arr || !arr.length) return;
+          const lbl = document.createElement("div");
+          lbl.className = "group-label";
+          lbl.innerHTML = `<span>${gName}</span><span>${arr.length}</span>`;
+          listEl.appendChild(lbl);
+
+          arr.forEach(n => {
+            const card = document.createElement("div");
+            card.className = "note-card" + (n.id === activeId ? " active" : "");
+            const snippet = plainText(n.body).slice(0, 46) || "No additional text";
+            const thumb = firstImage(n.body);
+            const dt = new Date(n.updatedAt).toLocaleDateString(undefined, { day: "numeric", month: "short" });
+            card.innerHTML = `
+              <div class="note-card-main">
+                <div class="note-card-title">
+                  ${n.pinned ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/></svg>` : ""}
+                  <span>${esc(n.title || "Untitled")}</span>
+                </div>
+                <div class="note-card-meta">${dt} · ${esc(snippet)}</div>
+                ${n.tags?.length ? `<div class="note-card-tags">${n.tags.slice(0, 3).map(t => `<span class="tag-chip">#${esc(t)}</span>`).join("")}</div>` : ""}
+              </div>
+              ${thumb ? `<img class="note-thumb" src="${thumb}" alt="" />` : ""}
+              <div class="card-actions">
+                <button class="card-act-btn ${n.pinned ? "active" : ""}" data-act="pin" title="${n.pinned ? "Unpin" : "Pin"}" aria-label="${n.pinned ? "Unpin" : "Pin"}">
+                  <svg viewBox="0 0 24 24"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/></svg>
+                </button>
+                <button class="card-act-btn del" data-act="del" title="Delete" aria-label="Delete">
+                  <svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M5.5 7l1 13h11l1-13"/><path d="M9 7V4h6v3"/></svg>
+                </button>
+              </div>
+            `;
+            card.querySelector('[data-act="pin"]').addEventListener("click", e => {
+              e.stopPropagation(); n.pinned = !n.pinned; saveNotes(); selectNote(activeId);
+            });
+            card.querySelector('[data-act="del"]').addEventListener("click", e => {
+              e.stopPropagation();
+              notes = notes.filter(item => item.id !== n.id);
+              if (activeId === n.id) activeId = notes[0]?.id || null;
+              saveNotes(); selectNote(activeId); toast("Note deleted");
+            });
+            card.addEventListener("click", e => { e.stopPropagation(); selectNote(n.id); });
+            listEl.appendChild(card);
+          });
+        });
+      }
+
+      function selectNote(id) {
+        activeId = id;
+        const n = getActive();
+        $("emptyEditor").hidden = Boolean(n);
+        $("editorWrap").hidden = !n;
+        if (!n) { renderList(); return; }
+        $("noteTitle").value = n.title || "";
+        $("noteTags").value = (n.tags || []).join(", ");
+        $("editorBody").innerHTML = n.body || "";
+        $("noteTimestamp").textContent = formatStamp(n.updatedAt);
+        $("pinBtn").classList.toggle("active", Boolean(n.pinned));
+        if (mdMode) renderMarkdown();
+        updateStats(); renderList();
+      }
+
+      function createNewNote() {
+        const n = { id: uid(), title: "", body: "", tags: [], pinned: false, updatedAt: Date.now() };
+        notes.unshift(n); saveNotes();
+        mdMode = false; $("editorBody").hidden = false; $("mdPreview").hidden = true; $("mdPreviewBtn").classList.remove("active");
+        selectNote(n.id); $("noteTitle").focus();
+      }
+
+      function updateStats() {
+        const text = plainText($("editorBody").innerHTML);
+        const words = text ? text.split(/\s+/).length : 0;
+        $("wordStats").textContent = `${words} words · ${text.length} chars`;
+      }
+
+      function scheduleSave() {
+        const n = getActive(); if (!n) return;
+        $("saveStatus").textContent = "Saving…";
+        n.title = $("noteTitle").value;
+        n.tags = parseTags($("noteTags").value);
+        n.body = $("editorBody").innerHTML;
+        n.updatedAt = Date.now();
+        $("noteTimestamp").textContent = formatStamp(n.updatedAt);
+        updateStats();
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => { saveNotes(); renderList(); }, 200);
+      }
+
+      function renderMarkdown() {
+        const raw = $("editorBody").innerText || "";
+        $("mdPreview").innerHTML = esc(raw)
+          .replace(/^### (.*)$/gm, "<h3>$1</h3>")
+          .replace(/^## (.*)$/gm, "<h2>$1</h2>")
+          .replace(/^# (.*)$/gm, "<h1>$1</h1>")
+          .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+          .replace(/\*(.+?)\*/g, "<em>$1</em>")
+          .replace(/`([^`]+)`/g, "<code>$1</code>")
+          .replace(/^&gt; (.*)$/gm, "<blockquote>$1</blockquote>")
+          .replace(/^- \[x\] (.*)$/gim, "<div>☑ <s>$1</s></div>")
+          .replace(/^- \[ \] (.*)$/gim, "<div>☐ $1</div>")
+          .replace(/^- (.*)$/gm, "<li>$1</li>")
+          .replace(/\n/g, "<br>") || "<span style='color:var(--text-muted)'>Nothing to preview…</span>";
+      }
+
+      $("exportMenuBtn").addEventListener("click", e => {
+        e.stopPropagation();
+        if (!getActive()) { toast("Select or create a note first"); return; }
+        $("exportMenu").classList.toggle("open");
+      });
+      document.addEventListener("click", () => $("exportMenu").classList.remove("open"));
+
+      $("exportWordBtn").addEventListener("click", () => {
+        const n = getActive(); if (!n) return;
+        const title = esc(n.title || "Untitled");
+        const docHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${title}</title>
+          <style>body{font-family:Calibri,Arial,sans-serif;line-height:1.6;color:#111;padding:24px;}
+          h1{margin-bottom:4px;} .meta{color:#666;font-size:12px;margin-bottom:18px;}
+          table{border-collapse:collapse;width:100%;} th,td{border:1px solid #aaa;padding:6px 8px;}</style></head>
+          <body><h1>${title}</h1><div class="meta">${formatStamp(n.updatedAt)}${n.tags?.length ? " · " + esc(n.tags.join(", ")) : ""}</div>
+          <div>${n.body || ""}</div></body></html>`;
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob(["\ufeff", docHtml], { type: "application/msword" }));
+        a.download = `${(n.title || "note").replace(/[^a-z0-9-_]+/gi, "_")}.doc`;
+        a.click(); toast("Exported as Word");
+      });
+
+      $("exportPdfBtn").addEventListener("click", () => {
+        const n = getActive(); if (!n) return;
+        const title = esc(n.title || "Untitled");
+        const win = window.open("", "_blank");
+        if (!win) { toast("Allow pop-ups to export PDF"); return; }
+        win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${title}</title>
+          <style>body{font-family:Inter,Arial,sans-serif;line-height:1.65;color:#111;max-width:800px;margin:32px auto;padding:0 24px;}
+          h1{margin:0 0 6px;} .meta{color:#666;font-size:12px;margin-bottom:20px;}
+          img{max-width:100%;border-radius:6px;} table{border-collapse:collapse;width:100%;margin:12px 0;}
+          th,td{border:1px solid #bbb;padding:7px 10px;} blockquote{border-left:3px solid #999;padding-left:12px;color:#555;}</style></head>
+          <body><h1>${title}</h1><div class="meta">${formatStamp(n.updatedAt)}${n.tags?.length ? " · " + esc(n.tags.join(", ")) : ""}</div>
+          <div>${n.body || ""}</div></body></html>`);
+        win.document.close(); win.focus(); setTimeout(() => win.print(), 250);
+      });
+
+      $("newNoteBtn").addEventListener("click", createNewNote);
+      $("emptyNewNoteBtn").addEventListener("click", e => { e.stopPropagation(); createNewNote(); });
+      $("emptyEditor").addEventListener("click", createNewNote);
+      $("noteList").addEventListener("click", e => {
+        if (e.target === $("noteList") || e.target.closest(".empty-list")) createNewNote();
+      });
+      $("deleteNoteBtn").addEventListener("click", () => {
+        if (!activeId) return;
+        notes = notes.filter(n => n.id !== activeId);
+        activeId = notes[0]?.id || null;
+        saveNotes(); selectNote(activeId); toast("Note deleted");
+      });
+      $("pinBtn").addEventListener("click", () => {
+        const n = getActive(); if (!n) return;
+        n.pinned = !n.pinned; saveNotes(); selectNote(n.id);
+      });
+      $("mdPreviewBtn").addEventListener("click", () => {
+        mdMode = !mdMode;
+        $("editorBody").hidden = mdMode; $("mdPreview").hidden = !mdMode;
+        $("mdPreviewBtn").classList.toggle("active", mdMode);
+        if (mdMode) renderMarkdown();
+      });
+      $("noteTitle").addEventListener("input", scheduleSave);
+      $("noteTags").addEventListener("input", scheduleSave);
+      $("noteTags").addEventListener("blur", () => {
+        const n = getActive(); if (!n) return;
+        $("noteTags").value = (n.tags || []).join(", ");
+      });
+      $("editorBody").addEventListener("input", scheduleSave);
+      $("editorBody").addEventListener("change", e => {
+        if (e.target.matches('input[type="checkbox"]')) {
+          e.target.closest(".checklist-item")?.classList.toggle("checked", e.target.checked);
+          e.target.checked ? e.target.setAttribute("checked", "") : e.target.removeAttribute("checked");
+          scheduleSave();
+        }
+      });
+      $("searchInput").addEventListener("input", renderList);
+      $("tagFilter").addEventListener("change", renderList);
+
+      document.querySelectorAll("[data-cmd]").forEach(btn => {
+        btn.addEventListener("mousedown", e => e.preventDefault());
+        btn.addEventListener("click", () => { $("editorBody").focus(); document.execCommand(btn.dataset.cmd, false, null); scheduleSave(); });
+      });
+      $("fontFamilySelect").addEventListener("change", e => { $("editorBody").focus(); document.execCommand("fontName", false, e.target.value); scheduleSave(); });
+      $("fontSizeSelect").addEventListener("change", e => { $("editorBody").focus(); document.execCommand("fontSize", false, e.target.value); scheduleSave(); });
+      $("sizeIncBtn").addEventListener("click", () => {
+        const s = $("fontSizeSelect"); s.selectedIndex = Math.min(s.options.length - 1, s.selectedIndex + 1);
+        $("editorBody").focus(); document.execCommand("fontSize", false, s.value); scheduleSave();
+      });
+      $("sizeDecBtn").addEventListener("click", () => {
+        const s = $("fontSizeSelect"); s.selectedIndex = Math.max(0, s.selectedIndex - 1);
+        $("editorBody").focus(); document.execCommand("fontSize", false, s.value); scheduleSave();
+      });
+      $("foreColorInput").addEventListener("input", e => { $("editorBody").focus(); document.execCommand("foreColor", false, e.target.value); scheduleSave(); });
+      $("hiliteColorInput").addEventListener("input", e => { $("editorBody").focus(); document.execCommand("hiliteColor", false, e.target.value); scheduleSave(); });
+      $("lineHeightSelect").addEventListener("change", e => { $("editorBody").style.lineHeight = e.target.value; });
+      $("sortLinesBtn").addEventListener("click", () => {
+        const lines = $("editorBody").innerText.split("\n").filter(Boolean).sort((a, b) => a.localeCompare(b));
+        $("editorBody").innerHTML = lines.map(l => `<div>${esc(l)}</div>`).join("");
+        scheduleSave(); toast("Sorted A–Z");
+      });
+      $("insertChecklistBtn").addEventListener("click", () => {
+        $("editorBody").focus();
+        document.execCommand("insertHTML", false, '<div class="checklist-item"><input type="checkbox" /><span class="cl-text">Item</span></div>');
+        scheduleSave();
+      });
+      $("insertTableBtn").addEventListener("click", () => {
+        $("editorBody").focus();
+        document.execCommand("insertHTML", false,
+          '<table><thead><tr><th>Column 1</th><th>Column 2</th><th>Column 3</th></tr></thead>' +
+          '<tbody><tr><td>Cell</td><td>Cell</td><td>Cell</td></tr><tr><td>Cell</td><td>Cell</td><td>Cell</td></tr></tbody></table><br>');
+        scheduleSave();
+      });
+      $("attachFileBtn").addEventListener("click", () => $("attachFileInput").click());
+      $("attachFileInput").addEventListener("change", e => {
+        const file = e.target.files[0]; if (!file) return;
+        const r = new FileReader();
+        r.onload = () => { $("editorBody").focus(); document.execCommand("insertHTML", false, `<img src="${r.result}" alt="attachment" /><br>`); scheduleSave(); };
+        r.readAsDataURL(file); e.target.value = "";
+      });
+
+      const skCanvas = $("sketchCanvas"), sctx = skCanvas.getContext("2d");
+      let drawing = false;
+      function skPos(e) {
+        const r = skCanvas.getBoundingClientRect();
+        return [(e.clientX - r.left) * (skCanvas.width / r.width), (e.clientY - r.top) * (skCanvas.height / r.height)];
+      }
+      skCanvas.addEventListener("pointerdown", e => {
+        drawing = true; const [x, y] = skPos(e);
+        sctx.beginPath(); sctx.moveTo(x, y);
+        sctx.strokeStyle = $("sketchColor").value; sctx.lineWidth = Number($("sketchSize").value);
+        sctx.lineCap = "round"; sctx.lineJoin = "round";
+      });
+      skCanvas.addEventListener("pointermove", e => { if (!drawing) return; const [x, y] = skPos(e); sctx.lineTo(x, y); sctx.stroke(); });
+      window.addEventListener("pointerup", () => { drawing = false; });
+      $("openSketchBtn").addEventListener("click", () => $("sketchModal").classList.add("open"));
+      $("sketchCloseBtn").addEventListener("click", () => $("sketchModal").classList.remove("open"));
+      $("sketchClearBtn").addEventListener("click", () => sctx.clearRect(0, 0, skCanvas.width, skCanvas.height));
+      $("sketchInsertBtn").addEventListener("click", () => {
+        $("editorBody").focus();
+        document.execCommand("insertHTML", false, `<img src="${skCanvas.toDataURL("image/png")}" alt="sketch" /><br>`);
+        sctx.clearRect(0, 0, skCanvas.width, skCanvas.height);
+        $("sketchModal").classList.remove("open"); scheduleSave();
+      });
+
+      function setCustomizeOpen(open) {
+        $("customizePanel").classList.toggle("collapsed", !open);
+        document.body.classList.toggle("custom-open", open);
+        $("toggleCustomizeBtn").classList.toggle("active", open);
+      }
+
+      $("toggleSidebarBtn").addEventListener("click", () => {
+        const collapsed = !$("sidebar").classList.contains("collapsed");
+        $("sidebar").classList.toggle("collapsed", collapsed);
+        $("toggleSidebarBtn").classList.toggle("active", collapsed);
+      });
+      $("toggleRibbonBtn").addEventListener("click", () => {
+        const hidden = !$("ribbon").classList.contains("hidden");
+        $("ribbon").classList.toggle("hidden", hidden);
+        $("toggleRibbonBtn").classList.toggle("active", !hidden);
+      });
+      $("toggleCustomizeBtn").addEventListener("click", () => {
+        const open = $("customizePanel").classList.contains("collapsed");
+        setCustomizeOpen(open);
+      });
+      $("closeCustomizeBtn").addEventListener("click", () => setCustomizeOpen(false));
+
+      function applyTheme(t, idx) {
+        document.documentElement.setAttribute("data-theme", t);
+        document.querySelector(".theme-switch").style.setProperty("--theme-idx", idx);
+        document.querySelectorAll(".theme-btn").forEach(b => b.classList.toggle("active", b.dataset.theme === t));
+        $("neonGlowRow").style.display = t === "neon" ? "flex" : "none";
+        syncAccentControls(); savePrefs();
+      }
+      document.querySelectorAll(".theme-btn").forEach(btn => {
+        btn.addEventListener("click", () => applyTheme(btn.dataset.theme, btn.dataset.idx));
+      });
+
+      function savePrefs() {
+        localStorage.setItem(PREF_KEY, JSON.stringify({
+          theme: document.documentElement.getAttribute("data-theme"),
+          liquid: $("optLiquidGlass").checked,
+          opacity: $("optOpacity").value,
+          blur: $("optBlur").value,
+          bgOpacity: $("optBgOpacity").value,
+          glow: $("optGlow").value,
+          font: $("uiFontSelect").value,
+          activeBgIdx,
+          imgStyleMode,
+          customAccent,
+          sidebarWidth,
+          customWidth
+        }));
+      }
+      function applyPrefs() {
+        const op = Number($("optOpacity").value);
+        const bgOp = Number($("optBgOpacity").value);
+        document.body.classList.toggle("liquid-glass", $("optLiquidGlass").checked);
+        document.documentElement.style.setProperty("--glass-opacity", (op / 100).toFixed(2));
+        document.documentElement.style.setProperty("--glass-blur", $("optBlur").value + "px");
+        document.documentElement.style.setProperty("--bg-opacity", (bgOp / 100).toFixed(2));
+        document.documentElement.style.setProperty("--glow-mult", $("optGlow").value);
+        document.documentElement.style.setProperty("--sans", $("uiFontSelect").value);
+        $("outOpacity").textContent = op + "%";
+        $("outBlur").textContent = $("optBlur").value + " px";
+        $("outBgOpacity").textContent = bgOp + "%";
+        $("outGlow").textContent = Number($("optGlow").value).toFixed(1) + "x";
+        savePrefs();
+      }
+      ["optLiquidGlass", "optOpacity", "optBlur", "optBgOpacity", "optGlow", "uiFontSelect"].forEach(id => {
+        $(id).addEventListener("input", applyPrefs);
+        $(id).addEventListener("change", applyPrefs);
+      });
+
+      try {
+        const p = JSON.parse(localStorage.getItem(PREF_KEY) || "{}");
+        if (p.opacity !== undefined) $("optOpacity").value = p.opacity;
+        if (p.blur !== undefined) $("optBlur").value = p.blur;
+        if (p.bgOpacity !== undefined) $("optBgOpacity").value = p.bgOpacity;
+        if (p.glow !== undefined) $("optGlow").value = p.glow;
+        if (p.liquid !== undefined) $("optLiquidGlass").checked = p.liquid;
+        if (p.font) $("uiFontSelect").value = p.font;
+        if (p.imgStyleMode) imgStyleMode = p.imgStyleMode;
+        if (p.customAccent) customAccent = normalizeHex(p.customAccent);
+        if (Number.isFinite(p.sidebarWidth)) sidebarWidth = Math.max(210, Math.min(480, p.sidebarWidth));
+        if (Number.isFinite(p.customWidth)) customWidth = Math.max(250, Math.min(440, p.customWidth));
+        if (Number.isInteger(p.activeBgIdx) && p.activeBgIdx >= 0 && p.activeBgIdx < bgImages.length) {
+          activeBgIdx = p.activeBgIdx;
+        }
+        const idxMap = { light: 0, dark: 1, premium: 2, neon: 3 };
+        if (p.theme && idxMap[p.theme] !== undefined) applyTheme(p.theme, idxMap[p.theme]);
+      } catch {}
+
+      applyPanelWidths();
+      applyPrefs();
+      renderBgGallery();
+      if (activeBgIdx >= 0 && bgImages[activeBgIdx]) animateBackgroundLayer(bgImages[activeBgIdx]);
+      syncAccentControls();
+      selectNote(activeId);
+    })();
+  </script>
+</body>
+</html>

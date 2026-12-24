@@ -1,0 +1,3586 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="premium">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0c0b0d" />
+  <title>JUST bio — Interactive 3D Human Biology</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+  <style>
+    /* =========================================================
+       1. UNIFIED JUST DESIGN TOKENS & 4-THEME SYSTEM
+       ========================================================= */
+    :root {
+      color-scheme: dark;
+      --glass-opacity: 0.18;
+      --glass-blur: 14px;
+      --glow-mult: 0.6;
+      --radius-lg: 16px;
+      --radius-md: 11px;
+      --radius-sm: 8px;
+      --header-h: 52px;
+      --sidebar-w: 318px;
+      --custom-w: 282px;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --ease-silk: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
+      --grain-svg: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.065'/%3E%3C/svg%3E");
+    }
+
+    [data-theme="premium"] {
+      color-scheme: dark;
+      --bg: #0c0b0d;
+      --bg-grad: radial-gradient(circle at 50% 35%, #161419 0%, #0c0b0d 80%);
+      --glass-rgb: 20, 19, 23;
+      --glass-border: rgba(182, 155, 114, 0.22);
+      --glass-highlight: rgba(196, 173, 136, 0.10);
+      --text: #ece7df;
+      --text-muted: #9a9082;
+      --accent: #b69b72;
+      --accent-rgb: 182, 155, 114;
+      --accent-text: #12100d;
+      --btn-bg: rgba(182, 155, 114, 0.07);
+      --btn-hover: rgba(182, 155, 114, 0.15);
+      --input-bg: rgba(0, 0, 0, 0.30);
+      --slider-track: rgba(182, 155, 114, 0.18);
+      --danger: #d47a7a;
+      --texture-opacity: 0.85;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0a0e16;
+      --bg-grad: radial-gradient(circle at 50% 38%, #131b2c 0%, #0a0e16 78%);
+      --glass-rgb: 15, 21, 34;
+      --glass-border: rgba(255, 255, 255, 0.10);
+      --glass-highlight: rgba(255, 255, 255, 0.08);
+      --text: #edf2f7;
+      --text-muted: #8494ad;
+      --accent: #6b8cff;
+      --accent-rgb: 107, 140, 255;
+      --accent-text: #ffffff;
+      --btn-bg: rgba(255, 255, 255, 0.05);
+      --btn-hover: rgba(255, 255, 255, 0.11);
+      --input-bg: rgba(0, 0, 0, 0.28);
+      --slider-track: rgba(255, 255, 255, 0.14);
+      --danger: #f87171;
+      --texture-opacity: 0.85;
+    }
+
+    [data-theme="light"] {
+      color-scheme: light;
+      --bg: #f5f7fb;
+      --bg-grad: radial-gradient(circle at 50% 35%, #ffffff 0%, #eaf0f8 82%);
+      --glass-rgb: 255, 255, 255;
+      --glass-border: rgba(15, 23, 42, 0.11);
+      --glass-highlight: rgba(255, 255, 255, 0.85);
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --accent: #2f74ff;
+      --accent-rgb: 47, 116, 255;
+      --accent-text: #ffffff;
+      --btn-bg: rgba(15, 23, 42, 0.045);
+      --btn-hover: rgba(15, 23, 42, 0.09);
+      --input-bg: rgba(15, 23, 42, 0.04);
+      --slider-track: rgba(15, 23, 42, 0.13);
+      --danger: #dc2626;
+      --texture-opacity: 0.45;
+    }
+
+    [data-theme="neon"] {
+      color-scheme: dark;
+      --bg: #02060a;
+      --bg-grad: radial-gradient(circle at 50% 42%, #05131c 0%, #02060a 78%);
+      --glass-rgb: 5, 20, 28;
+      --glass-border: rgba(0, 238, 255, 0.24);
+      --glass-highlight: rgba(0, 238, 255, 0.14);
+      --text: #e6fcff;
+      --text-muted: #6ea9b5;
+      --accent: #00e8ff;
+      --accent-rgb: 0, 232, 255;
+      --accent-text: #021318;
+      --btn-bg: rgba(0, 232, 255, 0.07);
+      --btn-hover: rgba(0, 232, 255, 0.15);
+      --input-bg: rgba(0, 10, 15, 0.45);
+      --slider-track: rgba(0, 232, 255, 0.18);
+      --danger: #ff5c8d;
+      --texture-opacity: 0.65;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--sans);
+      background: var(--bg);
+      background-image: var(--bg-grad);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+      transition: background 0.45s var(--ease-silk), color 0.3s ease;
+    }
+
+    body.is-resizing, body.is-resizing * {
+      cursor: col-resize !important;
+      user-select: none !important;
+    }
+
+    /* Atmospheric Background Layers */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image: radial-gradient(circle, rgba(var(--accent-rgb), 0.16) 1px, transparent 1px);
+      background-size: 26px 26px;
+      -webkit-mask-image: radial-gradient(ellipse 78% 72% at 50% 48%, #000 0%, transparent 90%);
+      mask-image: radial-gradient(ellipse 78% 72% at 50% 48%, #000 0%, transparent 90%);
+      opacity: calc(0.36 * var(--texture-opacity));
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background: radial-gradient(
+        ellipse 48% 40% at 50% 48%,
+        rgba(var(--accent-rgb), 0.09),
+        rgba(var(--accent-rgb), 0.025) 54%,
+        transparent 78%
+      );
+      filter: blur(10px);
+    }
+
+    .grain-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image: var(--grain-svg);
+      background-size: 180px 180px;
+      opacity: var(--texture-opacity);
+      mix-blend-mode: overlay;
+    }
+
+    .glass {
+      background: rgba(var(--glass-rgb), calc(var(--glass-opacity) + 0.36));
+      backdrop-filter: blur(var(--glass-blur));
+      -webkit-backdrop-filter: blur(var(--glass-blur));
+      border: 1px solid var(--glass-border);
+      transition: background 0.22s var(--ease-silk), border-color 0.22s var(--ease-silk);
+    }
+
+    body.liquid-glass .glass {
+      background: linear-gradient(
+        145deg,
+        rgba(var(--glass-rgb), calc(var(--glass-opacity) + 0.20)) 0%,
+        rgba(var(--glass-rgb), calc(var(--glass-opacity) + 0.05)) 100%
+      );
+      backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+      box-shadow: inset 0 1px 0 var(--glass-highlight);
+    }
+
+    /* =========================================================
+       2. 3D VIEWPORT & 2D LABEL OVERLAY
+       ========================================================= */
+    #viewport {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+    #viewport:active { cursor: grabbing; }
+    #viewport.is-hovering { cursor: pointer; }
+
+    #canvas3d, #canvasOverlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    #canvasOverlay {
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* =========================================================
+       3. TOP BAR (52px UNIFIED JUST SUITE)
+       ========================================================= */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--header-h);
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      gap: 8px;
+      border-top: none;
+      border-left: none;
+      border-right: none;
+      border-radius: 0;
+    }
+
+    .top-left, .top-right {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 4px;
+      margin-right: 4px;
+      white-space: nowrap;
+    }
+    .brand span { color: var(--accent); }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--glass-border);
+      background: var(--btn-bg);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      flex-shrink: 0;
+      transition: background 0.18s var(--ease-silk), border-color 0.18s, color 0.18s, transform 0.2s var(--ease-spring);
+    }
+    .icon-btn:hover { background: var(--btn-hover); border-color: var(--accent); color: var(--accent); transform: translateY(-1px); }
+    .icon-btn:active { transform: scale(0.95); }
+    .icon-btn.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+    .icon-btn svg {
+      width: 15px;
+      height: 15px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .pill-btn {
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 9px;
+      border: 1px solid var(--glass-border);
+      background: var(--btn-bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.18s, border-color 0.18s, color 0.18s;
+      white-space: nowrap;
+    }
+    .pill-btn:hover { background: var(--btn-hover); border-color: var(--accent); color: var(--accent); }
+    .pill-btn.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+
+    /* Center System Switcher with Sliding Indicator */
+    .system-switcher {
+      position: relative;
+      display: inline-grid;
+      grid-template-columns: repeat(5, minmax(74px, 1fr));
+      padding: 3px;
+      border-radius: 11px;
+      background: var(--input-bg);
+      border: 1px solid var(--glass-border);
+      overflow: hidden;
+    }
+    .system-indicator {
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      left: 3px;
+      width: calc((100% - 6px) / 5);
+      border-radius: 8px;
+      background: var(--accent);
+      transform: translateX(calc(var(--sys-idx, 0) * 100%));
+      transition: transform 0.38s var(--ease-spring), background 0.25s ease;
+      pointer-events: none;
+    }
+    .sys-btn {
+      position: relative;
+      z-index: 1;
+      height: 28px;
+      padding: 0 10px;
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.2s ease;
+    }
+    .sys-btn:hover { color: var(--text); }
+    .sys-btn.active { color: var(--accent-text); }
+
+    /* Sex Toggle */
+    .sex-switch {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 9px;
+      background: var(--input-bg);
+      border: 1px solid var(--glass-border);
+      gap: 2px;
+    }
+    .sex-btn {
+      height: 26px;
+      padding: 0 9px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.18s, color 0.18s;
+      white-space: nowrap;
+    }
+    .sex-btn:hover { color: var(--text); }
+    .sex-btn.active { background: var(--accent); color: var(--accent-text); }
+
+    /* 4-Theme Sliding Indicator */
+    .theme-switch {
+      position: relative;
+      display: inline-grid;
+      grid-template-columns: repeat(4, 30px);
+      align-items: center;
+      padding: 3px;
+      gap: 2px;
+      border-radius: 10px;
+      background: var(--input-bg);
+      border: 1px solid var(--glass-border);
+    }
+    .theme-indicator {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 30px;
+      height: 26px;
+      border-radius: 7px;
+      background: var(--accent);
+      transform: translateX(calc(var(--theme-idx, 2) * 32px));
+      transition: transform 0.36s var(--ease-spring), background 0.25s ease;
+      pointer-events: none;
+    }
+    .theme-btn {
+      position: relative;
+      z-index: 1;
+      width: 30px;
+      height: 26px;
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: color 0.2s ease;
+    }
+    .theme-btn:hover { color: var(--text); }
+    .theme-btn.active { color: var(--accent-text); }
+    .theme-btn svg {
+      width: 13.5px;
+      height: 13.5px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    [data-theme="neon"] .system-indicator,
+    [data-theme="neon"] .theme-indicator,
+    [data-theme="neon"] .sex-btn.active,
+    [data-theme="neon"] .pill-btn.active {
+      box-shadow: 0 0 calc(12px * var(--glow-mult)) rgba(var(--accent-rgb), 0.72);
+    }
+
+    /* =========================================================
+       4. LEFT FLOATING GLASS SIDEBAR
+       ========================================================= */
+    #sidebar {
+      position: fixed;
+      top: calc(var(--header-h) + 12px);
+      left: 12px;
+      bottom: 12px;
+      width: var(--sidebar-w);
+      border-radius: var(--radius-lg);
+      z-index: 25;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateX(0);
+      opacity: 1;
+      transition: transform 0.34s var(--ease-silk), opacity 0.22s ease;
+    }
+    #sidebar.collapsed {
+      transform: translateX(calc(-100% - 24px));
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .panel-resize-handle {
+      position: absolute;
+      top: 16px;
+      bottom: 16px;
+      right: -3px;
+      width: 8px;
+      cursor: col-resize;
+      z-index: 10;
+    }
+    .panel-resize-handle::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 3px;
+      width: 2px;
+      border-radius: 99px;
+      background: transparent;
+      transition: background 0.16s;
+    }
+    .panel-resize-handle:hover::after { background: var(--accent); }
+
+    .sidebar-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 10px 10px 8px;
+      border-bottom: 1px solid var(--glass-border);
+      flex-shrink: 0;
+    }
+    .side-tab {
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s;
+    }
+    .side-tab:hover { color: var(--text); background: var(--btn-bg); }
+    .side-tab.active {
+      background: rgba(var(--accent-rgb), 0.16);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .sidebar-search-wrap {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--glass-border);
+      flex-shrink: 0;
+    }
+    .search-box {
+      width: 100%;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--glass-border);
+      background: var(--input-bg);
+      color: var(--text);
+      padding: 0 10px;
+      font-size: 12px;
+      outline: none;
+    }
+    .search-box:focus { border-color: var(--accent); }
+
+    .sidebar-content {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 8px 10px 12px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--glass-border) transparent;
+    }
+
+    .parts-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .part-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .part-item:hover { background: var(--btn-bg); }
+    .part-item.active {
+      background: rgba(var(--accent-rgb), 0.15);
+      border-color: var(--accent);
+    }
+    .part-item-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .part-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .part-name {
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .part-div-tag {
+      font: 600 9.5px var(--mono);
+      color: var(--text-muted);
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--input-bg);
+      flex-shrink: 0;
+    }
+
+    /* Selected Part Inspector Card */
+    .inspector-card {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--input-bg);
+      border: 1px solid var(--glass-border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .inspector-card[hidden] { display: none; }
+    .insp-kicker {
+      font: 700 9.5px var(--mono);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .insp-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      min-height: 18px;
+    }
+    .insp-desc {
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--text);
+      opacity: 0.92;
+      user-select: text;
+    }
+    .insp-specs {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-top: 6px;
+      border-top: 1px solid var(--glass-border);
+    }
+    .insp-specs li {
+      font-size: 11px;
+      line-height: 1.45;
+      color: var(--text-muted);
+      padding-left: 10px;
+      position: relative;
+      user-select: text;
+    }
+    .insp-specs li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+    }
+    .insp-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .insp-btn {
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--glass-border);
+      background: var(--btn-bg);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s;
+    }
+    .insp-btn:hover { background: var(--btn-hover); border-color: var(--accent); color: var(--accent); }
+    .insp-btn.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+
+    /* Male vs Female Reference Tab */
+    .ref-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      user-select: text;
+    }
+    .ref-summary {
+      font-size: 11.5px;
+      line-height: 1.55;
+      color: var(--text-muted);
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: var(--input-bg);
+      border: 1px solid var(--glass-border);
+    }
+    .ref-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--glass-border);
+    }
+    .ref-table th, .ref-table td {
+      padding: 7px 8px;
+      border-bottom: 1px solid var(--glass-border);
+      text-align: left;
+      vertical-align: top;
+      line-height: 1.4;
+    }
+    .ref-table th {
+      font: 700 9.5px var(--mono);
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(var(--accent-rgb), 0.10);
+    }
+    .ref-table td:first-child {
+      font-weight: 600;
+      color: var(--text);
+      width: 28%;
+    }
+    .ref-table td { color: var(--text-muted); }
+
+    /* =========================================================
+       5. RIGHT FLOATING GLASS CUSTOMIZE & SIMULATION PANEL
+       ========================================================= */
+    #customizePanel {
+      position: fixed;
+      top: calc(var(--header-h) + 12px);
+      right: 12px;
+      bottom: 12px;
+      width: var(--custom-w);
+      border-radius: var(--radius-lg);
+      z-index: 26;
+      display: flex;
+      flex-direction: column;
+      padding: 13px;
+      gap: 11px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--glass-border) transparent;
+      transform: translateX(0);
+      opacity: 1;
+      transition: transform 0.34s var(--ease-silk), opacity 0.22s ease;
+    }
+    #customizePanel.collapsed {
+      transform: translateX(calc(100% + 24px));
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .custom-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--glass-border);
+    }
+    .custom-title {
+      font: 700 10px var(--mono);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .custom-sec {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 9px;
+      border-top: 1px solid var(--glass-border);
+    }
+    .custom-sec:first-of-type { padding-top: 0; border-top: none; }
+
+    .choice-pills {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+    }
+    .choice-pills.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    .choice-pill {
+      height: 29px;
+      border-radius: 8px;
+      border: 1px solid var(--glass-border);
+      background: var(--btn-bg);
+      color: var(--text-muted);
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s;
+    }
+    .choice-pill:hover { color: var(--text); border-color: var(--accent); }
+    .choice-pill.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .range-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 11.5px;
+    }
+    .range-row span {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .range-row output {
+      color: var(--accent);
+      font: 600 10.5px var(--mono);
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      border-radius: 99px;
+      background: var(--slider-track);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--bg);
+      cursor: pointer;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+    .toggle-row input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* Live Cardiac ECG & Readout */
+    .ecg-box {
+      border-radius: 10px;
+      background: var(--input-bg);
+      border: 1px solid var(--glass-border);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    #ecgCanvas {
+      width: 100%;
+      height: 54px;
+      display: block;
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.28);
+    }
+    .metric-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .metric-cell {
+      padding: 6px 8px;
+      border-radius: 7px;
+      background: rgba(var(--accent-rgb), 0.08);
+      border: 1px solid var(--glass-border);
+    }
+    .metric-lbl {
+      font: 600 9px var(--mono);
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+    .metric-val {
+      font: 700 12px var(--mono);
+      color: var(--accent);
+      margin-top: 2px;
+    }
+
+    /* =========================================================
+       6. BOTTOM HUD PILL, QUICK ACTIONS & ZOOM CONTROLS
+       ========================================================= */
+    .bottom-hud {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 24;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      pointer-events: none;
+      max-width: calc(100vw - 24px);
+    }
+    .quick-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      pointer-events: auto;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .quick-actions[hidden] { display: none; }
+
+    .hud-pill {
+      padding: 6px 14px;
+      border-radius: 99px;
+      font: 500 11px var(--mono);
+      color: var(--text-muted);
+      pointer-events: auto;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+    .hud-pill strong { color: var(--accent); }
+
+    .model-credit {
+      color: var(--text-muted);
+      font: 500 9px var(--mono);
+      text-decoration: none;
+      opacity: 0.72;
+    }
+    .model-credit:hover { color: var(--accent); }
+
+    .zoom-controls {
+      position: fixed;
+      right: calc(var(--custom-w) + 22px);
+      bottom: 14px;
+      z-index: 24;
+      display: flex;
+      gap: 6px;
+      transition: right 0.34s var(--ease-silk);
+    }
+    body.custom-collapsed .zoom-controls { right: 14px; }
+
+    .zoom-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .zoom-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    .toast {
+      position: fixed;
+      top: calc(var(--header-h) + 14px);
+      left: 50%;
+      transform: translate3d(-50%, -10px, 0);
+      padding: 7px 14px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--accent);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.24s var(--ease-spring);
+      z-index: 80;
+    }
+    .toast.show { opacity: 1; transform: translate3d(-50%, 0, 0); }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--glass-border); border-radius: 99px; }
+
+    @media (max-width: 1040px) {
+      .zoom-controls { right: 14px !important; }
+      .system-switcher { grid-template-columns: repeat(5, minmax(60px, 1fr)); }
+      .sys-btn { padding: 0 6px; font-size: 11px; }
+    }
+    @media (max-width: 820px) {
+      .topbar { flex-wrap: wrap; height: auto; padding: 6px 10px; }
+      .system-switcher { order: 3; width: 100%; }
+      #sidebar, #customizePanel { top: 96px; bottom: 10px; width: min(310px, calc(100vw - 20px)); }
+      .hud-pill { font-size: 10px; }
+    }
+  </style>
+</head>
+<body class="liquid-glass">
+  <div class="grain-layer" aria-hidden="true"></div>
+
+  <!-- 3D VIEWPORT & 2D PIN LABEL OVERLAY -->
+  <div id="viewport">
+    <canvas id="canvas3d"></canvas>
+    <canvas id="canvasOverlay"></canvas>
+  </div>
+
+  <!-- TOP BAR -->
+  <header class="topbar glass">
+    <div class="top-left">
+      <div class="brand">JUST <span>bio</span></div>
+      <button class="icon-btn active" id="toggleSidebarBtn" title="Toggle Anatomy Explorer" aria-label="Toggle Sidebar">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg>
+      </button>
+    </div>
+
+    <div class="system-switcher" id="systemSwitcher" role="group" aria-label="Anatomical System">
+      <div class="system-indicator"></div>
+      <button class="sys-btn active" data-sys="overview" data-idx="0">Overview</button>
+      <button class="sys-btn" data-sys="skeletal" data-idx="1">Skeletal</button>
+      <button class="sys-btn" data-sys="nervous" data-idx="2">Nervous</button>
+      <button class="sys-btn" data-sys="cardiac" data-idx="3">Cardiac</button>
+      <button class="sys-btn" data-sys="muscular" data-idx="4">Muscular</button>
+    </div>
+
+    <div class="top-right">
+      <div class="sex-switch" role="group" aria-label="Biological Sex Dimorphism">
+        <button class="sex-btn active" data-sex="male">♂ Male</button>
+        <button class="sex-btn" data-sex="female" title="Female anatomy model asset is pending">♀ Female · pending</button>
+      </div>
+
+      <button class="pill-btn" id="resetViewBtn" title="Reset Camera & Opacity">Reset</button>
+
+      <div class="theme-switch" role="group" aria-label="Theme">
+        <div class="theme-indicator"></div>
+        <button class="theme-btn" data-theme="light" data-idx="0" title="Light Theme" aria-label="Light">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M4.93 4.93l1.56 1.56M17.51 17.51l1.56 1.56M2 12h2.2M19.8 12H22M4.93 19.07l1.56-1.56M17.51 6.49l1.56-1.56"/></svg>
+        </button>
+        <button class="theme-btn" data-theme="dark" data-idx="1" title="Dark Theme" aria-label="Dark">
+          <svg viewBox="0 0 24 24"><path d="M20.3 15.2A8.5 8.5 0 0 1 8.8 3.7a8.5 8.5 0 1 0 11.5 11.5Z"/></svg>
+        </button>
+        <button class="theme-btn active" data-theme="premium" data-idx="2" title="Premium Theme" aria-label="Premium">
+          <svg viewBox="0 0 24 24"><path d="m12 3 2.1 4.9L19 10l-4.9 2.1L12 17l-2.1-4.9L5 10l4.9-2.1L12 3Z"/><path d="m18.5 15.5.8 1.8 1.8.8-1.8.8-.8 1.8-.8-1.8-1.8-.8 1.8-.8.8-1.8Z"/></svg>
+        </button>
+        <button class="theme-btn" data-theme="neon" data-idx="3" title="Neon Theme" aria-label="Neon">
+          <svg viewBox="0 0 24 24"><path d="m13 2-8.5 11h7l-1 9L19 11h-7l1-9Z"/></svg>
+        </button>
+      </div>
+
+      <button class="icon-btn active" id="toggleCustomizeBtn" title="Customize & Simulation" aria-label="Customize">
+        <svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- LEFT FLOATING GLASS SIDEBAR -->
+  <aside id="sidebar" class="glass">
+    <div class="sidebar-tabs">
+      <button class="side-tab active" data-side-tab="parts">Parts &amp; Detail</button>
+      <button class="side-tab" data-side-tab="sex">Male vs. Female</button>
+    </div>
+
+    <div class="sidebar-search-wrap" id="searchWrap">
+      <input class="search-box" id="partSearch" type="search" placeholder="Search anatomical structures…" />
+    </div>
+
+    <div class="sidebar-content" id="partsTabContent">
+      <div class="parts-list" id="partsList"></div>
+
+      <div class="inspector-card" id="inspectorCard" hidden>
+        <div class="insp-kicker" id="inspDivision"></div>
+        <div class="insp-title" id="inspTitle"></div>
+        <div class="insp-desc" id="inspDesc"></div>
+        <ul class="insp-specs" id="inspSpecs"></ul>
+        <label class="range-row" style="margin-top:4px;">
+          <span>Part Transparency <output id="outPartOpacity">100%</output></span>
+          <input type="range" id="partOpacitySlider" min="10" max="100" value="100" />
+        </label>
+        <div class="insp-actions">
+          <button class="insp-btn primary" id="inspIsolateBtn">Isolate Part</button>
+          <button class="insp-btn" id="inspResetBtn">Reset Focus</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-content" id="sexTabContent" hidden>
+      <div class="ref-section" id="sexRefContainer"></div>
+    </div>
+
+    <div class="panel-resize-handle" id="sidebarResize" title="Drag to resize"></div>
+  </aside>
+
+  <!-- RIGHT FLOATING GLASS CUSTOMIZE & SIMULATION PANEL -->
+  <aside id="customizePanel" class="glass">
+    <div class="custom-head">
+      <span class="custom-title">SIMULATION &amp; VIEW</span>
+      <button class="icon-btn" id="closeCustomizeBtn" style="width:26px;height:26px;" aria-label="Close">
+        <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+
+    <!-- Double-Tap Mode -->
+    <div class="custom-sec">
+      <span class="custom-title">DOUBLE-TAP ACTION</span>
+      <div class="choice-pills" id="dblTapModeGroup">
+        <button class="choice-pill active" data-dblmode="isolate">Isolate &amp; Detail</button>
+        <button class="choice-pill" data-dblmode="transparency">Transparency</button>
+      </div>
+    </div>
+
+    <!-- Master Transparency & Explode -->
+    <div class="custom-sec">
+      <span class="custom-title">DISSECTION &amp; OPACITY</span>
+      <label class="range-row">
+        <span>Model Opacity <output id="outMasterOpacity">100%</output></span>
+        <input type="range" id="masterOpacity" min="10" max="100" value="100" />
+      </label>
+      <label class="range-row">
+        <span>Explode / Dissect <output id="outExplode">0%</output></span>
+        <input type="range" id="explodeSlider" min="0" max="100" value="0" />
+      </label>
+    </div>
+
+    <!-- Overview Per-System Opacity Sliders -->
+    <div class="custom-sec" id="overviewOpacitySec">
+      <span class="custom-title">LAYER TRANSPARENCY</span>
+      <label class="toggle-row" title="A validated skin mesh is not included in the current model assets">
+        <span>Skin Layer · asset pending</span>
+        <input type="checkbox" id="skinVisible" disabled />
+      </label>
+      <label class="range-row">
+        <span>Skin Opacity <output>Unavailable</output></span>
+        <input type="range" id="skinOpacity" min="0" max="100" value="35" disabled />
+      </label>
+      <label class="range-row">
+        <span>Muscular Layer <output id="outOvMuscular">32%</output></span>
+        <input type="range" id="ovMuscular" min="0" max="100" value="32" />
+      </label>
+      <label class="range-row">
+        <span>Skeletal Layer <output id="outOvSkeletal">88%</output></span>
+        <input type="range" id="ovSkeletal" min="0" max="100" value="88" />
+      </label>
+      <label class="range-row">
+        <span>Nervous Layer <output id="outOvNervous">95%</output></span>
+        <input type="range" id="ovNervous" min="0" max="100" value="95" />
+      </label>
+      <label class="range-row">
+        <span>Cardiac Layer <output id="outOvCardiac">100%</output></span>
+        <input type="range" id="ovCardiac" min="0" max="100" value="100" />
+      </label>
+    </div>
+
+    <!-- Cardiac Live Controls -->
+    <div class="custom-sec" id="cardiacControls" hidden>
+      <span class="custom-title">CARDIAC PHYSIOLOGY</span>
+      <div class="ecg-box">
+        <canvas id="ecgCanvas" width="236" height="54"></canvas>
+        <div class="metric-grid">
+          <div class="metric-cell">
+            <div class="metric-lbl">Cardiac Output</div>
+            <div class="metric-val" id="coReadout">5.04 L/m</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-lbl">QTc / Pressure</div>
+            <div class="metric-val" id="qtReadout">412 ms</div>
+          </div>
+        </div>
+      </div>
+      <label class="range-row">
+        <span>Heart Rate <output id="outBpm">72 BPM</output></span>
+        <input type="range" id="bpmSlider" min="45" max="160" value="72" />
+      </label>
+      <label class="toggle-row">
+        <span>Conduction Pulses</span>
+        <input type="checkbox" id="optConduction" checked />
+      </label>
+    </div>
+
+    <!-- Nervous Live Controls -->
+    <div class="custom-sec" id="nervousControls" hidden>
+      <span class="custom-title">NEUROPHYSIOLOGY</span>
+      <div class="choice-pills" id="ansModeGroup">
+        <button class="choice-pill active" data-ans="sympathetic">Sympathetic</button>
+        <button class="choice-pill" data-ans="parasympathetic">Parasympathetic</button>
+      </div>
+      <label class="range-row">
+        <span>Action Potential Speed <output id="outImpulse">1.2x</output></span>
+        <input type="range" id="impulseSlider" min="0.2" max="3.0" step="0.1" value="1.2" />
+      </label>
+    </div>
+
+    <!-- Muscular Live Controls -->
+    <div class="custom-sec" id="muscularControls" hidden>
+      <span class="custom-title">MUSCLE MECHANICS</span>
+      <label class="range-row">
+        <span>Contraction / Flexion <output id="outFlex">20%</output></span>
+        <input type="range" id="flexSlider" min="0" max="100" value="20" />
+      </label>
+      <span class="custom-title" style="margin-top:2px;">FIBER TYPE HIGHLIGHT</span>
+      <div class="choice-pills cols-3" id="fiberGroup">
+        <button class="choice-pill active" data-fiber="all">All</button>
+        <button class="choice-pill" data-fiber="type1">Type I</button>
+        <button class="choice-pill" data-fiber="type2">Type IIx</button>
+      </div>
+    </div>
+
+    <!-- Skeletal Live Controls -->
+    <div class="custom-sec" id="skeletalControls" hidden>
+      <span class="custom-title">SKELETAL MORPHOLOGY</span>
+      <div class="metric-grid">
+        <div class="metric-cell">
+          <div class="metric-lbl">Subpubic Angle</div>
+          <div class="metric-val" id="pelvisReadout">68°</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-lbl">Q-Angle</div>
+          <div class="metric-val" id="qAngleReadout">12°</div>
+        </div>
+      </div>
+      <label class="toggle-row">
+        <span>Highlight Osteon / Marrow</span>
+        <input type="checkbox" id="optOsteon" />
+      </label>
+    </div>
+
+    <!-- Appearance & Lighting -->
+    <div class="custom-sec">
+      <span class="custom-title">APPEARANCE &amp; LIGHT</span>
+      <label class="toggle-row">
+        <span>Liquid Glass</span>
+        <input type="checkbox" id="optLiquid" checked />
+      </label>
+      <label class="toggle-row">
+        <span>Show All Labels</span>
+        <input type="checkbox" id="optLabels" />
+      </label>
+      <label class="toggle-row">
+        <span>Auto-Rotate</span>
+        <input type="checkbox" id="optAutoRotate" />
+      </label>
+      <label class="toggle-row">
+        <span>Wireframe</span>
+        <input type="checkbox" id="optWireframe" />
+      </label>
+      <label class="range-row">
+        <span>Glass Opacity <output id="outGlassOp">18%</output></span>
+        <input type="range" id="optGlassOp" min="0" max="70" value="18" />
+      </label>
+      <label class="range-row">
+        <span>Glass Blur <output id="outGlassBlur">14 px</output></span>
+        <input type="range" id="optGlassBlur" min="0" max="30" value="14" />
+      </label>
+      <label class="range-row">
+        <span>Ambient Light <output id="outAmbient">0.85</output></span>
+        <input type="range" id="optAmbient" min="0.2" max="1.8" step="0.05" value="0.85" />
+      </label>
+      <label class="range-row">
+        <span>Direct Light <output id="outDirect">1.15</output></span>
+        <input type="range" id="optDirect" min="0.2" max="2.2" step="0.05" value="1.15" />
+      </label>
+      <label class="range-row" id="neonGlowRow" style="display:none;">
+        <span>Neon Glow <output id="outGlow">0.8x</output></span>
+        <input type="range" id="optGlow" min="0" max="2.5" step="0.1" value="0.8" />
+      </label>
+    </div>
+  </aside>
+
+  <!-- BOTTOM HUD & QUICK ACTIONS -->
+  <div class="bottom-hud">
+    <div class="quick-actions" id="quickActions" hidden>
+      <button class="pill-btn glass" id="qaIsolate">Isolate</button>
+      <button class="pill-btn glass" id="qaTransparency">Cycle Transparency</button>
+      <button class="pill-btn glass" id="qaExplode">Toggle Explode</button>
+      <button class="pill-btn glass" id="qaBack">Back to System</button>
+    </div>
+    <div class="hud-pill glass" id="hudPill">
+      <strong id="hudSystem">OVERVIEW</strong> · Click to inspect · Double-tap to isolate &amp; reveal internals · Drag to orbit
+    </div>
+    <a class="model-credit" href="ECORCHE_ATTRIBUTION.md" target="_blank" rel="noreferrer">
+      Open model: Écorché / BodyParts3D / Z-Anatomy · CC BY-SA 4.0
+    </a>
+  </div>
+
+  <!-- ZOOM BUTTONS -->
+  <div class="zoom-controls">
+    <button class="zoom-btn glass" id="zoomInBtn" title="Zoom In">+</button>
+    <button class="zoom-btn glass" id="zoomOutBtn" title="Zoom Out">−</button>
+  </div>
+
+  <div class="toast glass" id="toast"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* =========================================================
+         1. SCIENTIFIC ANATOMY DATABASE (FROM REFERENCE DOCUMENT)
+         ========================================================= */
+      const SYSTEM_DATA = {
+        overview: {
+          title: "Human Body Overview",
+          summary: "Unified 3D anatomical view layering the Skeletal, Nervous, Cardiac, and Muscular systems. Click or double-tap any system to zoom directly into its isolated view, or adjust layer transparency sliders to inspect internal structures.",
+          table: [
+            ["Skeletal", "206 adult bones; narrower heart-shaped pelvic inlet (<70° subpubic angle), larger brow ridge, Q-angle ~12°.", "206 adult bones; wider oval pelvic inlet (>80–90° subpubic angle), smoother frontal bone, Q-angle ~15–18°."],
+            ["Nervous", "~8–11% larger total volume scaling with body size; larger SDN-POA/INAH-3; microglial neuropathic pain pathways.", "Higher adjusted gray-to-white ratio & cortical thickness; higher baseline vagal tone (HRV); T-cell pain signaling."],
+            ["Cardiac", "20–30% greater LV mass; resting HR ~70–72 bpm; shorter QTc (~450 ms upper normal).", "Smaller heart & coronary diameter; resting HR ~74–78 bpm; longer QTc (~460–470 ms); estrogenic NO vasodilation."],
+            ["Muscular", "~35–40% more total skeletal muscle mass; larger Type II fast-twitch CSA; higher absolute upper-body strength.", "Greater proportion of Type I slow-twitch oxidative area; superior fatigue resistance; identical specific tension per unit area."]
+          ]
+        },
+        skeletal: {
+          title: "Skeletal System",
+          summary: "206 adult bones (reduced from ~270 at birth via ossification and fusion): Axial Skeleton (80 bones) and Appendicular Skeleton (126 bones). Stores ~99% of body calcium and ~85% of phosphorus, houses hematopoiesis in red bone marrow, and continuously remodels via osteoprogenitor cells, osteoblasts, osteocytes, and osteoclasts.",
+          table: [
+            ["Pelvic Inlet", "Heart-shaped, narrower, and deeper.", "Oval/circular, wider, and shallower for fetal passage."],
+            ["Subpubic Angle", "Acute (typically < 70°).", "Obtuse (typically > 80–90°)."],
+            ["Sacrum & Coccyx", "Longer, narrower, curved more anteriorly.", "Shorter, wider, tilted posteriorly to enlarge pelvic outlet."],
+            ["Skull Morphology", "Larger supraorbital ridges, heavier mastoid processes, squarer mandible.", "Smoother frontal bone, smaller mastoids, more rounded chin."],
+            ["Long Bones & Q-Angle", "Thicker cortical walls, larger joint surfaces; Q-angle ~12°.", "Lighter, shorter long bones; wider pelvis creates Q-angle ~15–18°."],
+            ["Bone Mineral Density", "Higher peak bone mass; gradual age-related decline.", "Lower peak bone mass; accelerated post-menopausal trabecular loss."]
+          ]
+        },
+        nervous: {
+          title: "Nervous System",
+          summary: "Rapid electrochemical communication network divided into the CNS (brain protected by dura, arachnoid, and pia mater + CSF; spinal cord extending to L1–L2) and PNS (12 cranial nerves incl. vagus CN X; 31 spinal nerves: 8C, 12T, 5L, 5S, 1Co; Somatic, Autonomic Sympathetic T1–L2 norepinephrine vs Parasympathetic CN III/VII/IX/X & S2–S4 acetylcholine, and Enteric).",
+          table: [
+            ["Volume & Scaling", "~8–11% larger total intracranial/brain volume scaling with body size.", "Slightly higher gray-to-white matter ratio and cortical thickness when adjusted for volume."],
+            ["Regional Dimorphism", "Larger hypothalamic SDN-POA / INAH-3 and bed nucleus of stria terminalis (BNST).", "Distinct neuroendocrine regulation within hypothalamic and limbic nuclei."],
+            ["Pain & Nociception", "Greater microglial involvement in neuropathic pain pathways.", "Lower pain thresholds; T-cell-mediated pain pathways and estrogenic opioid receptor modulation."],
+            ["Autonomic Tone", "Lower resting vagal tone and higher resting muscle sympathetic nerve activity.", "Higher baseline parasympathetic (vagal) tone reflected in higher heart rate variability (HRV)."]
+          ]
+        },
+        cardiac: {
+          title: "Cardiac System",
+          summary: "Enclosed by the double-layered pericardium with epicardium, thick myocardium, and endocardium. Pumps ~5 L/min at rest (CO = HR × SV). Myogenic electrical conduction flows from the SA Node (60–100 bpm) → AV Node (~0.1s delay) → Bundle of His → Bundle Branches → Purkinje Fibers.",
+          table: [
+            ["Heart Size & Mass", "20–30% greater absolute LV mass (~10–15% indexed to BSA); larger chamber volumes.", "Smaller heart size, smaller coronary artery diameters, and lower LV mass."],
+            ["HR & Stroke Volume", "Lower resting HR (~70–72 bpm) with higher stroke volume.", "Higher resting HR (~74–78 bpm) compensating for smaller stroke volume."],
+            ["Electrophysiology", "Shorter QTc interval (upper normal ~450 ms) via testosterone-enhanced IKr/IKs currents.", "Longer baseline QTc (~460–470 ms), higher susceptibility to drug-induced torsades de pointes."],
+            ["Vascular Biology", "Earlier onset of large-artery atherosclerosis and obstructive CAD.", "Premenopausal estrogen boosts endothelial NO vasodilation; higher microvascular dysfunction & HFpEF post-menopause."]
+          ]
+        },
+        muscular: {
+          title: "Muscular System",
+          summary: "Over 600 skeletal muscles (~35–45% body mass) generating ~85% of body heat, plus branched striated cardiac muscle (intercalated discs) and non-striated smooth muscle. Hierarchically wrapped in epimysium → perimysium → endomysium around myofibrils and sarcomeres (Sliding Filament Theory: ACh → T-tubules → SR Ca²⁺ → troponin/tropomyosin → actin-myosin ATP power stroke).",
+          table: [
+            ["Mass & Distribution", "~35–40% more total skeletal muscle mass; largest disparity in upper body.", "50–60% of male upper-body strength; 65–75% of male lower-body strength."],
+            ["Fiber CSA & Type", "Significantly larger cross-sectional area across all fiber types, especially Type II.", "Greater proportion of total muscle area occupied by Type I (slow-twitch oxidative) fibers."],
+            ["Fatigability", "Higher peak anaerobic power output from larger Type IIa/IIx fibers.", "Greater resistance to neuromuscular fatigue during sustained isometric/submaximal contractions."],
+            ["Specific Tension", "Virtually identical intrinsic force-generating capacity per unit cross-sectional area.", "Virtually identical intrinsic force-generating capacity per unit cross-sectional area."]
+          ]
+        }
+      };
+
+      const PARTS_CATALOG = {
+        skeletal: [
+          {
+            id: "sk_skull", name: "Skull (Cranium & Mandible)", division: "Axial · 22 Bones", color: "#e5dcc5",
+            desc: "Comprises 8 cranial bones (frontal, 2 parietal, 2 temporal, occipital, sphenoid, ethmoid) shielding the brain, and 14 facial bones (maxillae, mandible, zygomatics, nasals) forming the facial architecture, plus 6 auditory ossicles and the U-shaped hyoid.",
+            specs: ["Cortical bone arranged in microscopic osteons (Haversian systems)", "Male: heavier supraorbital brow ridge & squarer mandible", "Female: smoother frontal bone & sharper orbital margins"],
+            focus: { tx: 0, ty: 1.38, tz: 0, radius: 1.15, phi: 1.48, alpha: 0.2 }
+          },
+          {
+            id: "sk_spine", name: "Vertebral Column", division: "Axial · 26 Bones", color: "#dfd3b8",
+            desc: "Central flexible S-curved axis consisting of 7 cervical, 12 thoracic, and 5 lumbar vertebrae, 1 fused sacrum (5 embryonic vertebrae), and 1 coccyx (3–5 fused vertebrae), cushioned by fibrocartilaginous intervertebral discs.",
+            specs: ["Protects the spinal cord extending from foramen magnum to L1–L2", "Female sacrum is shorter, wider, and tilted posteriorly"],
+            focus: { tx: 0, ty: 0.45, tz: -0.1, radius: 1.9, phi: 1.5, alpha: -1.1 }
+          },
+          {
+            id: "sk_thorax", name: "Thoracic Cage (Sternum & Ribs)", division: "Axial · 25 Bones", color: "#e8dfc9",
+            desc: "Formed by the sternum (manubrium, body, xiphoid process) and 12 pairs of curved ribs: 7 true ribs attached directly via costal cartilage, 3 false ribs attached indirectly, and 2 floating ribs.",
+            specs: ["Protects the heart, lungs, and great vessels", "Expands during inspiration via intercostal and diaphragmatic action"],
+            focus: { tx: 0, ty: 0.62, tz: 0.05, radius: 1.65, phi: 1.48, alpha: 0.35 }
+          },
+          {
+            id: "sk_pectoral", name: "Pectoral Girdle (Clavicles & Scapulae)", division: "Appendicular · 4 Bones", color: "#d9ccb0",
+            desc: "Two S-curved clavicles and two triangular scapulae anchoring the upper limbs to the axial skeleton while permitting wide shoulder mobility.",
+            specs: ["Articulates with the manubrium and humeral head", "Broader biacromial shoulder span in adult males"],
+            focus: { tx: 0, ty: 0.92, tz: 0, radius: 1.5, phi: 1.42, alpha: 0.4 }
+          },
+          {
+            id: "sk_upper", name: "Upper Limbs (Humerus, Radius, Ulna)", division: "Appendicular · 60 Bones", color: "#e3d9c1",
+            desc: "Each upper limb contains the humerus, dual forearm bones (radius and ulna), 8 carpals, 5 metacarpals, and 14 phalanges engineered for fine manipulation.",
+            specs: ["Radius pivots around ulna for forearm pronation/supination", "Long bones house red/yellow marrow within medullary cavity"],
+            focus: { tx: 0.56, ty: 0.42, tz: 0, radius: 1.7, phi: 1.5, alpha: 0.5 }
+          },
+          {
+            id: "sk_pelvis", name: "Pelvic Girdle (Os Coxae)", division: "Appendicular · 2 Bones", color: "#d6c8aa",
+            desc: "Left and right hip bones (each formed by the fusion of ilium, ischium, and pubis) uniting anteriorly at the pubic symphysis and posteriorly with the sacrum.",
+            specs: ["Male: heart-shaped inlet, acute subpubic angle (<70°)", "Female: wider oval inlet, obtuse subpubic angle (>80–90°)"],
+            focus: { tx: 0, ty: -0.08, tz: 0, radius: 1.35, phi: 1.45, alpha: 0.15 }
+          },
+          {
+            id: "sk_lower", name: "Lower Limbs (Femur, Patella, Tibia, Fibula)", division: "Appendicular · 60 Bones", color: "#e5dcc5",
+            desc: "Weight-bearing limbs comprising the femur, patella, tibia, fibula, 7 tarsals, 5 metatarsals, and 14 phalanges per side.",
+            specs: ["Male Q-angle averages ~12°; female Q-angle averages ~15–18°", "Remodeled continuously by osteoblasts, osteocytes, and osteoclasts"],
+            focus: { tx: 0, ty: -0.88, tz: 0, radius: 2.1, phi: 1.52, alpha: 0.25 }
+          }
+        ],
+        nervous: [
+          {
+            id: "nv_frontal", name: "Frontal Lobe", division: "CNS · Cerebrum", color: "#e8a89a",
+            desc: "Anterior cerebral cortex governing executive function, decision-making, personality, and voluntary motor control via the primary motor cortex (precentral gyrus).",
+            specs: ["Protected by cranium, dura/arachnoid/pia mater, and CSF", "High synaptic density with prefrontal executive networks"],
+            focus: { tx: 0, ty: 1.15, tz: 0.35, radius: 1.45, phi: 1.35, alpha: 0.3 }
+          },
+          {
+            id: "nv_parietal", name: "Parietal Lobe", division: "CNS · Cerebrum", color: "#dfa08c",
+            desc: "Superior-posterior cerebral cortex integrating somatosensory input (touch, temperature, pain, proprioception) and spatial orientation.",
+            specs: ["Contains primary somatosensory cortex (postcentral gyrus)", "Females often exhibit slightly greater adjusted cortical thickness"],
+            focus: { tx: 0, ty: 1.32, tz: -0.15, radius: 1.45, phi: 1.2, alpha: 0.7 }
+          },
+          {
+            id: "nv_temporal", name: "Temporal Lobe", division: "CNS · Cerebrum", color: "#d59684",
+            desc: "Lateral cerebral lobe dedicated to auditory processing, language comprehension (Wernicke's area), and declarative memory encoding.",
+            specs: ["Houses deep medial temporal memory structures", "Processes complex acoustic and speech patterns"],
+            focus: { tx: 0.42, ty: 0.98, tz: 0.0, radius: 1.4, phi: 1.5, alpha: 1.2 }
+          },
+          {
+            id: "nv_occipital", name: "Occipital Lobe", division: "CNS · Cerebrum", color: "#cb8b7a",
+            desc: "Posterior cerebral lobe housing the primary and associative visual cortices for color, motion, depth, and object recognition.",
+            specs: ["Receives optic radiations from the lateral geniculate nucleus", "Posterior pole of the cerebral hemispheres"],
+            focus: { tx: 0, ty: 1.05, tz: -0.45, radius: 1.45, phi: 1.45, alpha: 2.8 }
+          },
+          {
+            id: "nv_corpus", name: "Corpus Callosum", division: "CNS · White Matter", color: "#f4e6c8",
+            desc: "Dense arched commissural tract of ~200 million myelinated axons (oligodendrocytes) bridging the left and right cerebral hemispheres.",
+            specs: ["Visible inside when cerebral cortex is translucent or exploded", "Enables rapid interhemispheric integration"],
+            focus: { tx: 0, ty: 1.05, tz: 0, radius: 1.15, phi: 1.4, alpha: 0.85 }
+          },
+          {
+            id: "nv_diencephalon", name: "Diencephalon (Thalamus & Hypothalamus)", division: "CNS · Deep Nuclei", color: "#f59e0b",
+            desc: "Central deep brain structure containing the thalamus (primary sensory relay station), hypothalamus (master homeostatic, autonomic, and endocrine regulator), and pineal gland.",
+            specs: ["Houses sexually dimorphic SDN-POA / INAH-3 and BNST nuclei", "Regulates body temperature, hunger, circadian rhythm, and pituitary"],
+            focus: { tx: 0, ty: 0.92, tz: 0.02, radius: 1.1, phi: 1.48, alpha: 0.65 }
+          },
+          {
+            id: "nv_limbic", name: "Limbic System (Hippocampus & Amygdala)", division: "CNS · Deep Nuclei", color: "#a855f7",
+            desc: "Curved bilateral hippocampi and almond-shaped amygdalae orchestrating memory consolidation, spatial navigation, fear conditioning, and emotional salience.",
+            specs: ["Hippocampus converts short-term to long-term declarative memory", "Amygdala links sensory cues to autonomic emotional responses"],
+            focus: { tx: 0, ty: 0.86, tz: -0.02, radius: 1.15, phi: 1.52, alpha: 1.05 }
+          },
+          {
+            id: "nv_cerebellum", name: "Cerebellum", division: "CNS · Hindbrain", color: "#c98574",
+            desc: "Striated bilateral posterior hemispheres coordinating fine motor precision, posture, balance, and procedural motor learning.",
+            specs: ["Contains more than half of the brain's total neurons", "Compares motor intent with real-time proprioceptive feedback"],
+            focus: { tx: 0, ty: 0.68, tz: -0.35, radius: 1.35, phi: 1.55, alpha: 2.5 }
+          },
+          {
+            id: "nv_brainstem", name: "Brainstem (Midbrain, Pons, Medulla)", division: "CNS · Autonomic", color: "#e6c99c",
+            desc: "Vital neural trunk connecting cerebrum and cerebellum to the spinal cord; regulates respiration, heart rate, blood pressure, and houses most cranial nerve nuclei.",
+            specs: ["Comprises midbrain, pons, and medulla oblongata", "Origin of parasympathetic vagus nerve (CN X) outflow"],
+            focus: { tx: 0, ty: 0.62, tz: -0.05, radius: 1.25, phi: 1.55, alpha: 0.45 }
+          },
+          {
+            id: "nv_spinal", name: "Spinal Cord", division: "CNS · Conduit", color: "#f0d999",
+            desc: "Cylindrical neural conduit extending from the foramen magnum to L1–L2 with central H-shaped gray matter (dorsal sensory, ventral motor horns) and surrounding white matter tracts.",
+            specs: ["Propagates all-or-none Na⁺/K⁺ action potentials", "Sympathetic thoracolumbar outflow arises from T1–L2"],
+            focus: { tx: 0, ty: -0.15, tz: -0.06, radius: 1.9, phi: 1.52, alpha: 0.35 }
+          },
+          {
+            id: "nv_pns", name: "Peripheral Nerves (Cranial, Spinal & Sciatic)", division: "PNS · 43 Pairs", color: "#38bdf8",
+            desc: "12 pairs of cranial nerves and 31 pairs of spinal nerves (8C, 12T, 5L, 5S, 1Co) branching into brachial plexus and sciatic pathways, myelinated by Schwann cells.",
+            specs: ["Sympathetic (norepinephrine) vs Parasympathetic (acetylcholine)", "Animated pulses depict saltatory action potential conduction"],
+            focus: { tx: 0, ty: -0.55, tz: 0, radius: 2.35, phi: 1.52, alpha: 0.2 }
+          }
+        ],
+        cardiac: [
+          {
+            id: "cd_ra", name: "Right Atrium", division: "Chamber · Venous", color: "#b84a58",
+            desc: "Thin-walled superior-right chamber receiving deoxygenated systemic blood from the superior vena cava, inferior vena cava, and coronary sinus.",
+            specs: ["Houses the Sinoatrial (SA) Node pacemaker (60–100 bpm)", "Contracts before ventricular systole via ~0.1s AV node delay"],
+            focus: { tx: -0.35, ty: 0.22, tz: 0.12, radius: 1.55, phi: 1.48, alpha: -0.45 }
+          },
+          {
+            id: "cd_rv", name: "Right Ventricle", division: "Chamber · Pulmonary", color: "#c94655",
+            desc: "Crescentic anterior chamber pumping deoxygenated blood through the pulmonary valve and pulmonary trunk into the low-pressure pulmonary circuit (~25/8 mmHg).",
+            specs: ["Thinner myocardium than left ventricle due to lower resistance", "Separated from right atrium by the tricuspid valve"],
+            focus: { tx: -0.18, ty: -0.22, tz: 0.25, radius: 1.55, phi: 1.52, alpha: -0.25 }
+          },
+          {
+            id: "cd_la", name: "Left Atrium", division: "Chamber · Oxygenated", color: "#d65160",
+            desc: "Posterior-superior chamber receiving freshly oxygenated blood from the lungs via four pulmonary veins and delivering it through the mitral valve.",
+            specs: ["Forms most of the posterior base of the heart", "Feeds high-pressure left ventricular filling"],
+            focus: { tx: 0.30, ty: 0.24, tz: -0.16, radius: 1.55, phi: 1.45, alpha: 2.3 }
+          },
+          {
+            id: "cd_lv", name: "Left Ventricle", division: "Chamber · Systemic", color: "#d93b4b",
+            desc: "Thickest, most powerful chamber (myocardium ~3× thicker than the right ventricle) ejecting oxygenated blood through the aortic valve into the systemic circuit (~120/80 mmHg).",
+            specs: ["Male LV mass averages 20–30% greater (~10–15% indexed to BSA)", "Forms the anatomical apex of the heart"],
+            focus: { tx: 0.22, ty: -0.26, tz: 0.15, radius: 1.6, phi: 1.54, alpha: 0.45 }
+          },
+          {
+            id: "cd_aorta", name: "Aorta & Aortic Arch", division: "Great Vessel · Artery", color: "#e04852",
+            desc: "Largest elastic systemic artery arching superiorly from the left ventricle with brachiocephalic, left common carotid, and left subclavian branches.",
+            specs: ["Elastic recoil sustains diastolic arterial pressure", "Origin of left and right coronary arteries at aortic sinuses"],
+            focus: { tx: 0.06, ty: 0.68, tz: 0.02, radius: 1.5, phi: 1.42, alpha: 0.2 }
+          },
+          {
+            id: "cd_vc", name: "Venae Cavae (SVC & IVC)", division: "Great Vessel · Vein", color: "#4c78c8",
+            desc: "Superior and inferior venae cavae returning deoxygenated venous blood from the upper and lower body directly into the right atrium.",
+            specs: ["Low-pressure capacitance vessels", "Enter the right atrium superiorly and inferiorly"],
+            focus: { tx: -0.42, ty: 0.42, tz: -0.05, radius: 1.65, phi: 1.48, alpha: -0.65 }
+          },
+          {
+            id: "cd_pulm", name: "Pulmonary Trunk & Veins", division: "Great Vessel · Pulmonary", color: "#5e85d1",
+            desc: "Pulmonary trunk bifurcating into left and right pulmonary arteries carrying venous blood to the lungs, paired with four pulmonary veins returning oxygenated blood.",
+            specs: ["Only arteries carrying deoxygenated blood in adults", "Operates at ~25/8 mmHg pulmonary pressure"],
+            focus: { tx: 0.02, ty: 0.42, tz: 0.26, radius: 1.55, phi: 1.46, alpha: 0.35 }
+          },
+          {
+            id: "cd_valves", name: "Cardiac Valves (4 Unidirectional)", division: "Internal · Valves", color: "#f3e5d0",
+            desc: "Two atrioventricular valves (tricuspid & mitral, anchored by chordae tendineae and papillary muscles) and two semilunar valves (pulmonary & aortic) ensuring unidirectional flow.",
+            specs: ["Double-tap or reduce opacity to inspect valves inside chambers", "Valve closure produces S1 ('lub') and S2 ('dub') heart sounds"],
+            focus: { tx: 0, ty: 0.04, tz: 0.04, radius: 1.25, phi: 1.42, alpha: 0.3 }
+          },
+          {
+            id: "cd_coronary", name: "Coronary Arteries (LAD, Circumflex, RCA)", division: "Vascular · Myocardial", color: "#ff5c6c",
+            desc: "Epicardial left coronary artery (branching into LAD and circumflex) and right coronary artery wrapping the myocardium to supply oxygenated blood.",
+            specs: ["Fill primarily during ventricular diastole", "Female coronary arteries have smaller baseline diameters"],
+            focus: { tx: 0.05, ty: -0.08, tz: 0.38, radius: 1.45, phi: 1.52, alpha: 0.2 }
+          },
+          {
+            id: "cd_conduction", name: "Electrical Conduction System", division: "Internal · Pacemaker", color: "#fbbf24",
+            desc: "Myogenic impulse pathway: SA Node (60–100 bpm) → AV Node (~0.1s delay) → Bundle of His → Left & Right Bundle Branches → Purkinje Fibers.",
+            specs: ["Triggers coordinated apex-to-base ventricular ejection", "CO = HR × SV (~5 L/min at rest); QTc ~450ms (M) vs ~465ms (F)"],
+            focus: { tx: 0, ty: -0.06, tz: 0.05, radius: 1.35, phi: 1.5, alpha: 0.1 }
+          }
+        ],
+        muscular: [
+          {
+            id: "ms_pecs", name: "Pectoralis Major", division: "Torso · Anterior", color: "#b94a48",
+            desc: "Broad fan-shaped anterior chest muscles driving shoulder adduction, flexion, and medial rotation of the humerus.",
+            specs: ["Attached to sternum, clavicle, and intertubercular sulcus", "Accounts for major male/female upper-body strength difference"],
+            focus: { tx: 0, ty: 0.68, tz: 0.2, radius: 1.55, phi: 1.48, alpha: 0.25 }
+          },
+          {
+            id: "ms_deltoids", name: "Deltoids", division: "Shoulder · Multipennate", color: "#c25350",
+            desc: "Three-headed shoulder cap muscles (anterior, lateral, posterior) abducting the arm and stabilizing the glenohumeral joint.",
+            specs: ["Multipennate architecture maximizes cross-sectional force", "Innervated by the axillary nerve"],
+            focus: { tx: 0.42, ty: 0.80, tz: 0, radius: 1.45, phi: 1.45, alpha: 0.65 }
+          },
+          {
+            id: "ms_arms", name: "Biceps & Triceps Brachii", division: "Upper Limb · Antagonists", color: "#c95b58",
+            desc: "Antagonistic upper-arm muscles: biceps brachii flexes the elbow and supinates the forearm, while triceps brachii extends the elbow.",
+            specs: ["Use Contraction slider to animate agonist elbow flexion", "Sliding Filament Theory: myosin pulls actin toward M-line"],
+            focus: { tx: 0.54, ty: 0.45, tz: 0.1, radius: 1.5, phi: 1.5, alpha: 0.55 }
+          },
+          {
+            id: "ms_abs", name: "Rectus Abdominis & Obliques", division: "Core · Stabilizers", color: "#b34442",
+            desc: "Segmented anterior abdominal wall divided by tendinous intersections, flanked by external/internal obliques for trunk flexion, rotation, and posture.",
+            specs: ["Rich in Type I slow-twitch oxidative fibers for endurance", "Wrapped in epimysium, perimysium, and endomysium"],
+            focus: { tx: 0, ty: 0.26, tz: 0.22, radius: 1.55, phi: 1.52, alpha: 0.15 }
+          },
+          {
+            id: "ms_back", name: "Trapezius & Latissimus Dorsi", division: "Torso · Posterior", color: "#a83e3c",
+            desc: "Superficial back muscles elevating and retracting the scapula (trapezius) and powerfully extending/adducting the humerus (latissimus dorsi).",
+            specs: ["Broad aponeurotic thoracolumbar fascia attachment", "Stabilizes posture and upper-body pulling mechanics"],
+            focus: { tx: 0, ty: 0.58, tz: -0.2, radius: 1.75, phi: 1.48, alpha: 2.9 }
+          },
+          {
+            id: "ms_glutes", name: "Gluteus Maximus", division: "Pelvis · Hip Extensor", color: "#b54644",
+            desc: "Largest, most powerful hip extensor and lateral rotator, essential for bipedal posture, stair climbing, and sprinting.",
+            specs: ["Anchors to ilium, sacrum, and iliotibial tract", "Mixed Type I and Type II fiber composition"],
+            focus: { tx: 0, ty: -0.08, tz: -0.22, radius: 1.6, phi: 1.52, alpha: 2.85 }
+          },
+          {
+            id: "ms_quads", name: "Quadriceps Femoris", division: "Lower Limb · Anterior", color: "#c45451",
+            desc: "Four-headed anterior thigh group (rectus femoris, vastus lateralis/medialis/intermedius) extending the knee via the patellar tendon.",
+            specs: ["Female lower-body strength averages 65–75% of male strength", "Specific tension per unit CSA is virtually identical across sexes"],
+            focus: { tx: 0, ty: -0.58, tz: 0.18, radius: 1.7, phi: 1.52, alpha: 0.2 }
+          },
+          {
+            id: "ms_hams", name: "Hamstrings", division: "Lower Limb · Posterior", color: "#ad403e",
+            desc: "Posterior thigh group (biceps femoris, semitendinosus, semimembranosus) extending the hip and flexing the knee.",
+            specs: ["High proportion of Type IIa/IIx fast-twitch fibers for sprinting", "Antagonist to the quadriceps femoris"],
+            focus: { tx: 0, ty: -0.58, tz: -0.18, radius: 1.7, phi: 1.52, alpha: 2.95 }
+          },
+          {
+            id: "ms_calves", name: "Gastrocnemius & Soleus", division: "Lower Limb · Calf", color: "#bd4d4a",
+            desc: "Posterior calf muscles tapering into the Achilles tendon to drive ankle plantarflexion and locomotor propulsion.",
+            specs: ["Soleus is predominantly Type I slow-twitch oxidative (postural)", "Gastrocnemius is rich in Type II fast-twitch power fibers"],
+            focus: { tx: 0, ty: -1.20, tz: -0.1, radius: 1.6, phi: 1.54, alpha: 2.75 }
+          }
+        ]
+      };
+
+      /* =========================================================
+         2. APPLICATION STATE & CAMERA CONTROLLER
+         ========================================================= */
+      const MODEL_COLLECTIONS = {
+        male: { glb: "ecorche.glb", metadata: "ecorche.structures.json" },
+        female: null
+      };
+
+      const state = {
+        system: "overview",
+        sex: "male",
+        theme: "premium",
+        dblTapMode: "isolate", // "isolate" | "transparency"
+        selectedPartId: null,
+        hoveredPartId: null,
+        isolatedPartId: null,
+        masterOpacity: 1.0,
+        explode: 0.0,
+        bpm: 72,
+        conductionOn: true,
+        ansMode: "sympathetic",
+        impulseSpeed: 1.2,
+        flexion: 0.20,
+        fiberHighlight: "all",
+        osteonHighlight: false,
+        showLabels: true,
+        showAllLabels: false,
+        autoRotate: false,
+        wireframe: false,
+        overviewOpacity: { muscular: 0.32, skeletal: 0.88, nervous: 0.95, cardiac: 1.0 },
+        partOpacities: {},
+        cam: { tx: 0, ty: 0.05, tz: 0, radius: 5.2, phi: 1.48, alpha: 0.22 },
+        targetCam: { tx: 0, ty: 0.05, tz: 0, radius: 5.2, phi: 1.48, alpha: 0.22 }
+      };
+
+      const DEFAULT_CAMS = {
+        overview: { tx: 0, ty: 0.05, tz: 0, radius: 5.2, phi: 1.48, alpha: 0.22 },
+        skeletal: { tx: 0, ty: 0.05, tz: 0, radius: 4.9, phi: 1.48, alpha: 0.25 },
+        nervous:  { tx: 0, ty: 0.45, tz: 0, radius: 3.4, phi: 1.42, alpha: 0.35 },
+        cardiac:  { tx: 0, ty: 0.08, tz: 0, radius: 2.55, phi: 1.48, alpha: 0.25 },
+        muscular: { tx: 0, ty: 0.05, tz: 0, radius: 4.9, phi: 1.48, alpha: 0.22 }
+      };
+
+      const $ = id => document.getElementById(id);
+
+      function toast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.remove("show"), 2000);
+      }
+
+      /* =========================================================
+         3. THREE.JS SCENE, STUDIO LIGHTING & PROCEDURAL TEXTURES
+         ========================================================= */
+      const canvas3d = $("canvas3d");
+      const canvasOverlay = $("canvasOverlay");
+      const ctxOverlay = canvasOverlay.getContext("2d");
+
+      const renderer = new THREE.WebGLRenderer({ canvas: canvas3d, antialias: true, alpha: true, powerPreference: "high-performance" });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.05, 100);
+
+      // Studio Multi-Point Lighting
+      const hemiLight = new THREE.HemisphereLight(0xf6f0e6, 0x262938, 0.85);
+      scene.add(hemiLight);
+
+      const keyLight = new THREE.DirectionalLight(0xfff5e8, 1.15);
+      keyLight.position.set(4.5, 6.5, 5.5);
+      scene.add(keyLight);
+
+      const rimLight = new THREE.DirectionalLight(0x9ec5ff, 0.72);
+      rimLight.position.set(-5.0, 3.0, -4.5);
+      scene.add(rimLight);
+
+      const fillLight = new THREE.DirectionalLight(0xdcc8a8, 0.35);
+      fillLight.position.set(-3.5, -2.0, 4.0);
+      scene.add(fillLight);
+
+      // Procedural Anatomical Canvas Textures
+      function createStriatedTexture(baseColor, stripeColor) {
+        const c = document.createElement("canvas");
+        c.width = 128; c.height = 128;
+        const g = c.getContext("2d");
+        g.fillStyle = baseColor;
+        g.fillRect(0, 0, 128, 128);
+        g.strokeStyle = stripeColor;
+        g.lineWidth = 2;
+        for (let i = 0; i < 128; i += 6) {
+          g.beginPath();
+          g.moveTo(0, i);
+          g.bezierCurveTo(42, i + 3, 86, i - 3, 128, i);
+          g.stroke();
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(2, 4);
+        return tex;
+      }
+
+      function createNoiseTexture(baseHex, dotHex) {
+        const c = document.createElement("canvas");
+        c.width = 128; c.height = 128;
+        const g = c.getContext("2d");
+        g.fillStyle = baseHex;
+        g.fillRect(0, 0, 128, 128);
+        g.fillStyle = dotHex;
+        for (let i = 0; i < 240; i++) {
+          const x = (i * 47) % 128;
+          const y = (i * 83) % 128;
+          g.fillRect(x, y, 2, 2);
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(3, 3);
+        return tex;
+      }
+
+      const muscleTex = createStriatedTexture("#b64846", "rgba(255, 220, 210, 0.18)");
+      const boneTex = createNoiseTexture("#e6dec8", "rgba(120, 105, 85, 0.08)");
+      const brainTex = createStriatedTexture("#e2a596", "rgba(120, 55, 50, 0.16)");
+
+      // Root Groups for Each System
+      const systemGroups = {
+        skeletal: new THREE.Group(),
+        nervous: new THREE.Group(),
+        cardiac: new THREE.Group(),
+        muscular: new THREE.Group()
+      };
+      Object.values(systemGroups).forEach(g => scene.add(g));
+
+      const openAnatomyModel = {
+        root: new THREE.Group(),
+        skeleton: new THREE.Group(),
+        muscles: new THREE.Group(),
+        loaded: false,
+        sourceBounds: new THREE.Box3()
+      };
+      openAnatomyModel.root.add(openAnatomyModel.skeleton, openAnatomyModel.muscles);
+      scene.add(openAnatomyModel.root);
+
+      // Interactive registry
+      const partRegistry = new Map(); // partId -> { sys, meta, group, meshes: [], basePos, explodeVec, opacity }
+      const pickableMeshes = [];
+      let visiblePickableMeshes = [];
+      const externalMetadataByName = new Map();
+      const externalMetadataMatchedNames = new Set();
+      const externalBounds = new WeakMap();
+      const activeHighlightIds = new Set();
+
+      function getMeshMaterials(mesh) {
+        return Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      }
+
+      function cacheMeshBounds(mesh) {
+        if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+        const bounds = mesh.geometry.boundingBox.clone();
+        externalBounds.set(mesh, bounds);
+        return bounds;
+      }
+
+      function refreshVisiblePickableMeshes() {
+        visiblePickableMeshes = pickableMeshes.filter(mesh => {
+          let node = mesh;
+          while (node && node !== scene) {
+            if (!node.visible) return false;
+            node = node.parent;
+          }
+          return true;
+        });
+      }
+
+      function updatePartHighlights() {
+        const nextIds = new Set([state.selectedPartId, state.hoveredPartId].filter(Boolean));
+        activeHighlightIds.forEach(id => {
+          if (nextIds.has(id)) return;
+          const entry = partRegistry.get(id);
+          if (!entry) return;
+          entry.meshes.forEach(mesh => getMeshMaterials(mesh).forEach(material => {
+            if (!material.emissive) return;
+            material.emissive.copy(mesh.userData.baseEmissive);
+            material.emissiveIntensity = mesh.userData.baseEmissiveIntensity;
+            if (entry.id === "cd_conduction") material.emissiveIntensity = 0.8;
+            else if (state.osteonHighlight && entry.sys === "skeletal") material.emissiveIntensity = 0.22;
+          }));
+        });
+        nextIds.forEach(id => {
+          const entry = partRegistry.get(id);
+          if (!entry) return;
+          entry.meshes.forEach(mesh => getMeshMaterials(mesh).forEach(material => {
+            if (!material.emissive) return;
+            material.emissive.setHex(state.theme === "neon" ? 0x00e8ff : 0x5c4a2e);
+            material.emissiveIntensity = 0.42;
+          }));
+        });
+        activeHighlightIds.clear();
+        nextIds.forEach(id => activeHighlightIds.add(id));
+      }
+
+      function refreshUnfocusedEmissives() {
+        partRegistry.forEach(entry => {
+          if (activeHighlightIds.has(entry.id)) return;
+          entry.meshes.forEach(mesh => getMeshMaterials(mesh).forEach(material => {
+            if (!material.emissive) return;
+            material.emissive.copy(mesh.userData.baseEmissive);
+            material.emissiveIntensity = entry.id === "cd_conduction" ? 0.8
+              : (state.osteonHighlight && entry.sys === "skeletal" ? 0.22 : mesh.userData.baseEmissiveIntensity);
+          }));
+        });
+      }
+
+      function registerPart(sys, partId, group, explodeVec = [0, 0, 0]) {
+        const catalog = PARTS_CATALOG[sys] || [];
+        const meta = catalog.find(p => p.id === partId) || { id: partId, name: "", division: "", desc: "", specs: [], color: "#cccccc" };
+        const entry = {
+          sys,
+          id: partId,
+          meta,
+          group,
+          meshes: [],
+          basePos: group.position.clone(),
+          explodeVec: new THREE.Vector3(...explodeVec),
+          opacity: 1.0
+        };
+        group.traverse(obj => {
+          if (obj.isMesh) {
+            cacheMeshBounds(obj);
+            obj.userData.partId = partId;
+            obj.userData.sys = sys;
+            const material = getMeshMaterials(obj)[0];
+            obj.userData.baseEmissive = material && material.emissive ? material.emissive.clone() : new THREE.Color(0x000000);
+            obj.userData.baseEmissiveIntensity = material && material.emissiveIntensity !== undefined ? material.emissiveIntensity : 0.08;
+            entry.meshes.push(obj);
+            pickableMeshes.push(obj);
+          }
+        });
+        partRegistry.set(partId, entry);
+        return entry;
+      }
+
+      function makeMat(color, opts = {}) {
+        return new THREE.MeshPhysicalMaterial({
+          color,
+          roughness: opts.roughness ?? 0.42,
+          metalness: opts.metalness ?? 0.04,
+          clearcoat: opts.clearcoat ?? 0.18,
+          clearcoatRoughness: 0.45,
+          transparent: true,
+          opacity: opts.opacity ?? 1.0,
+          depthWrite: (opts.opacity ?? 1.0) >= 0.85,
+          map: opts.map || null,
+          emissive: new THREE.Color(opts.emissive ?? 0x000000),
+          emissiveIntensity: opts.emissiveIntensity ?? 0.0
+        });
+      }
+
+      function addTube(parent, pts, r, mat, segs = 24, radSegs = 10, curveType = "centripetal") {
+        const curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)), false, curveType);
+        const geo = new THREE.TubeGeometry(curve, segs, r, radSegs, false);
+        const mesh = new THREE.Mesh(geo, mat);
+        parent.add(mesh);
+        return mesh;
+      }
+
+      function sampleCatmullRom(points, t, target) {
+        const scaled = Math.max(0, Math.min(t, 1 - Number.EPSILON)) * (points.length - 1);
+        const index = Math.floor(scaled);
+        const u = scaled - index;
+        const p0 = points[Math.max(0, index - 1)];
+        const p1 = points[index];
+        const p2 = points[index + 1];
+        const p3 = points[Math.min(points.length - 1, index + 2)];
+        if (!p0 || !p1 || !p2 || !p3) {
+          console.error("Cannot animate malformed nerve path.", { pointCount: points.length, phase: t, index });
+          return target;
+        }
+        const u2 = u * u;
+        const u3 = u2 * u;
+        return target.set(
+          0.5 * (2 * p1.x + (-p0.x + p2.x) * u + (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * u2 + (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * u3),
+          0.5 * (2 * p1.y + (-p0.y + p2.y) * u + (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * u2 + (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * u3),
+          0.5 * (2 * p1.z + (-p0.z + p2.z) * u + (2 * p0.z - 5 * p1.z + 4 * p2.z - p3.z) * u2 + (-p0.z + 3 * p1.z - 3 * p2.z + p3.z) * u3)
+        );
+      }
+
+      function getAnatomicalExtras(object) {
+        let node = object;
+        while (node) {
+          if (node.userData && node.userData.name) return node.userData;
+          node = node.parent;
+        }
+        return null;
+      }
+
+      function registerOpenAnatomyMesh(mesh, sys, name, metadata) {
+        const partId = metadata && metadata.fma
+          ? metadata.fma
+          : `oa_${sys}_${name.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "")}`;
+        const existing = partRegistry.get(partId);
+        const parentGroup = openAnatomyModel[sys === "skeletal" ? "skeleton" : "muscles"];
+        const group = existing ? existing.group : new THREE.Group();
+        if (!existing) parentGroup.add(group);
+        group.attach(mesh);
+        cacheMeshBounds(mesh);
+
+        if (Array.isArray(mesh.material)) {
+          mesh.material = mesh.material.map(material => material.clone());
+        } else if (mesh.material) {
+          mesh.material = mesh.material.clone();
+        }
+        const materials = getMeshMaterials(mesh);
+        materials.forEach(material => {
+          if (!material) return;
+          material.emissive = material.emissive || new THREE.Color(0x000000);
+          material.emissiveIntensity = 0.08;
+          material.side = THREE.DoubleSide;
+        });
+        mesh.userData.partId = partId;
+        mesh.userData.sys = sys;
+        mesh.userData.externalAnatomy = true;
+        mesh.userData.baseEmissive = materials[0] && materials[0].emissive
+          ? materials[0].emissive.clone()
+          : new THREE.Color(0x000000);
+        mesh.userData.baseEmissiveIntensity = 0.08;
+        pickableMeshes.push(mesh);
+
+        if (existing) {
+          existing.meshes.push(mesh);
+          return;
+        }
+
+        const meshCenter = new THREE.Box3().setFromObject(mesh).getCenter(new THREE.Vector3());
+        const bodyCenter = openAnatomyModel.sourceBounds.getCenter(new THREE.Vector3());
+        const explodeVec = meshCenter.sub(bodyCenter).normalize().multiplyScalar(0.22);
+
+        partRegistry.set(partId, {
+          sys,
+          id: partId,
+          meta: {
+            id: partId,
+            name,
+            fma: metadata && metadata.fma ? metadata.fma : null,
+            side: metadata && metadata.side ? metadata.side : null,
+            source: metadata && metadata.source ? metadata.source : "Écorché",
+            tissue: metadata && metadata.tissue ? metadata.tissue : null,
+            layer: metadata && metadata.layer ? metadata.layer : null,
+            division: metadata && metadata.side
+              ? `${metadata.side === "midline" ? "Midline" : metadata.side === "left" ? "Left" : "Right"} · ${metadata.layer || (sys === "skeletal" ? "Skeleton" : "Muscle")}`
+              : (sys === "skeletal" ? "Open anatomical reference · Skeleton" : "Open anatomical reference · Muscles"),
+            desc: `${name} is reproduced from the Écorché open anatomy model.`,
+            specs: [
+              metadata && metadata.fma ? `FMA ${metadata.fma}` : "Z-Anatomy or grouped structure",
+              metadata && metadata.tissue ? `Tissue: ${metadata.tissue}` : "External Écorché mesh",
+              "Licensed CC BY-SA 4.0"
+            ],
+            color: sys === "skeletal" ? "#e5dcc5" : "#c45451"
+          },
+          group,
+          meshes: [mesh],
+          basePos: group.position.clone(),
+          explodeVec,
+          opacity: 1
+        });
+      }
+
+      function loadOpenAnatomyModel(collectionKey = state.sex) {
+        const collection = MODEL_COLLECTIONS[collectionKey];
+        if (!collection) {
+          console.info(`[Anatomy model] ${collectionKey} collection is not configured.`);
+          toast(`${collectionKey === "female" ? "Female" : "Selected"} anatomy model asset is pending.`);
+          return;
+        }
+        if (!THREE.GLTFLoader) {
+          console.error("Could not load open anatomy GLB: THREE.GLTFLoader is unavailable.");
+          toast("Écorché loader unavailable");
+          return;
+        }
+        toast("Loading Écorché anatomy model...");
+        const loader = new THREE.GLTFLoader();
+        fetch(collection.metadata)
+          .then(response => {
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            return response.json();
+          })
+          .then(metadataEntries => {
+            externalMetadataByName.clear();
+            metadataEntries.forEach(entry => externalMetadataByName.set(entry.name, entry));
+            console.info(`[Écorché metadata] Loaded ${metadataEntries.length} anatomical structures`);
+          })
+          .catch(error => {
+            console.warn(`Could not load ${collection.metadata}; GLB names will be used as fallback:`, error);
+          })
+          .finally(startGLBLoad);
+
+        function startGLBLoad() {
+          loader.load(
+          collection.glb,
+          gltf => {
+            const loaded = gltf.scene || (gltf.scenes && gltf.scenes[0]);
+            if (!loaded) {
+              console.error("Could not inspect open anatomy GLB: loader returned no scene.", gltf);
+              toast("Écorché model has no scene");
+              return;
+            }
+            loaded.updateMatrixWorld(true);
+            openAnatomyModel.sourceBounds.setFromObject(loaded);
+            let meshCount = 0;
+            const representativeNodes = [];
+            const representativeExtras = [];
+            const meshesToRegister = [];
+            const unmatchedMeshes = [];
+
+            loaded.traverse(object => {
+              if (object.isMesh) meshCount++;
+              if (representativeNodes.length < 12) {
+                representativeNodes.push({
+                  name: object.name || "(unnamed)",
+                  type: object.type,
+                  userData: object.userData
+                });
+              }
+              if (representativeExtras.length < 8) {
+                const extras = object.userData && Object.keys(object.userData).length
+                  ? object.userData
+                  : null;
+                if (extras) representativeExtras.push(extras);
+              }
+              if (!object.isMesh) return;
+              const extras = getAnatomicalExtras(object);
+              const layer = extras && extras.layer;
+              const name = extras && extras.name;
+              if (!name) return;
+              const metadata = externalMetadataByName.get(name);
+              if (metadata) externalMetadataMatchedNames.add(name);
+              else unmatchedMeshes.push({ mesh: object.name || "(unnamed)", name, userData: extras });
+              meshesToRegister.push({ mesh: object, layer, name, metadata });
+            });
+
+            meshesToRegister.forEach(({ mesh, layer, name, metadata }) => {
+              if (layer === "skeleton") {
+                registerOpenAnatomyMesh(mesh, "skeletal", name, metadata);
+              } else if (layer === "deep muscles" || layer === "superficial muscles") {
+                registerOpenAnatomyMesh(mesh, "muscular", name, metadata);
+              }
+            });
+
+            const unmatchedMetadata = [...externalMetadataByName.keys()]
+              .filter(name => !externalMetadataMatchedNames.has(name));
+            console.info(
+              `[Écorché mapping] ${externalMetadataMatchedNames.size}/${externalMetadataByName.size} metadata entries matched`,
+              { unmatchedMeshes, unmatchedMetadata }
+            );
+
+            const sourceBounds = openAnatomyModel.sourceBounds;
+            const sourceSize = sourceBounds.getSize(new THREE.Vector3());
+            const sourceCenter = sourceBounds.getCenter(new THREE.Vector3());
+            const referenceBounds = new THREE.Box3().setFromObject(systemGroups.skeletal);
+            const referenceSize = referenceBounds.getSize(new THREE.Vector3());
+            const referenceCenter = referenceBounds.getCenter(new THREE.Vector3());
+            const scale = referenceSize.y / Math.max(sourceSize.y, 0.0001);
+            openAnatomyModel.root.scale.setScalar(scale);
+            openAnatomyModel.root.position.set(
+              referenceCenter.x - sourceCenter.x * scale,
+              referenceBounds.min.y - sourceBounds.min.y * scale,
+              referenceCenter.z - sourceCenter.z * scale
+            );
+            openAnatomyModel.root.updateMatrixWorld(true);
+            openAnatomyModel.loaded = true;
+            openAnatomyModel.skeleton.visible = false;
+            openAnatomyModel.muscles.visible = false;
+            updateOverviewLayerTransforms();
+            updatePartHighlights();
+            renderPartsList();
+            refreshVisiblePickableMeshes();
+            console.info(`[Écorché GLB] Loaded ${meshCount} meshes`, {
+              triangles: meshesToRegister.reduce((sum, item) => {
+                const indexCount = item.mesh.geometry.index ? item.mesh.geometry.index.count : item.mesh.geometry.attributes.position.count;
+                return sum + Math.floor(indexCount / 3);
+              }, 0),
+              sourceBounds: sourceBounds,
+              appliedUniformScale: scale
+            });
+            console.info("[Écorché GLB] Representative nodes:", representativeNodes);
+            console.info("[Écorché GLB] Representative userData/extras:", representativeExtras);
+            toast("Open anatomy reference model loaded");
+          },
+          undefined,
+          error => {
+            console.error(`Could not load open anatomy GLB at ./${collection.glb}:`, error);
+            toast("Could not load Écorché model");
+          }
+          );
+        }
+      }
+
+      /* =========================================================
+         4. PROCEDURAL 3D ANATOMICAL MODELS
+         ========================================================= */
+      // Dynamic morph references
+      const morphRefs = {
+        pelvisLeft: null, pelvisRight: null, browRidge: null,
+        femurLeft: null, femurRight: null,
+        muscleTorso: null, bicepLeft: null, bicepRight: null,
+        forearmLeft: null, forearmRight: null,
+        heartAtria: null, heartVentricles: null,
+        conductionNodes: [], conductionPaths: [],
+        nervePulses: []
+      };
+
+      // --- 4A. SKELETAL SYSTEM ---
+      function buildSkeletalSystem() {
+        const root = systemGroups.skeletal;
+        const boneMat = () => makeMat(0xe5dcc5, { roughness: 0.46, clearcoat: 0.12, map: boneTex });
+        const cartMat = () => makeMat(0x9fb5c8, { roughness: 0.35, opacity: 0.82 });
+
+        // 1. Skull
+        const skullGrp = new THREE.Group();
+        const cranium = new THREE.Mesh(new THREE.SphereGeometry(0.22, 24, 20), boneMat());
+        cranium.scale.set(0.88, 1.04, 1.0);
+        cranium.position.set(0, 1.42, -0.02);
+        const brow = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.045, 0.08), boneMat());
+        brow.position.set(0, 1.44, 0.17);
+        morphRefs.browRidge = brow;
+        const jaw = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.085, 0.13, 14), boneMat());
+        jaw.scale.set(1.0, 1.0, 0.9);
+        jaw.position.set(0, 1.24, 0.06);
+        // Orbits (dark recesses)
+        const orbitMat = makeMat(0x1a1714, { roughness: 0.9 });
+        [-0.065, 0.065].forEach(x => {
+          const orb = new THREE.Mesh(new THREE.SphereGeometry(0.042, 12, 10), orbitMat);
+          orb.position.set(x, 1.39, 0.175);
+          skullGrp.add(orb);
+        });
+        skullGrp.add(cranium, brow, jaw);
+        root.add(skullGrp);
+        registerPart("skeletal", "sk_skull", skullGrp, [0, 0.38, 0]);
+
+        // 2. Vertebral Column (26 bones along S-curve)
+        const spineGrp = new THREE.Group();
+        const sMat = boneMat();
+        for (let i = 0; i < 24; i++) {
+          const t = i / 23;
+          const y = 1.15 - t * 1.16;
+          const z = -0.08 + Math.sin(t * Math.PI * 2.1) * 0.055;
+          const rad = 0.042 + t * 0.026;
+          const v = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad * 1.05, 0.036, 12), sMat);
+          v.position.set(0, y, z);
+          const proc = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.024, 0.065), sMat);
+          proc.position.set(0, y, z - rad - 0.015);
+          spineGrp.add(v, proc);
+        }
+        // Sacrum
+        const sacrum = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.22, 10), sMat);
+        sacrum.rotation.x = Math.PI;
+        sacrum.scale.set(1.1, 1.0, 0.45);
+        sacrum.position.set(0, -0.09, -0.10);
+        spineGrp.add(sacrum);
+        root.add(spineGrp);
+        registerPart("skeletal", "sk_spine", spineGrp, [0, 0, -0.35]);
+
+        // Unnamed intervertebral discs (blank name/desc)
+        const discGrp = new THREE.Group();
+        const dMat = cartMat();
+        for (let i = 0; i < 23; i++) {
+          const t = (i + 0.5) / 23;
+          const y = 1.15 - t * 1.16;
+          const z = -0.08 + Math.sin(t * Math.PI * 2.1) * 0.055;
+          const d = new THREE.Mesh(new THREE.CylinderGeometry(0.045 + t * 0.02, 0.045 + t * 0.02, 0.012, 10), dMat);
+          d.position.set(0, y, z);
+          discGrp.add(d);
+        }
+        root.add(discGrp);
+        registerPart("skeletal", "sk_discs_unnamed", discGrp, [0, 0, -0.25]);
+
+        // 3. Thoracic Cage (Sternum & 12 pairs of ribs)
+        const thoraxGrp = new THREE.Group();
+        const tMat = boneMat();
+        const sternum = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.42, 0.03), tMat);
+        sternum.position.set(0, 0.76, 0.20);
+        thoraxGrp.add(sternum);
+        for (let i = 0; i < 12; i++) {
+          const y = 0.96 - i * 0.052;
+          const w = 0.21 + Math.sin((i / 11) * Math.PI * 0.85) * 0.14;
+          const depth = 0.17 + Math.sin((i / 11) * Math.PI * 0.8) * 0.06;
+          const isFloating = i >= 10;
+          [-1, 1].forEach(side => {
+            const pts = isFloating
+              ? [[0, y, -0.08], [side * w * 0.65, y - 0.02, -0.02], [side * w * 0.88, y - 0.05, 0.06]]
+              : [[0, y, -0.08], [side * w * 0.72, y - 0.02, -0.02], [side * w, y - 0.04, 0.09], [side * 0.04, y - 0.03 + (i > 6 ? (i - 6) * 0.03 : 0), depth]];
+            addTube(thoraxGrp, pts, 0.013, tMat, 18, 8);
+          });
+        }
+        root.add(thoraxGrp);
+        registerPart("skeletal", "sk_thorax", thoraxGrp, [0, 0.05, 0.35]);
+
+        // 4. Pectoral Girdle
+        const pecGrp = new THREE.Group();
+        const pMat = boneMat();
+        [-1, 1].forEach(side => {
+          addTube(pecGrp, [[side * 0.03, 0.98, 0.18], [side * 0.18, 1.01, 0.16], [side * 0.38, 0.99, 0.04]], 0.018, pMat, 14, 8);
+          const scap = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.24, 3), pMat);
+          scap.rotation.x = Math.PI;
+          scap.scale.set(1.0, 1.0, 0.24);
+          scap.position.set(side * 0.25, 0.82, -0.15);
+          pecGrp.add(scap);
+        });
+        root.add(pecGrp);
+        registerPart("skeletal", "sk_pectoral", pecGrp, [0, 0.22, 0]);
+
+        // 5. Upper Limbs
+        const upperGrp = new THREE.Group();
+        const uMat = boneMat();
+        [-1, 1].forEach(side => {
+          const sx = side * 0.42;
+          // Humerus
+          const hum = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.028, 0.56, 12), uMat);
+          hum.position.set(sx, 0.68, 0);
+          hum.rotation.z = side * 0.08;
+          const hHead = new THREE.Mesh(new THREE.SphereGeometry(0.048, 12, 10), uMat);
+          hHead.position.set(sx - side * 0.02, 0.96, 0);
+          // Radius & Ulna
+          const rad = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.022, 0.50, 10), uMat);
+          rad.position.set(sx + side * 0.06, 0.14, 0.015);
+          const ulna = new THREE.Mesh(new THREE.CylinderGeometry(0.020, 0.015, 0.51, 10), uMat);
+          ulna.position.set(sx + side * 0.02, 0.14, -0.015);
+          // Hand
+          const hand = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.16, 0.03), uMat);
+          hand.position.set(sx + side * 0.05, -0.19, 0);
+          upperGrp.add(hum, hHead, rad, ulna, hand);
+        });
+        root.add(upperGrp);
+        registerPart("skeletal", "sk_upper", upperGrp, [0.42, 0, 0]);
+
+        // 6. Pelvic Girdle
+        const pelvGrp = new THREE.Group();
+        const pvMat = boneMat();
+        [-1, 1].forEach(side => {
+          const hip = new THREE.Group();
+          const ilium = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 14), pvMat);
+          ilium.scale.set(0.75, 1.05, 0.42);
+          ilium.position.set(side * 0.16, -0.04, -0.01);
+          ilium.rotation.z = -side * 0.25;
+          const pubis = addTube(hip, [[side * 0.18, -0.14, 0.02], [side * 0.08, -0.20, 0.10], [0, -0.19, 0.11]], 0.024, pvMat, 12, 8);
+          hip.add(ilium, pubis);
+          if (side === -1) morphRefs.pelvisLeft = hip;
+          else morphRefs.pelvisRight = hip;
+          pelvGrp.add(hip);
+        });
+        root.add(pelvGrp);
+        registerPart("skeletal", "sk_pelvis", pelvGrp, [0, -0.12, 0.25]);
+
+        // 7. Lower Limbs
+        const lowerGrp = new THREE.Group();
+        const lMat = boneMat();
+        [-1, 1].forEach(side => {
+          const leg = new THREE.Group();
+          const hipX = side * 0.19;
+          const femur = new THREE.Mesh(new THREE.CylinderGeometry(0.040, 0.034, 0.78, 14), lMat);
+          femur.position.set(hipX - side * 0.02, -0.56, 0);
+          femur.rotation.z = -side * 0.06;
+          if (side === -1) morphRefs.femurLeft = femur;
+          else morphRefs.femurRight = femur;
+          const patella = new THREE.Mesh(new THREE.SphereGeometry(0.042, 12, 10), lMat);
+          patella.scale.set(1.0, 1.0, 0.55);
+          patella.position.set(hipX - side * 0.04, -0.96, 0.05);
+          const tibia = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.026, 0.72, 12), lMat);
+          tibia.position.set(hipX - side * 0.04, -1.34, 0);
+          const fibula = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.012, 0.70, 10), lMat);
+          fibula.position.set(hipX - side * 0.005, -1.34, -0.02);
+          const foot = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.06, 0.22), lMat);
+          foot.position.set(hipX - side * 0.04, -1.72, 0.06);
+          leg.add(femur, patella, tibia, fibula, foot);
+          lowerGrp.add(leg);
+        });
+        root.add(lowerGrp);
+        registerPart("skeletal", "sk_lower", lowerGrp, [0, -0.35, 0]);
+      }
+
+      // --- 4B. NERVOUS SYSTEM ---
+      function buildNervousSystem() {
+        const root = systemGroups.nervous;
+        const cortexMat = col => makeMat(col, { roughness: 0.45, clearcoat: 0.25, map: brainTex });
+
+        // Cerebral Lobes (Bilateral)
+        const fGrp = new THREE.Group();
+        [-1, 1].forEach(s => {
+          const m = new THREE.Mesh(new THREE.SphereGeometry(0.24, 24, 20), cortexMat(0xe8a89a));
+          m.scale.set(0.75, 0.85, 1.05);
+          m.position.set(s * 0.14, 1.15, 0.22);
+          fGrp.add(m);
+        });
+        root.add(fGrp);
+        registerPart("nervous", "nv_frontal", fGrp, [0, 0.25, 0.42]);
+
+        const pGrp = new THREE.Group();
+        [-1, 1].forEach(s => {
+          const m = new THREE.Mesh(new THREE.SphereGeometry(0.23, 24, 20), cortexMat(0xdfa08c));
+          m.scale.set(0.80, 0.82, 1.0);
+          m.position.set(s * 0.15, 1.24, -0.10);
+          pGrp.add(m);
+        });
+        root.add(pGrp);
+        registerPart("nervous", "nv_parietal", pGrp, [0, 0.40, -0.18]);
+
+        const tGrp = new THREE.Group();
+        [-1, 1].forEach(s => {
+          const m = new THREE.Mesh(new THREE.SphereGeometry(0.18, 22, 18), cortexMat(0xd59684));
+          m.scale.set(0.65, 0.72, 1.35);
+          m.position.set(s * 0.25, 0.98, 0.02);
+          tGrp.add(m);
+        });
+        root.add(tGrp);
+        registerPart("nervous", "nv_temporal", tGrp, [0.42, 0, 0]);
+
+        const oGrp = new THREE.Group();
+        [-1, 1].forEach(s => {
+          const m = new THREE.Mesh(new THREE.SphereGeometry(0.18, 20, 18), cortexMat(0xcb8b7a));
+          m.scale.set(0.82, 0.82, 0.92);
+          m.position.set(s * 0.12, 1.04, -0.34);
+          oGrp.add(m);
+        });
+        root.add(oGrp);
+        registerPart("nervous", "nv_occipital", oGrp, [0, 0.08, -0.45]);
+
+        // Deep Internal Structures (Visible when Cortex is transparent or exploded)
+        const ccGrp = new THREE.Group();
+        addTube(ccGrp, [[0, 1.04, 0.16], [0, 1.13, 0.0], [0, 1.06, -0.16]], 0.045, makeMat(0xf4e6c8, { roughness: 0.35 }), 20, 12);
+        root.add(ccGrp);
+        registerPart("nervous", "nv_corpus", ccGrp, [0, 0.12, 0]);
+
+        const diGrp = new THREE.Group();
+        const thalMat = makeMat(0xf59e0b, { roughness: 0.3, emissive: 0x5c3600, emissiveIntensity: 0.25 });
+        [-0.065, 0.065].forEach(x => {
+          const th = new THREE.Mesh(new THREE.SphereGeometry(0.075, 16, 14), thalMat);
+          th.scale.set(0.85, 0.75, 1.25);
+          th.position.set(x, 0.96, -0.02);
+          diGrp.add(th);
+        });
+        const hypo = new THREE.Mesh(new THREE.SphereGeometry(0.048, 14, 12), makeMat(0xfb923c, { emissive: 0x6b2800, emissiveIntensity: 0.3 }));
+        hypo.position.set(0, 0.87, 0.06);
+        diGrp.add(hypo);
+        root.add(diGrp);
+        registerPart("nervous", "nv_diencephalon", diGrp, [0, 0, 0.12]);
+
+        const limGrp = new THREE.Group();
+        const limMat = makeMat(0xa855f7, { roughness: 0.32, emissive: 0x3b0764, emissiveIntensity: 0.3 });
+        [-1, 1].forEach(s => {
+          addTube(limGrp, [[s * 0.09, 0.94, -0.12], [s * 0.14, 0.86, -0.04], [s * 0.11, 0.83, 0.09]], 0.026, limMat, 16, 10);
+          const amyg = new THREE.Mesh(new THREE.SphereGeometry(0.036, 12, 10), limMat);
+          amyg.position.set(s * 0.11, 0.83, 0.12);
+          limGrp.add(amyg);
+        });
+        root.add(limGrp);
+        registerPart("nervous", "nv_limbic", limGrp, [0.22, -0.08, 0]);
+
+        // Cerebellum & Brainstem
+        const cbGrp = new THREE.Group();
+        [-1, 1].forEach(s => {
+          const cb = new THREE.Mesh(new THREE.SphereGeometry(0.14, 20, 16), cortexMat(0xc98574));
+          cb.scale.set(1.05, 0.78, 0.88);
+          cb.position.set(s * 0.12, 0.74, -0.26);
+          cbGrp.add(cb);
+        });
+        root.add(cbGrp);
+        registerPart("nervous", "nv_cerebellum", cbGrp, [0, -0.18, -0.36]);
+
+        const bsGrp = new THREE.Group();
+        const bsMat = makeMat(0xe6c99c, { roughness: 0.4 });
+        const pons = new THREE.Mesh(new THREE.SphereGeometry(0.095, 16, 14), bsMat);
+        pons.position.set(0, 0.72, -0.05);
+        const medulla = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.038, 0.24, 14), bsMat);
+        medulla.position.set(0, 0.56, -0.06);
+        bsGrp.add(pons, medulla);
+        root.add(bsGrp);
+        registerPart("nervous", "nv_brainstem", bsGrp, [0, -0.15, 0]);
+
+        // Spinal Cord
+        const spGrp = new THREE.Group();
+        addTube(spGrp, [[0, 0.46, -0.06], [0, 0.05, -0.08], [0, -0.35, -0.06], [0, -0.72, -0.08]], 0.032, makeMat(0xf0d999, { roughness: 0.35 }), 28, 12);
+        root.add(spGrp);
+        registerPart("nervous", "nv_spinal", spGrp, [0, -0.15, -0.22]);
+
+        // Peripheral Nerves + Animated Action Potential Pulses
+        const pnsGrp = new THREE.Group();
+        const nerveMat = makeMat(0x38bdf8, { roughness: 0.3, emissive: 0x0c4a6e, emissiveIntensity: 0.45 });
+        const nervePaths = [];
+        [-1, 1].forEach(s => {
+          // Brachial plexus
+          const p1 = [[0, 0.36, -0.06], [s * 0.24, 0.30, -0.02], [s * 0.42, 0.02, 0.02], [s * 0.48, -0.45, 0.02]];
+          addTube(pnsGrp, p1, 0.013, nerveMat, 22, 8, "catmullrom");
+          nervePaths.push(new THREE.CatmullRomCurve3(p1.map(p => new THREE.Vector3(...p)), false, "catmullrom"));
+          // Thoracic intercostals
+          for (let i = 0; i < 4; i++) {
+            const y = 0.22 - i * 0.14;
+            addTube(pnsGrp, [[0, y, -0.07], [s * 0.22, y - 0.04, 0.05]], 0.008, nerveMat, 10, 6);
+          }
+          // Sciatic nerve
+          const p2 = [[0, -0.58, -0.08], [s * 0.17, -0.78, -0.04], [s * 0.16, -1.25, -0.02], [s * 0.15, -1.68, 0]];
+          addTube(pnsGrp, p2, 0.015, nerveMat, 24, 8, "catmullrom");
+          nervePaths.push(new THREE.CatmullRomCurve3(p2.map(p => new THREE.Vector3(...p)), false, "catmullrom"));
+        });
+        // Glowing Action Potential Spheres
+        const pulseMat = new THREE.MeshBasicMaterial({ color: 0x7dd3fc });
+        nervePaths.forEach((curve, idx) => {
+          for (let k = 0; k < 2; k++) {
+            const sp = new THREE.Mesh(new THREE.SphereGeometry(0.024, 10, 8), pulseMat);
+            pnsGrp.add(sp);
+            morphRefs.nervePulses.push({ mesh: sp, curve, phase: (idx * 0.27 + k * 0.5) % 1 });
+          }
+        });
+        root.add(pnsGrp);
+        registerPart("nervous", "nv_pns", pnsGrp, [0, -0.25, 0.2]);
+      }
+
+      // --- 4C. CARDIAC SYSTEM ---
+      function buildCardiacSystem() {
+        const root = systemGroups.cardiac;
+
+        // Atria Group (beats first)
+        const atriaBeat = new THREE.Group();
+        morphRefs.heartAtria = atriaBeat;
+        root.add(atriaBeat);
+
+        const raGrp = new THREE.Group();
+        const raMesh = new THREE.Mesh(new THREE.SphereGeometry(0.26, 24, 20), makeMat(0xb84a58, { roughness: 0.35, clearcoat: 0.35 }));
+        raMesh.scale.set(0.95, 1.05, 0.92);
+        raMesh.position.set(-0.28, 0.24, 0.06);
+        raGrp.add(raMesh);
+        atriaBeat.add(raGrp);
+        registerPart("cardiac", "cd_ra", raGrp, [-0.32, 0.22, 0.1]);
+
+        const laGrp = new THREE.Group();
+        const laMesh = new THREE.Mesh(new THREE.SphereGeometry(0.24, 24, 20), makeMat(0xd65160, { roughness: 0.35, clearcoat: 0.35 }));
+        laMesh.scale.set(1.05, 0.92, 0.95);
+        laMesh.position.set(0.24, 0.26, -0.10);
+        laGrp.add(laMesh);
+        atriaBeat.add(laGrp);
+        registerPart("cardiac", "cd_la", laGrp, [0.32, 0.22, -0.18]);
+
+        // Ventricles Group (beats after ~0.1s AV delay)
+        const ventBeat = new THREE.Group();
+        morphRefs.heartVentricles = ventBeat;
+        root.add(ventBeat);
+
+        const rvGrp = new THREE.Group();
+        const rvMesh = new THREE.Mesh(new THREE.SphereGeometry(0.34, 26, 22), makeMat(0xc94655, { roughness: 0.36, clearcoat: 0.32, map: muscleTex }));
+        rvMesh.scale.set(0.88, 1.25, 0.85);
+        rvMesh.position.set(-0.14, -0.22, 0.14);
+        rvMesh.rotation.z = 0.24;
+        rvGrp.add(rvMesh);
+        ventBeat.add(rvGrp);
+        registerPart("cardiac", "cd_rv", rvGrp, [-0.28, -0.22, 0.24]);
+
+        const lvGrp = new THREE.Group();
+        const lvMesh = new THREE.Mesh(new THREE.SphereGeometry(0.38, 28, 24), makeMat(0xd93b4b, { roughness: 0.34, clearcoat: 0.36, map: muscleTex }));
+        lvMesh.scale.set(0.92, 1.38, 0.92);
+        lvMesh.position.set(0.18, -0.24, 0.04);
+        lvMesh.rotation.z = 0.26;
+        lvGrp.add(lvMesh);
+        ventBeat.add(lvGrp);
+        registerPart("cardiac", "cd_lv", lvGrp, [0.32, -0.26, 0.12]);
+
+        // Great Vessels
+        const aortaGrp = new THREE.Group();
+        const aMat = makeMat(0xe04852, { roughness: 0.32, clearcoat: 0.3 });
+        addTube(aortaGrp, [[0.04, 0.12, 0.02], [0.02, 0.56, 0.04], [0.16, 0.78, -0.02], [0.24, 0.55, -0.18], [0.20, -0.45, -0.24]], 0.105, aMat, 32, 14);
+        // 3 Arch branches
+        addTube(aortaGrp, [[0.04, 0.72, 0.02], [-0.02, 0.98, 0.02]], 0.036, aMat, 10, 10);
+        addTube(aortaGrp, [[0.12, 0.77, 0.0], [0.12, 1.02, 0.0]], 0.032, aMat, 10, 10);
+        addTube(aortaGrp, [[0.20, 0.74, -0.04], [0.26, 0.98, -0.06]], 0.032, aMat, 10, 10);
+        root.add(aortaGrp);
+        registerPart("cardiac", "cd_aorta", aortaGrp, [0.08, 0.36, 0]);
+
+        const vcGrp = new THREE.Group();
+        const vMat = makeMat(0x4c78c8, { roughness: 0.36, clearcoat: 0.25 });
+        addTube(vcGrp, [[-0.32, 0.36, -0.04], [-0.34, 0.92, -0.04]], 0.082, vMat, 14, 12);
+        addTube(vcGrp, [[-0.30, 0.06, -0.08], [-0.30, -0.58, -0.10]], 0.085, vMat, 14, 12);
+        root.add(vcGrp);
+        registerPart("cardiac", "cd_vc", vcGrp, [-0.36, 0.18, -0.1]);
+
+        const pulmGrp = new THREE.Group();
+        const pMat = makeMat(0x5e85d1, { roughness: 0.36, clearcoat: 0.25 });
+        addTube(pulmGrp, [[-0.08, 0.06, 0.20], [0.0, 0.44, 0.22], [0.38, 0.48, 0.08]], 0.072, pMat, 20, 12);
+        addTube(pulmGrp, [[0.0, 0.44, 0.22], [-0.42, 0.46, 0.04]], 0.068, pMat, 16, 12);
+        root.add(pulmGrp);
+        registerPart("cardiac", "cd_pulm", pulmGrp, [0, 0.28, 0.34]);
+
+        // Internal 4 Valves (Revealed on transparency/explode)
+        const valveGrp = new THREE.Group();
+        const vlMat = makeMat(0xf3e5d0, { roughness: 0.3, emissive: 0x453520, emissiveIntensity: 0.25 });
+        [[-0.20, 0.04, 0.08], [0.18, 0.06, 0.0], [-0.04, 0.14, 0.16], [0.06, 0.14, 0.04]].forEach(pos => {
+          const ring = new THREE.Mesh(new THREE.TorusGeometry(0.068, 0.018, 10, 20), vlMat);
+          ring.rotation.x = Math.PI / 2;
+          ring.position.set(...pos);
+          valveGrp.add(ring);
+        });
+        root.add(valveGrp);
+        registerPart("cardiac", "cd_valves", valveGrp, [0, 0.08, 0.15]);
+
+        // Coronary Arteries
+        const corGrp = new THREE.Group();
+        const cMat = makeMat(0xff5c6c, { roughness: 0.28, emissive: 0x550008, emissiveIntensity: 0.3 });
+        addTube(corGrp, [[0.04, 0.14, 0.26], [0.04, -0.14, 0.38], [0.18, -0.52, 0.22]], 0.016, cMat, 20, 8);
+        addTube(corGrp, [[0.04, 0.14, 0.26], [0.34, 0.02, 0.24], [0.42, -0.22, 0.04]], 0.014, cMat, 18, 8);
+        addTube(corGrp, [[-0.08, 0.12, 0.26], [-0.36, -0.06, 0.24], [-0.28, -0.38, 0.14]], 0.015, cMat, 18, 8);
+        ventBeat.add(corGrp);
+        registerPart("cardiac", "cd_coronary", corGrp, [0, -0.05, 0.38]);
+
+        // Internal Electrical Conduction System
+        const condGrp = new THREE.Group();
+        const condMat = makeMat(0xfbbf24, { roughness: 0.2, emissive: 0xf59e0b, emissiveIntensity: 0.85 });
+        const saNode = new THREE.Mesh(new THREE.SphereGeometry(0.045, 14, 12), condMat.clone());
+        saNode.position.set(-0.30, 0.34, 0.06);
+        const avNode = new THREE.Mesh(new THREE.SphereGeometry(0.042, 14, 12), condMat.clone());
+        avNode.position.set(-0.08, 0.08, 0.04);
+        condGrp.add(saNode, avNode);
+        morphRefs.conductionNodes = [saNode, avNode];
+        // Bundle of His & Purkinje Fibers
+        const b1 = addTube(condGrp, [[-0.30, 0.34, 0.06], [-0.08, 0.08, 0.04], [0.02, -0.08, 0.04], [0.14, -0.54, 0.06], [0.34, -0.24, 0.06]], 0.014, condMat.clone(), 24, 8);
+        const b2 = addTube(condGrp, [[0.02, -0.08, 0.04], [-0.14, -0.46, 0.10], [-0.30, -0.18, 0.12]], 0.013, condMat.clone(), 18, 8);
+        morphRefs.conductionPaths = [b1, b2];
+        root.add(condGrp);
+        registerPart("cardiac", "cd_conduction", condGrp, [0, 0, -0.25]);
+      }
+
+      // --- 4D. MUSCULAR SYSTEM ---
+      function buildMuscularSystem() {
+        const root = systemGroups.muscular;
+        const mMat = col => makeMat(col, { roughness: 0.44, clearcoat: 0.16, map: muscleTex });
+
+        // Unnamed mannequin head/hands/feet for complete silhouette
+        const neutralGrp = new THREE.Group();
+        const nMat = makeMat(0x8d7b74, { roughness: 0.6, opacity: 0.55 });
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.21, 20, 16), nMat);
+        head.scale.set(0.86, 1.05, 0.96);
+        head.position.set(0, 1.40, 0);
+        neutralGrp.add(head);
+        root.add(neutralGrp);
+        registerPart("muscular", "ms_neutral_unnamed", neutralGrp, [0, 0.3, 0]);
+
+        // Pectoralis Major
+        const pecGrp = new THREE.Group();
+        [-1, 1].forEach(s => {
+          const pec = new THREE.Mesh(new THREE.SphereGeometry(0.19, 20, 16), mMat(0xb94a48));
+          pec.scale.set(1.05, 0.78, 0.55);
+          pec.position.set(s * 0.16, 0.72, 0.14);
+          pecGrp.add(pec);
+        });
+        root.add(pecGrp);
+        registerPart("muscular", "ms_pecs", pecGrp, [0, 0.1, 0.34]);
+
+        // Deltoids
+        const deltGrp = new THREE.Group();
+        [-1, 1].forEach(s => {
+          const d = new THREE.Mesh(new THREE.SphereGeometry(0.13, 18, 16), mMat(0xc25350));
+          d.scale.set(0.95, 1.15, 0.92);
+          d.position.set(s * 0.40, 0.84, 0.0);
+          deltGrp.add(d);
+        });
+        root.add(deltGrp);
+        registerPart("muscular", "ms_deltoids", deltGrp, [0.35, 0.18, 0]);
+
+        // Biceps & Triceps (with flexion pivot!)
+        const armGrp = new THREE.Group();
+        [-1, 1].forEach(s => {
+          const bicep = new THREE.Mesh(new THREE.SphereGeometry(0.088, 16, 14), mMat(0xc95b58));
+          bicep.scale.set(0.92, 2.55, 0.95);
+          bicep.position.set(s * 0.44, 0.52, 0.02);
+          if (s === -1) morphRefs.bicepLeft = bicep;
+          else morphRefs.bicepRight = bicep;
+
+          const forePivot = new THREE.Group();
+          forePivot.position.set(s * 0.45, 0.28, 0);
+          const fore = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.044, 0.50, 14), mMat(0xba4d4a));
+          fore.position.set(0, -0.25, 0);
+          forePivot.add(fore);
+          if (s === -1) morphRefs.forearmLeft = forePivot;
+          else morphRefs.forearmRight = forePivot;
+
+          armGrp.add(bicep, forePivot);
+        });
+        root.add(armGrp);
+        registerPart("muscular", "ms_arms", armGrp, [0.42, 0, 0.12]);
+
+        // Rectus Abdominis & Obliques
+        const absGrp = new THREE.Group();
+        const aMat = mMat(0xb34442);
+        for (let r = 0; r < 3; r++) {
+          [-0.075, 0.075].forEach(x => {
+            const pack = new THREE.Mesh(new THREE.SphereGeometry(0.078, 14, 12), aMat);
+            pack.scale.set(0.95, 1.15, 0.55);
+            pack.position.set(x, 0.45 - r * 0.15, 0.14);
+            absGrp.add(pack);
+          });
+        }
+        [-1, 1].forEach(s => {
+          const ob = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.085, 0.44, 12), aMat);
+          ob.scale.set(0.75, 1, 1.1);
+          ob.position.set(s * 0.20, 0.30, 0.04);
+          absGrp.add(ob);
+        });
+        root.add(absGrp);
+        registerPart("muscular", "ms_abs", absGrp, [0, 0, 0.32]);
+
+        // Trapezius & Latissimus Dorsi
+        const backGrp = new THREE.Group();
+        const bkMat = mMat(0xa83e3c);
+        const trap = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.45, 4), bkMat);
+        trap.rotation.x = Math.PI;
+        trap.scale.set(1.1, 1.0, 0.4);
+        trap.position.set(0, 0.84, -0.14);
+        [-1, 1].forEach(s => {
+          const lat = new THREE.Mesh(new THREE.SphereGeometry(0.17, 16, 14), bkMat);
+          lat.scale.set(0.95, 1.6, 0.52);
+          lat.position.set(s * 0.19, 0.52, -0.13);
+          backGrp.add(lat);
+        });
+        backGrp.add(trap);
+        root.add(backGrp);
+        registerPart("muscular", "ms_back", backGrp, [0, 0.12, -0.38]);
+
+        // Gluteus Maximus
+        const gluteGrp = new THREE.Group();
+        [-1, 1].forEach(s => {
+          const g = new THREE.Mesh(new THREE.SphereGeometry(0.16, 18, 16), mMat(0xb54644));
+          g.scale.set(1.0, 1.05, 0.85);
+          g.position.set(s * 0.14, -0.10, -0.12);
+          gluteGrp.add(g);
+        });
+        root.add(gluteGrp);
+        registerPart("muscular", "ms_glutes", gluteGrp, [0, -0.05, -0.35]);
+
+        // Quadriceps Femoris
+        const quadGrp = new THREE.Group();
+        [-1, 1].forEach(s => {
+          const q = new THREE.Mesh(new THREE.SphereGeometry(0.12, 18, 16), mMat(0xc45451));
+          q.scale.set(0.98, 3.05, 0.92);
+          q.position.set(s * 0.17, -0.56, 0.05);
+          quadGrp.add(q);
+        });
+        root.add(quadGrp);
+        registerPart("muscular", "ms_quads", quadGrp, [0, -0.15, 0.30]);
+
+        // Hamstrings
+        const hamGrp = new THREE.Group();
+        [-1, 1].forEach(s => {
+          const h = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 14), mMat(0xad403e));
+          h.scale.set(0.95, 2.95, 0.85);
+          h.position.set(s * 0.17, -0.56, -0.06);
+          hamGrp.add(h);
+        });
+        root.add(hamGrp);
+        registerPart("muscular", "ms_hams", hamGrp, [0, -0.15, -0.30]);
+
+        // Gastrocnemius & Soleus
+        const calfGrp = new THREE.Group();
+        [-1, 1].forEach(s => {
+          const c = new THREE.Mesh(new THREE.SphereGeometry(0.088, 16, 14), mMat(0xbd4d4a));
+          c.scale.set(0.92, 2.6, 0.95);
+          c.position.set(s * 0.16, -1.24, -0.04);
+          calfGrp.add(c);
+        });
+        root.add(calfGrp);
+        registerPart("muscular", "ms_calves", calfGrp, [0, -0.32, -0.18]);
+      }
+
+      /* =========================================================
+         5. SYSTEM SWITCHING, OVERVIEW ALIGNMENT & ANIME.JS MOTION
+         ========================================================= */
+      function animateCameraTo(target, duration = 820) {
+        anime.remove(state.targetCam);
+        anime({
+          targets: state.targetCam,
+          tx: target.tx,
+          ty: target.ty,
+          tz: target.tz,
+          radius: target.radius,
+          phi: target.phi,
+          alpha: target.alpha,
+          duration,
+          easing: "easeOutExpo"
+        });
+      }
+
+      function applyPartOpacity(entry, val) {
+        entry.opacity = val;
+        let visibilityChanged = false;
+        entry.meshes.forEach(m => {
+          const visible = val > 0.02;
+          if (m.visible !== visible) visibilityChanged = true;
+          getMeshMaterials(m).forEach(material => {
+            if (!material) return;
+            material.opacity = val;
+            const transparent = val < 0.999;
+            if (material.transparent !== transparent) {
+              material.transparent = transparent;
+              material.needsUpdate = true;
+            }
+            material.depthWrite = val >= 0.85;
+          });
+          m.visible = visible;
+        });
+        if (visibilityChanged) refreshVisiblePickableMeshes();
+      }
+
+      function animatePartOpacity(entry, toVal, duration = 420) {
+        const proxy = { v: entry.opacity };
+        anime({
+          targets: proxy,
+          v: toVal,
+          duration,
+          easing: "easeOutCubic",
+          update: () => applyPartOpacity(entry, proxy.v)
+        });
+      }
+
+      function updateOverviewLayerTransforms() {
+        const isOv = state.system === "overview";
+        // Position systems cleanly inside unified human body when in Overview
+        systemGroups.skeletal.visible = isOv || (state.system === "skeletal" && !openAnatomyModel.loaded);
+        systemGroups.nervous.visible = isOv || state.system === "nervous";
+        systemGroups.cardiac.visible = isOv || state.system === "cardiac";
+        systemGroups.muscular.visible = isOv || (state.system === "muscular" && !openAnatomyModel.loaded);
+        openAnatomyModel.skeleton.visible = openAnatomyModel.loaded && state.system === "skeletal";
+        openAnatomyModel.muscles.visible = openAnatomyModel.loaded && state.system === "muscular";
+
+        if (isOv) {
+          systemGroups.cardiac.position.set(0.05, 0.70, 0.06);
+          systemGroups.cardiac.scale.setScalar(0.28);
+          systemGroups.nervous.position.set(0, 0.25, 0);
+          systemGroups.nervous.scale.setScalar(0.92);
+          systemGroups.skeletal.position.set(0, 0, 0);
+          systemGroups.skeletal.scale.setScalar(1.0);
+          systemGroups.muscular.position.set(0, 0, 0);
+          systemGroups.muscular.scale.setScalar(1.02);
+
+          partRegistry.forEach(entry => {
+            const ovOp = state.overviewOpacity[entry.sys] ?? 1;
+            applyPartOpacity(entry, ovOp * state.masterOpacity);
+          });
+        } else {
+          Object.values(systemGroups).forEach(g => {
+            g.position.set(0, 0, 0);
+            g.scale.setScalar(1.0);
+          });
+          partRegistry.forEach(entry => {
+            if (entry.sys !== state.system) return;
+            const targetOp = state.isolatedPartId
+              ? (entry.id === state.isolatedPartId ? 1.0 : 0.14)
+              : (state.partOpacities[entry.id] ?? 1.0) * state.masterOpacity;
+            applyPartOpacity(entry, targetOp);
+          });
+        }
+        refreshVisiblePickableMeshes();
+      }
+
+      function switchSystem(sys, skipCam = false) {
+        state.system = sys;
+        state.selectedPartId = null;
+        state.hoveredPartId = null;
+        state.isolatedPartId = null;
+        state.explode = 0;
+        $("explodeSlider").value = "0";
+        $("outExplode").textContent = "0%";
+        applyExplode(0);
+
+        const idxMap = { overview: 0, skeletal: 1, nervous: 2, cardiac: 3, muscular: 4 };
+        $("systemSwitcher").style.setProperty("--sys-idx", idxMap[sys] ?? 0);
+        document.querySelectorAll(".sys-btn").forEach(b => b.classList.toggle("active", b.dataset.sys === sys));
+
+        $("overviewOpacitySec").hidden = sys !== "overview";
+        $("cardiacControls").hidden = sys !== "cardiac";
+        $("nervousControls").hidden = sys !== "nervous";
+        $("muscularControls").hidden = sys !== "muscular";
+        $("skeletalControls").hidden = sys !== "skeletal";
+
+        updateOverviewLayerTransforms();
+        renderPartsList();
+        renderSexReference();
+        updateInspector();
+        updateHud();
+        if (!skipCam) {
+          if (sys === "overview") {
+            animateCameraTo(getOverviewFitCamera(), 850);
+          } else if (openAnatomyModel.loaded && (sys === "skeletal" || sys === "muscular")) {
+            animateCameraTo(getModelFitCamera(sys), 850);
+          } else {
+            animateCameraTo(DEFAULT_CAMS[sys], 850);
+          }
+        }
+      }
+
+      function getModelFitCamera(sys) {
+        openAnatomyModel.root.updateMatrixWorld(true);
+        const bounds = new THREE.Box3().setFromObject(
+          sys === "skeletal" ? openAnatomyModel.skeleton : openAnatomyModel.muscles
+        );
+        return getCameraForBounds(bounds, sys);
+      }
+
+      function getOverviewFitCamera() {
+        const bounds = new THREE.Box3();
+        Object.values(systemGroups).forEach(group => {
+          group.updateMatrixWorld(true);
+          bounds.union(new THREE.Box3().setFromObject(group));
+        });
+        return getCameraForBounds(bounds, "overview");
+      }
+
+      function getCameraForBounds(bounds, sys) {
+        if (bounds.isEmpty()) return DEFAULT_CAMS[sys];
+        const center = bounds.getCenter(new THREE.Vector3());
+        const size = bounds.getSize(new THREE.Vector3());
+        const verticalFov = THREE.MathUtils.degToRad(camera.fov);
+        const horizontalFov = 2 * Math.atan(Math.tan(verticalFov / 2) * camera.aspect);
+        const distance = Math.max(
+          size.y / (2 * Math.tan(verticalFov / 2)),
+          size.x / (2 * Math.tan(horizontalFov / 2))
+        ) + size.z / 2;
+        return { tx: center.x, ty: center.y, tz: center.z, radius: distance * 1.4, phi: 1.48, alpha: 0.25 };
+      }
+
+      function applyExplode(amount) {
+        partRegistry.forEach(entry => {
+          if (entry.sys !== state.system && state.system !== "overview") return;
+          const target = entry.basePos.clone().addScaledVector(entry.explodeVec, amount);
+          entry.group.position.copy(target);
+        });
+      }
+
+      function applySexDimorphism(sex) {
+        const collection = MODEL_COLLECTIONS[sex];
+        if (!collection) {
+          console.info(`[Anatomy model] ${sex} collection is not available; keeping the male model selected.`);
+          toast("Female anatomy model is pending; the male model remains selected.");
+          return;
+        }
+        if (sex !== state.sex) {
+          toast(`${sex} anatomy collection is configured but requires a model reload.`);
+          return;
+        }
+        document.querySelectorAll(".sex-btn").forEach(b => b.classList.toggle("active", b.dataset.sex === state.sex));
+        toast(`${sex === "male" ? "Male" : "Female"} anatomical model is active`);
+      }
+
+      /* =========================================================
+         6. SELECTION, DOUBLE-TAP ISOLATE & TRANSPARENCY CYCLE
+         ========================================================= */
+      function selectPart(partId, zoomIn = true) {
+        const entry = partRegistry.get(partId);
+        if (!entry) return;
+        if (state.system === "overview") {
+          switchSystem(entry.sys, true);
+        }
+        state.selectedPartId = partId;
+        updatePartHighlights();
+        updateInspector();
+        renderPartsList();
+        updateHud();
+        if (zoomIn && entry.meta.focus) {
+          animateCameraTo(entry.meta.focus, 820);
+        } else if (zoomIn && entry.meshes && entry.meshes.length) {
+          const box = new THREE.Box3();
+          entry.meshes.forEach(mesh => box.expandByObject(mesh));
+          if (!box.isEmpty()) {
+            const center = box.getCenter(new THREE.Vector3());
+            const size = box.getSize(new THREE.Vector3());
+            const radius = Math.max(0.9, Math.min(4.5, size.length() * 1.8));
+            animateCameraTo({
+              tx: center.x,
+              ty: center.y,
+              tz: center.z,
+              radius,
+              phi: 1.48,
+              alpha: 0.35
+            }, 820);
+          }
+        }
+      }
+
+      function isolatePart(partId) {
+        const entry = partRegistry.get(partId);
+        if (!entry) return;
+        if (state.system === "overview") switchSystem(entry.sys, true);
+        state.selectedPartId = partId;
+        updatePartHighlights();
+        state.isolatedPartId = state.isolatedPartId === partId ? null : partId;
+
+        partRegistry.forEach(p => {
+          if (p.sys !== state.system) return;
+          const targetOp = state.isolatedPartId
+            ? (p.id === state.isolatedPartId ? 1.0 : 0.14)
+            : (state.partOpacities[p.id] ?? 1.0) * state.masterOpacity;
+          applyPartOpacity(p, targetOp);
+        });
+        refreshVisiblePickableMeshes();
+
+        if (state.isolatedPartId && entry.meta.focus) {
+          animateCameraTo({ ...entry.meta.focus, radius: entry.meta.focus.radius * 0.85 }, 820);
+          toast(`Isolated ${entry.meta.name || "structure"}`);
+        } else {
+          toast("Restored full system view");
+        }
+        updateInspector();
+        updateHud();
+      }
+
+      function cyclePartTransparency(partId) {
+        const entry = partRegistry.get(partId);
+        if (!entry) return;
+        const cur = entry.opacity;
+        const next = cur > 0.72 ? 0.48 : cur > 0.30 ? 0.16 : 1.0;
+        state.partOpacities[partId] = next;
+        animatePartOpacity(entry, next, 420);
+        $("partOpacitySlider").value = String(Math.round(next * 100));
+        $("outPartOpacity").textContent = `${Math.round(next * 100)}%`;
+        toast(`${entry.meta.name || "Part"} opacity: ${Math.round(next * 100)}%`);
+      }
+
+      function handleDoubleTapOnPart(partId) {
+        if (!partId) return;
+        if (state.dblTapMode === "isolate") {
+          isolatePart(partId);
+        } else {
+          selectPart(partId, false);
+          cyclePartTransparency(partId);
+        }
+      }
+
+      /* =========================================================
+         7. UI RENDERING (PARTS LIST, INSPECTOR, MALE VS FEMALE)
+         ========================================================= */
+      function renderPartsList() {
+        const list = $("partsList");
+        const q = $("partSearch").value.trim().toLowerCase();
+        list.innerHTML = "";
+
+        const systemsToList = state.system === "overview"
+          ? ["skeletal", "nervous", "cardiac", "muscular"]
+          : [state.system];
+
+        systemsToList.forEach(sys => {
+          const items = (PARTS_CATALOG[sys] || []).filter(p =>
+            !q || p.name.toLowerCase().includes(q) || p.division.toLowerCase().includes(q)
+          );
+          items.forEach(p => {
+            const btn = document.createElement("button");
+            const matchesSearch = q && (
+              p.name.toLowerCase().includes(q) ||
+              p.division.toLowerCase().includes(q) ||
+              (p.fma && p.fma.toLowerCase().includes(q))
+            );
+            btn.className = "part-item" + (state.selectedPartId === p.id || matchesSearch ? " active" : "");
+            btn.innerHTML = `
+              <span class="part-item-left">
+                <span class="part-dot" style="background:${p.color}"></span>
+                <span class="part-name">${p.name}</span>
+              </span>
+              <span class="part-div-tag">${p.division.split("·")[0].trim()}</span>
+            `;
+            btn.addEventListener("click", () => selectPart(p.id, true));
+            btn.addEventListener("dblclick", () => handleDoubleTapOnPart(p.id));
+            list.appendChild(btn);
+          });
+        });
+
+        if (q) {
+          partRegistry.forEach(entry => {
+            if (!entry.meshes.some(mesh => mesh.userData.externalAnatomy)) return;
+            if (entry.sys !== state.system && state.system !== "overview") return;
+            const name = entry.meta.name || "";
+            const fma = entry.meta.fma || "";
+            if (!name.toLowerCase().includes(q) && !fma.toLowerCase().includes(q) && !String(entry.id).toLowerCase().includes(q)) return;
+            const btn = document.createElement("button");
+            btn.className = "part-item" + (state.selectedPartId === entry.id || q ? " active" : "");
+            btn.innerHTML = `
+              <span class="part-item-left">
+                <span class="part-dot" style="background:${entry.meta.color || "#c45451"}"></span>
+                <span class="part-name">${name}</span>
+              </span>
+              <span class="part-div-tag">${fma || entry.meta.source || "External"}</span>
+            `;
+            btn.addEventListener("click", () => selectPart(entry.id, true));
+            btn.addEventListener("dblclick", () => handleDoubleTapOnPart(entry.id));
+            list.appendChild(btn);
+          });
+        }
+      }
+
+      function updateInspector() {
+        const card = $("inspectorCard");
+        const entry = state.selectedPartId ? partRegistry.get(state.selectedPartId) : null;
+        if (!entry) {
+          card.hidden = true;
+          $("quickActions").hidden = true;
+          return;
+        }
+        card.hidden = false;
+        $("quickActions").hidden = false;
+        // Unnamed parts stay cleanly blank without errors
+        $("inspDivision").textContent = entry.meta.division || "";
+        $("inspTitle").textContent = entry.meta.name || "";
+        $("inspDesc").textContent = entry.meta.desc || "";
+        const specsEl = $("inspSpecs");
+        specsEl.innerHTML = (entry.meta.specs || []).map(s => `<li>${s}</li>`).join("");
+        const pct = Math.round(entry.opacity * 100);
+        $("partOpacitySlider").value = String(pct);
+        $("outPartOpacity").textContent = `${pct}%`;
+        $("inspIsolateBtn").textContent = state.isolatedPartId === entry.id ? "Un-Isolate" : "Isolate Part";
+      }
+
+      function renderSexReference() {
+        const data = SYSTEM_DATA[state.system];
+        const container = $("sexRefContainer");
+        container.innerHTML = `
+          <div class="ref-summary">${data.summary}</div>
+          <table class="ref-table">
+            <thead>
+              <tr><th>Feature</th><th>♂ Male</th><th>♀ Female</th></tr>
+            </thead>
+            <tbody>
+              ${data.table.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}
+            </tbody>
+          </table>
+        `;
+      }
+
+      function updateHud() {
+        const entry = state.selectedPartId ? partRegistry.get(state.selectedPartId) : null;
+        const sysLabel = state.system.toUpperCase();
+        const modeHint = state.dblTapMode === "isolate"
+          ? "Double-tap to isolate & reveal internals"
+          : "Double-tap to cycle transparency";
+        $("hudPill").innerHTML = entry && entry.meta.name
+          ? `<strong>${entry.meta.name}</strong> · ${modeHint}`
+          : `<strong>${sysLabel}</strong> · Click to inspect · ${modeHint} · Drag to orbit`;
+      }
+
+      function updateCardiacMetrics() {
+        const sv = state.sex === "female" ? 64 : 72; // mL
+        const co = ((state.bpm * sv) / 1000).toFixed(2);
+        $("coReadout").textContent = `${co} L/m`;
+      }
+
+      /* =========================================================
+         8. POINTER / TOUCH ORBIT, PAN, ZOOM & DOUBLE-TAP RAYCAST
+         ========================================================= */
+      const raycaster = new THREE.Raycaster();
+      const pointerNdc = new THREE.Vector2();
+      const pointers = new Map();
+      let lastPos = null;
+      let downPos = null;
+      let lastPinchDist = 0;
+      let isPanning = false;
+      let lastTapTime = 0;
+      let lastTapPart = null;
+
+      function pickPartAt(clientX, clientY) {
+        const rect = canvas3d.getBoundingClientRect();
+        pointerNdc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+        pointerNdc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(pointerNdc, camera);
+        const hits = raycaster.intersectObjects(visiblePickableMeshes, false);
+        return hits.length ? hits[0].object.userData.partId : null;
+      }
+
+      const vp = $("viewport");
+      vp.addEventListener("contextmenu", e => e.preventDefault());
+
+      vp.addEventListener("pointerdown", e => {
+        if (e.target !== canvas3d && e.target !== vp) return;
+        vp.setPointerCapture(e.pointerId);
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        isPanning = e.button === 2 || e.shiftKey;
+        if (pointers.size === 1) {
+          lastPos = { x: e.clientX, y: e.clientY };
+          downPos = { x: e.clientX, y: e.clientY };
+        } else if (pointers.size === 2) {
+          downPos = null;
+          const [a, b] = [...pointers.values()];
+          lastPinchDist = Math.hypot(a.x - b.x, a.y - b.y);
+        }
+      });
+
+      vp.addEventListener("pointermove", e => {
+        if (pointers.size === 0) {
+          const hit = pickPartAt(e.clientX, e.clientY);
+          if (state.hoveredPartId !== hit) {
+            state.hoveredPartId = hit;
+            updatePartHighlights();
+          }
+          vp.classList.toggle("is-hovering", Boolean(hit));
+          return;
+        }
+        if (!pointers.has(e.pointerId)) return;
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        if (pointers.size === 1 && lastPos) {
+          const dx = e.clientX - lastPos.x;
+          const dy = e.clientY - lastPos.y;
+          lastPos = { x: e.clientX, y: e.clientY };
+          if (isPanning) {
+            const scale = state.targetCam.radius * 0.0014;
+            state.targetCam.tx -= dx * scale * Math.cos(state.targetCam.alpha);
+            state.targetCam.ty += dy * scale;
+          } else {
+            state.targetCam.alpha -= dx * 0.007;
+            state.targetCam.phi = Math.max(0.18, Math.min(Math.PI - 0.18, state.targetCam.phi - dy * 0.007));
+          }
+        } else if (pointers.size === 2) {
+          const [a, b] = [...pointers.values()];
+          const d = Math.hypot(a.x - b.x, a.y - b.y);
+          if (lastPinchDist > 0) {
+            state.targetCam.radius = Math.max(0.9, Math.min(9.5, state.targetCam.radius * (lastPinchDist / d)));
+          }
+          lastPinchDist = d;
+        }
+      });
+
+      function onPointerEnd(e) {
+        const wasTap = pointers.size === 1 && downPos && Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) < 7;
+        pointers.delete(e.pointerId);
+        if (pointers.size === 0) {
+          lastPos = null;
+          downPos = null;
+          lastPinchDist = 0;
+          if (wasTap) {
+            const hit = pickPartAt(e.clientX, e.clientY);
+            const now = performance.now();
+            if (hit && hit === lastTapPart && now - lastTapTime < 340) {
+              handleDoubleTapOnPart(hit);
+              lastTapTime = 0;
+              lastTapPart = null;
+            } else if (hit) {
+              selectPart(hit, true);
+              lastTapTime = now;
+              lastTapPart = hit;
+            } else {
+              state.selectedPartId = null;
+              state.hoveredPartId = null;
+              updatePartHighlights();
+              updateInspector();
+              renderPartsList();
+              updateHud();
+              lastTapPart = null;
+            }
+          }
+        }
+      }
+      vp.addEventListener("pointerup", onPointerEnd);
+      vp.addEventListener("pointercancel", onPointerEnd);
+
+      vp.addEventListener("wheel", e => {
+        e.preventDefault();
+        state.targetCam.radius = Math.max(0.9, Math.min(9.5, state.targetCam.radius * Math.exp(e.deltaY * 0.0011)));
+      }, { passive: false });
+
+      /* =========================================================
+         9. 2D PIN LABEL PROJECTION & LIVE ECG CANVAS
+         ========================================================= */
+      const ecgCanvas = $("ecgCanvas");
+      const ecgCtx = ecgCanvas.getContext("2d");
+      let ecgPhase = 0;
+
+      function drawECG(dt) {
+        if ($("cardiacControls").hidden) return;
+        const w = ecgCanvas.width, h = ecgCanvas.height;
+        ecgPhase = (ecgPhase + dt * (state.bpm / 60)) % 1;
+        ecgCtx.clearRect(0, 0, w, h);
+
+        const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
+        ecgCtx.strokeStyle = accent;
+        ecgCtx.lineWidth = 1.8;
+        ecgCtx.beginPath();
+        for (let x = 0; x < w; x++) {
+          const t = ((x / w) * 2 + ecgPhase) % 1;
+          let y = 0;
+          // P-QRS-T waveform approximation
+          if (t > 0.10 && t < 0.18) y = -Math.sin(((t - 0.10) / 0.08) * Math.PI) * 5;
+          else if (t > 0.24 && t < 0.27) y = 4;
+          else if (t >= 0.27 && t < 0.31) y = -20 * Math.sin(((t - 0.27) / 0.04) * Math.PI);
+          else if (t >= 0.31 && t < 0.34) y = 7;
+          else if (t > 0.44 && t < 0.58) y = -Math.sin(((t - 0.44) / 0.14) * Math.PI) * 8;
+          const py = h * 0.62 + y;
+          if (x === 0) ecgCtx.moveTo(x, py);
+          else ecgCtx.lineTo(x, py);
+        }
+        ecgCtx.stroke();
+      }
+
+      function renderLabelsOverlay() {
+        const w = window.innerWidth, h = window.innerHeight;
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        ctxOverlay.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctxOverlay.clearRect(0, 0, w, h);
+        if (!state.showAllLabels && !state.selectedPartId && !state.hoveredPartId) return;
+
+        const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
+        const textCol = getComputedStyle(document.documentElement).getPropertyValue("--text").trim();
+        const placed = [];
+        let showAllCount = 0;
+        const candidates = [...partRegistry.values()]
+          .filter(entry => entry.meta.name && entry.opacity > 0.02 &&
+            (entry.sys === state.system || state.system === "overview") &&
+            (state.showAllLabels || entry.id === state.selectedPartId || entry.id === state.hoveredPartId))
+          .sort((a, b) => Number(b.id === state.selectedPartId) - Number(a.id === state.selectedPartId));
+
+        candidates.forEach(entry => {
+          const isSelected = entry.id === state.selectedPartId;
+          const isHovered = entry.id === state.hoveredPartId;
+          const isFocus = isSelected || isHovered;
+          if (!isFocus && showAllCount >= 80) return;
+
+          const worldBounds = new THREE.Box3();
+          entry.meshes.forEach(mesh => {
+            if (!mesh.visible) return;
+            let ancestor = mesh.parent;
+            while (ancestor && ancestor !== scene) {
+              if (!ancestor.visible) return;
+              ancestor = ancestor.parent;
+            }
+            const localBounds = externalBounds.get(mesh);
+            if (localBounds) worldBounds.union(new THREE.Box3().copy(localBounds).applyMatrix4(mesh.matrixWorld));
+          });
+          if (worldBounds.isEmpty()) return;
+
+          const projected = worldBounds.getCenter(new THREE.Vector3()).project(camera);
+          if (projected.z < -1 || projected.z > 1) return;
+          const sx = (projected.x * 0.5 + 0.5) * w;
+          const sy = (-projected.y * 0.5 + 0.5) * h;
+          if (sx < 320 || sx > w - 300 || sy < 64 || sy > h - 64) return;
+
+          const label = entry.meta.name.split("(")[0].trim();
+          ctxOverlay.font = `${isFocus ? "600" : "500"} 10.5px "JetBrains Mono", monospace`;
+          const labelWidth = ctxOverlay.measureText(label).width + 14;
+          const labelHeight = 20;
+          const offsets = isFocus
+            ? [[12, -12], [12, 14], [-labelWidth - 12, -12], [-labelWidth - 12, 14], [0, -30], [0, 30]]
+            : [[12, -12], [12, 14], [-labelWidth - 12, -12], [-labelWidth - 12, 14]];
+          let placement = null;
+          for (const [dx, dy] of offsets) {
+            const x = Math.max(4, Math.min(w - labelWidth - 4, sx + dx));
+            const y = Math.max(4, Math.min(h - labelHeight - 4, sy + dy));
+            const collides = placed.some(rect =>
+              x < rect.x + rect.w + 4 && x + labelWidth + 4 > rect.x &&
+              y < rect.y + rect.h + 4 && y + labelHeight + 4 > rect.y
+            );
+            if (!collides) {
+              placement = { x, y };
+              break;
+            }
+          }
+          if (!placement) return;
+          placed.push({ ...placement, w: labelWidth, h: labelHeight });
+          if (!isFocus) showAllCount++;
+
+          ctxOverlay.strokeStyle = accent;
+          ctxOverlay.lineWidth = isSelected ? 1.5 : 0.8;
+          ctxOverlay.beginPath();
+          ctxOverlay.moveTo(sx, sy);
+          ctxOverlay.lineTo(placement.x + (placement.x > sx ? 0 : labelWidth), placement.y + labelHeight / 2);
+          ctxOverlay.stroke();
+          ctxOverlay.fillStyle = isSelected ? accent : "rgba(12, 11, 13, 0.78)";
+          ctxOverlay.beginPath();
+          ctxOverlay.roundRect(placement.x, placement.y, labelWidth, labelHeight, 6);
+          ctxOverlay.fill();
+          ctxOverlay.stroke();
+          ctxOverlay.fillStyle = isSelected ? "#12100d" : textCol;
+          ctxOverlay.textBaseline = "middle";
+          ctxOverlay.fillText(label, placement.x + 7, placement.y + labelHeight / 2);
+        });
+      }
+
+      /* =========================================================
+         10. UI EVENT BINDINGS
+         ========================================================= */
+      document.querySelectorAll(".sys-btn").forEach(btn => {
+        btn.addEventListener("click", () => switchSystem(btn.dataset.sys));
+      });
+
+      document.querySelectorAll(".sex-btn").forEach(btn => {
+        btn.addEventListener("click", () => applySexDimorphism(btn.dataset.sex));
+      });
+
+      document.querySelectorAll(".theme-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const t = btn.dataset.theme;
+          state.theme = t;
+          document.documentElement.setAttribute("data-theme", t);
+          document.querySelector(".theme-switch").style.setProperty("--theme-idx", btn.dataset.idx);
+          document.querySelectorAll(".theme-btn").forEach(b => b.classList.toggle("active", b === btn));
+          $("neonGlowRow").style.display = t === "neon" ? "flex" : "none";
+          rimLight.color.set(t === "neon" ? 0x00e8ff : t === "light" ? 0xffffff : 0x9ec5ff);
+          updatePartHighlights();
+        });
+      });
+
+      document.querySelectorAll(".side-tab").forEach(tab => {
+        tab.addEventListener("click", () => {
+          const which = tab.dataset.sideTab;
+          document.querySelectorAll(".side-tab").forEach(t => t.classList.toggle("active", t === tab));
+          $("partsTabContent").hidden = which !== "parts";
+          $("searchWrap").hidden = which !== "parts";
+          $("sexTabContent").hidden = which !== "sex";
+        });
+      });
+
+      $("partSearch").addEventListener("input", renderPartsList);
+      $("partSearch").addEventListener("keydown", e => {
+        if (e.key !== "Enter") return;
+        const q = $("partSearch").value.trim().toLowerCase();
+        if (!q) return;
+        const matches = [];
+        partRegistry.forEach(entry => {
+          const name = (entry.meta.name || "").toLowerCase();
+          const fma = (entry.meta.fma || "").toLowerCase();
+          const id = String(entry.id).toLowerCase();
+          if ((entry.sys === state.system || state.system === "overview") &&
+              (name.includes(q) || fma.includes(q) || id.includes(q))) {
+            matches.push(entry.id);
+          }
+        });
+        if (matches.length === 1) {
+          selectPart(matches[0], true);
+        } else if (matches.length > 1) {
+          toast(`${matches.length} matches — refine the search`);
+        } else {
+          toast("No anatomical match found");
+        }
+      });
+
+      $("toggleSidebarBtn").addEventListener("click", () => {
+        const c = $("sidebar").classList.toggle("collapsed");
+        $("toggleSidebarBtn").classList.toggle("active", !c);
+      });
+
+      function setCustomizeOpen(open) {
+        $("customizePanel").classList.toggle("collapsed", !open);
+        document.body.classList.toggle("custom-collapsed", !open);
+        $("toggleCustomizeBtn").classList.toggle("active", open);
+      }
+      $("toggleCustomizeBtn").addEventListener("click", () => setCustomizeOpen($("customizePanel").classList.contains("collapsed")));
+      $("closeCustomizeBtn").addEventListener("click", () => setCustomizeOpen(false));
+
+      $("resetViewBtn").addEventListener("click", () => {
+        state.isolatedPartId = null;
+        state.selectedPartId = null;
+        state.partOpacities = {};
+        state.masterOpacity = 1.0;
+        $("masterOpacity").value = "100";
+        $("outMasterOpacity").textContent = "100%";
+        state.explode = 0;
+        $("explodeSlider").value = "0";
+        $("outExplode").textContent = "0%";
+        applyExplode(0);
+        updateOverviewLayerTransforms();
+        updateInspector();
+        renderPartsList();
+        animateCameraTo(DEFAULT_CAMS[state.system], 800);
+        toast("View reset");
+      });
+
+      // Double-Tap Mode Switch
+      document.querySelectorAll("[data-dblmode]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.dblTapMode = btn.dataset.dblmode;
+          document.querySelectorAll("[data-dblmode]").forEach(b => b.classList.toggle("active", b === btn));
+          updateHud();
+        });
+      });
+
+      // Master Opacity & Explode
+      $("masterOpacity").addEventListener("input", e => {
+        state.masterOpacity = Number(e.target.value) / 100;
+        $("outMasterOpacity").textContent = `${e.target.value}%`;
+        updateOverviewLayerTransforms();
+      });
+      $("explodeSlider").addEventListener("input", e => {
+        state.explode = Number(e.target.value) / 100;
+        $("outExplode").textContent = `${e.target.value}%`;
+        applyExplode(state.explode);
+      });
+
+      // Overview Per-System Opacity Sliders
+      [["ovMuscular", "muscular", "outOvMuscular"], ["ovSkeletal", "skeletal", "outOvSkeletal"], ["ovNervous", "nervous", "outOvNervous"], ["ovCardiac", "cardiac", "outOvCardiac"]].forEach(([id, sys, outId]) => {
+        $(id).addEventListener("input", e => {
+          const val = Number(e.target.value) / 100;
+          state.overviewOpacity[sys] = val;
+          $(outId).textContent = `${e.target.value}%`;
+          if (state.system === "overview") {
+            partRegistry.forEach(entry => {
+              if (entry.sys === sys) applyPartOpacity(entry, val * state.masterOpacity);
+            });
+          }
+        });
+      });
+
+      // Inspector Controls
+      $("partOpacitySlider").addEventListener("input", e => {
+        if (!state.selectedPartId) return;
+        const val = Number(e.target.value) / 100;
+        $("outPartOpacity").textContent = `${e.target.value}%`;
+        state.partOpacities[state.selectedPartId] = val;
+        const entry = partRegistry.get(state.selectedPartId);
+        if (entry) applyPartOpacity(entry, val);
+      });
+      $("inspIsolateBtn").addEventListener("click", () => state.selectedPartId && isolatePart(state.selectedPartId));
+      $("inspResetBtn").addEventListener("click", () => $("resetViewBtn").click());
+      $("qaIsolate").addEventListener("click", () => state.selectedPartId && isolatePart(state.selectedPartId));
+      $("qaTransparency").addEventListener("click", () => state.selectedPartId && cyclePartTransparency(state.selectedPartId));
+      $("qaExplode").addEventListener("click", () => {
+        const next = state.explode > 0.1 ? 0 : 75;
+        $("explodeSlider").value = String(next);
+        $("outExplode").textContent = `${next}%`;
+        state.explode = next / 100;
+        applyExplode(state.explode);
+      });
+      $("qaBack").addEventListener("click", () => $("resetViewBtn").click());
+
+      // System-Specific Controls
+      $("bpmSlider").addEventListener("input", e => {
+        state.bpm = Number(e.target.value);
+        $("outBpm").textContent = `${state.bpm} BPM`;
+        updateCardiacMetrics();
+      });
+      $("optConduction").addEventListener("change", e => { state.conductionOn = e.target.checked; });
+
+      document.querySelectorAll("[data-ans]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.ansMode = btn.dataset.ans;
+          document.querySelectorAll("[data-ans]").forEach(b => b.classList.toggle("active", b === btn));
+        });
+      });
+      $("impulseSlider").addEventListener("input", e => {
+        state.impulseSpeed = Number(e.target.value);
+        $("outImpulse").textContent = `${state.impulseSpeed.toFixed(1)}x`;
+      });
+
+      $("flexSlider").addEventListener("input", e => {
+        state.flexion = Number(e.target.value) / 100;
+        $("outFlex").textContent = `${e.target.value}%`;
+      });
+
+      document.querySelectorAll("[data-fiber]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.fiberHighlight = btn.dataset.fiber;
+          document.querySelectorAll("[data-fiber]").forEach(b => b.classList.toggle("active", b === btn));
+          toast(`Highlighting ${btn.textContent} muscle fibers`);
+        });
+      });
+
+      $("optOsteon").addEventListener("change", e => {
+        state.osteonHighlight = e.target.checked;
+        refreshUnfocusedEmissives();
+      });
+
+      // Appearance & Lighting
+      $("optLiquid").addEventListener("change", e => document.body.classList.toggle("liquid-glass", e.target.checked));
+      $("optLabels").addEventListener("change", e => {
+        state.showLabels = e.target.checked;
+        state.showAllLabels = e.target.checked;
+      });
+      $("optAutoRotate").addEventListener("change", e => { state.autoRotate = e.target.checked; });
+      $("optWireframe").addEventListener("change", e => {
+        state.wireframe = e.target.checked;
+        partRegistry.forEach(entry => entry.meshes.forEach(m => { m.material.wireframe = state.wireframe; }));
+      });
+      $("optGlassOp").addEventListener("input", e => {
+        document.documentElement.style.setProperty("--glass-opacity", (Number(e.target.value) / 100).toFixed(2));
+        $("outGlassOp").textContent = `${e.target.value}%`;
+      });
+      $("optGlassBlur").addEventListener("input", e => {
+        document.documentElement.style.setProperty("--glass-blur", `${e.target.value}px`);
+        $("outGlassBlur").textContent = `${e.target.value} px`;
+      });
+      $("optAmbient").addEventListener("input", e => {
+        hemiLight.intensity = Number(e.target.value);
+        $("outAmbient").textContent = Number(e.target.value).toFixed(2);
+      });
+      $("optDirect").addEventListener("input", e => {
+        keyLight.intensity = Number(e.target.value);
+        $("outDirect").textContent = Number(e.target.value).toFixed(2);
+      });
+      $("optGlow").addEventListener("input", e => {
+        document.documentElement.style.setProperty("--glow-mult", e.target.value);
+        $("outGlow").textContent = `${Number(e.target.value).toFixed(1)}x`;
+      });
+
+      $("zoomInBtn").addEventListener("click", () => {
+        state.targetCam.radius = Math.max(0.9, state.targetCam.radius * 0.8);
+      });
+      $("zoomOutBtn").addEventListener("click", () => {
+        state.targetCam.radius = Math.min(9.5, state.targetCam.radius * 1.25);
+      });
+
+      // Sidebar Resize Handle
+      const sbResize = $("sidebarResize");
+      sbResize.addEventListener("pointerdown", e => {
+        e.preventDefault();
+        sbResize.setPointerCapture(e.pointerId);
+        document.body.classList.add("is-resizing");
+        const onMove = ev => {
+          const w = Math.max(240, Math.min(440, ev.clientX - 12));
+          document.documentElement.style.setProperty("--sidebar-w", `${w}px`);
+        };
+        const onUp = () => {
+          sbResize.removeEventListener("pointermove", onMove);
+          sbResize.removeEventListener("pointerup", onUp);
+          document.body.classList.remove("is-resizing");
+        };
+        sbResize.addEventListener("pointermove", onMove);
+        sbResize.addEventListener("pointerup", onUp);
+      });
+
+      /* =========================================================
+         11. ANIMATION LOOP (60FPS PHYSIOLOGY & SMOOTH CAMERA)
+         ========================================================= */
+      function handleResize() {
+        const w = window.innerWidth, h = window.innerHeight;
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        renderer.setPixelRatio(dpr);
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        canvasOverlay.width = Math.floor(w * dpr);
+        canvasOverlay.height = Math.floor(h * dpr);
+        canvasOverlay.style.width = `${w}px`;
+        canvasOverlay.style.height = `${h}px`;
+      }
+      window.addEventListener("resize", handleResize);
+
+      let lastTime = performance.now();
+      function animate(now) {
+        requestAnimationFrame(animate);
+        const dt = Math.max(0, Math.min(0.05, (now - lastTime) / 1000));
+        lastTime = now;
+        const t = now * 0.001;
+
+        if (state.autoRotate) state.targetCam.alpha += dt * 0.35;
+
+        // Smooth damped spherical camera interpolation
+        const damp = 1 - Math.exp(-9.5 * dt);
+        ["tx", "ty", "tz", "radius", "phi", "alpha"].forEach(k => {
+          state.cam[k] += (state.targetCam[k] - state.cam[k]) * damp;
+        });
+        const { tx, ty, tz, radius, phi, alpha } = state.cam;
+        camera.position.set(
+          tx + radius * Math.sin(phi) * Math.sin(alpha),
+          ty + radius * Math.cos(phi),
+          tz + radius * Math.sin(phi) * Math.cos(alpha)
+        );
+        camera.lookAt(tx, ty, tz);
+
+        // 1. Live Cardiac Beat (Atria -> 0.1s AV Delay -> Ventricles)
+        const beatFreq = state.bpm / 60;
+        const cycle = (t * beatFreq) % 1;
+        const atriaPulse = Math.exp(-Math.pow((cycle - 0.14) * 14, 2));
+        const ventPulse = Math.exp(-Math.pow((cycle - 0.29) * 12, 2));
+        if (morphRefs.heartAtria) {
+          const sA = 1 + atriaPulse * 0.045;
+          morphRefs.heartAtria.scale.set(sA, sA, sA);
+        }
+        if (morphRefs.heartVentricles) {
+          const sV = 1 - ventPulse * 0.055;
+          morphRefs.heartVentricles.scale.set(sV, 1 + ventPulse * 0.02, sV);
+        }
+        if (morphRefs.conductionNodes.length === 2) {
+          morphRefs.conductionNodes[0].material.emissiveIntensity = state.conductionOn ? 0.5 + atriaPulse * 2.2 : 0.1;
+          morphRefs.conductionNodes[1].material.emissiveIntensity = state.conductionOn ? 0.5 + ventPulse * 2.2 : 0.1;
+        }
+        drawECG(dt);
+
+        // 2. Live Nervous Action Potential Pulses
+        const pCol = state.ansMode === "sympathetic" ? 0xf59e0b : 0x38bdf8;
+        morphRefs.nervePulses.forEach(p => {
+          p.phase = ((p.phase + Math.max(0, dt) * 0.42 * state.impulseSpeed) % 1 + 1) % 1;
+          sampleCatmullRom(p.curve.points, p.phase, p.mesh.position);
+          p.mesh.material.color.setHex(pCol);
+        });
+
+        // 3. Live Muscular Flexion
+        if (morphRefs.forearmLeft && morphRefs.forearmRight) {
+          const angle = -state.flexion * 1.35;
+          morphRefs.forearmLeft.rotation.x = angle;
+          morphRefs.forearmRight.rotation.x = angle;
+          const bulge = 1 + state.flexion * 0.24;
+          morphRefs.bicepLeft.scale.set(0.92 * bulge, 2.55, 0.95 * bulge);
+          morphRefs.bicepRight.scale.set(0.92 * bulge, 2.55, 0.95 * bulge);
+        }
+
+        renderer.render(scene, camera);
+        renderLabelsOverlay();
+      }
+
+      /* =========================================================
+         12. BOOTSTRAP ON WINDOW LOAD
+         ========================================================= */
+      window.onload = function () {
+        try {
+          buildSkeletalSystem();
+          buildNervousSystem();
+          buildCardiacSystem();
+          buildMuscularSystem();
+          loadOpenAnatomyModel();
+          handleResize();
+          switchSystem("overview", true);
+          const overviewCamera = getOverviewFitCamera();
+          Object.assign(state.cam, overviewCamera);
+          Object.assign(state.targetCam, overviewCamera);
+          updateCardiacMetrics();
+          animate(performance.now());
+        } catch (err) {
+          console.error("JUST bio initialization error:", err);
+        }
+      };
+    })();
+  </script>
+</body>
+</html>
