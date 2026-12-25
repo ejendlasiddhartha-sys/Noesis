@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0c0b0d" />
-  <title>JUST pomo</title>
+  <title>NOESIS pomo</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1281,7 +1281,7 @@
 
   <div class="app-shell">
     <header class="topbar glass">
-      <a class="brand" href="#" aria-label="JUST Pomo home">JUST <span>pomo</span></a>
+      <a class="brand" href="#" aria-label="NOESIS Pomo home">NOESIS <span>pomo</span></a>
       <div class="topbar-right">
         <span class="date-lockup">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M7.5 3v4M16.5 3v4M3.5 9.5h17"/></svg>
@@ -1385,7 +1385,7 @@
     <form id="settingsForm">
       <div class="settings-head">
         <div>
-          <span class="panel-kicker">JUST POMO</span>
+          <span class="panel-kicker">NOESIS POMO</span>
           <h2 id="settingsTitle">Customize</h2>
         </div>
         <button class="icon-button" id="closeSettings" type="button" aria-label="Close settings">
@@ -1508,9 +1508,9 @@
   <script>
     (() => {
       "use strict";
-      const STORAGE_KEY = "just-pomodoro-v2";
-      const FONT_STORAGE_KEY = "just-pomodoro-font-v1";
-      const IDB_NAME = "just-pomodoro-media";
+      const STORAGE_KEY = "NOESIS-pomodoro-v2";
+      const FONT_STORAGE_KEY = "NOESIS-pomodoro-font-v1";
+      const IDB_NAME = "NOESIS-pomodoro-media";
       const IDB_STORE = "backgrounds";
 
       const MODES = ["focus", "short", "long"];
@@ -1760,7 +1760,7 @@
         document.getElementById("cycleLabel").textContent = state.mode === "long"
           ? "LONG BREAK · TIME TO RECHARGE"
           : `NEXT LONG BREAK IN ${sessionsUntilLongBreak} ${sessionsUntilLongBreak === 1 ? "SESSION" : "SESSIONS"}`;
-        document.title = `${formatTime(remaining)} · JUST Pomo`;
+        document.title = `${formatTime(remaining)} · NOESIS Pomo`;
       }
 
       function setMode(mode, reset = true) {
