@@ -4,14 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0c0b0d" />
-  <title>JUST compile</title>
+  <title>NOESIS compile</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     /* =========================================================
-       1. UNIFIED JUST DESIGN TOKENS & 4-THEME SYSTEM
+       1. UNIFIED NOESIS DESIGN TOKENS & 4-THEME SYSTEM
        ========================================================= */
     :root {
       color-scheme: dark;
@@ -738,7 +738,7 @@
   <!-- TOP BAR -->
   <header class="topbar glass">
     <div class="top-left">
-      <div class="brand">JUST <span>compile</span></div>
+      <div class="brand">NOESIS <span>compile</span></div>
       <button class="icon-btn" id="toggleSidebarBtn" data-tooltip="Toggle Explorer" aria-label="Toggle Explorer">
         <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg>
       </button>
@@ -888,7 +888,7 @@
       <div class="output-body">
         <div id="terminalScreen" tabindex="0">
           <div id="termHistory">
-            <div class="term-line meta">JUST compile terminal — type 'help' for commands.</div>
+            <div class="term-line meta">NOESIS compile terminal — type 'help' for commands.</div>
           </div>
           <div class="term-prompt-row" id="termPromptRow">
             <span class="term-prompt-label" id="termPromptLabel"> >> </span>
@@ -1039,12 +1039,12 @@
     (() => {
       "use strict";
       const $ = id => document.getElementById(id);
-      const STORE_FILES = "just-compile-files-v2";
-      const STORE_J0_KEY = "just-compile-judge0-key";
-      const STORE_COLORS = "just-compile-custom-colors-v2";
-      const STORE_PREFS = "just-compile-prefs-v1";
-      const STORE_BG_META = "just-compile-bg-meta-v1";
-      const BG_DB_NAME = "just-compile-bg-db";
+      const STORE_FILES = "NOESIS-compile-files-v2";
+      const STORE_J0_KEY = "NOESIS-compile-judge0-key";
+      const STORE_COLORS = "NOESIS-compile-custom-colors-v2";
+      const STORE_PREFS = "NOESIS-compile-prefs-v1";
+      const STORE_BG_META = "NOESIS-compile-bg-meta-v1";
+      const BG_DB_NAME = "NOESIS-compile-bg-db";
       const BG_STORE = "images";
 
       const LANGUAGES = [
@@ -1415,7 +1415,7 @@
       function termClear() { $("termHistory").innerHTML = ""; }
 
       function setIdlePrompt() {
-        $("termPromptLabel").textContent = "just@compile ~$";
+        $("termPromptLabel").textContent = "NOESIS@compile ~$";
         $("termPromptLabel").classList.remove("stdin-wait");
       }
 
@@ -1447,7 +1447,7 @@
         }
 
         const trimmed = val.trim();
-        termPrint(`just@compile ~$ ${val}`, "cmd");
+        termPrint(`NOESIS@compile ~$ ${val}`, "cmd");
         if (!trimmed) return;
 
         const parts = trimmed.split(/\s+/);
@@ -1799,7 +1799,7 @@
         }
 
         switchTab("console");
-        termPrint(`just@compile ~$ run ${activeFile}`, "cmd");
+        termPrint(`NOESIS@compile ~$ run ${activeFile}`, "cmd");
 
         if (ext === "json") {
           try { JSON.parse(code); termPrint("Valid JSON", "meta"); $("execTime").textContent = "Valid"; }
@@ -1838,7 +1838,7 @@
             py.globals.set("__term_input_async", (promptText) => askTerminalInput(String(promptText || "")));
             const transformed = code.replace(/(?<![.\w])input\s*\(/g, "(await __term_input_async(");
             const balanced = transformed.replace(/\(await __term_input_async\(([^)]*)\)/g, "(await __term_input_async($1))");
-            const wrapped = `async def __just_main__():\n` + balanced.split("\n").map(l => "    " + l).join("\n") + `\nawait __just_main__()`;
+            const wrapped = `async def __NOESIS_main__():\n` + balanced.split("\n").map(l => "    " + l).join("\n") + `\nawait __NOESIS_main__()`;
             await py.runPythonAsync(wrapped);
             const dt = (performance.now() - t0).toFixed(0);
             $("execTime").textContent = `${dt} ms`;
