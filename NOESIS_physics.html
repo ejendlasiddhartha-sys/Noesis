@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <meta name="theme-color" content="#0c0b0d" />
-  <title>JUST physics — 3D Modern Physics Lab</title>
+  <title>NOESIS physics — 3D Modern Physics Lab</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -12,7 +13,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script>
   <style>
     /* =========================================================================
-       1. UNIFIED JUST SUITE DESIGN TOKENS & 4-THEME SYSTEM
+       1. UNIFIED NOESIS SUITE DESIGN TOKENS & 4-THEME SYSTEM
        ========================================================================= */
     :root {
       color-scheme: dark;
@@ -739,7 +740,7 @@
        ========================================================================= -->
   <header class="topbar glass">
     <div class="top-left">
-      <div class="brand">JUST <span>physics</span></div>
+      <div class="brand">NOESIS <span>physics</span></div>
       <button class="icon-btn" id="btnToggleLeft" data-tooltip="Toggle Experiments" aria-label="Toggle Experiments">
         <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg>
       </button>
@@ -1101,13 +1102,13 @@
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
+    renderer.toneMappingExposure = 0.96;
 
     // 3-Point Studio Lighting
-    const hemiLight = new THREE.HemisphereLight(0xf8f4ec, 0x1a181d, 0.65);
+    const hemiLight = new THREE.HemisphereLight(0xf8f4ec, 0x1a181d, 0.72);
     scene.add(hemiLight);
 
-    const keyLight = new THREE.DirectionalLight(0xfff6e8, 1.15);
+    const keyLight = new THREE.DirectionalLight(0xfff4e0, 0.95);
     keyLight.position.set(10, 18, 12);
     keyLight.castShadow = true;
     keyLight.shadow.mapSize.width = 1024;
@@ -1145,11 +1146,11 @@
 
     // Shared Theme-Reactive Material Library
     const MAT = {
-      body: new THREE.MeshStandardMaterial({ color: 0x26242a, roughness: 0.56, metalness: 0.34 }),
-      darkBase: new THREE.MeshStandardMaterial({ color: 0x17161a, roughness: 0.78, metalness: 0.14 }),
-      accentMetal: new THREE.MeshStandardMaterial({ color: 0xc7ab7c, roughness: 0.28, metalness: 0.85 }),
-      copper: new THREE.MeshStandardMaterial({ color: 0xb87c52, roughness: 0.34, metalness: 0.82 }),
-      silver: new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.26, metalness: 0.86 }),
+      body: new THREE.MeshStandardMaterial({ color: 0x1e1c21, roughness: 0.72, metalness: 0.24 }),
+      darkBase: new THREE.MeshStandardMaterial({ color: 0x141317, roughness: 0.84, metalness: 0.12 }),
+      accentMetal: new THREE.MeshStandardMaterial({ color: 0xb99b6a, roughness: 0.58, metalness: 0.54 }),
+      copper: new THREE.MeshStandardMaterial({ color: 0xa6734e, roughness: 0.60, metalness: 0.52 }),
+      silver: new THREE.MeshStandardMaterial({ color: 0xacb4c0, roughness: 0.56, metalness: 0.56 }),
       ceramic: new THREE.MeshStandardMaterial({ color: 0xd8d3ca, roughness: 0.65, metalness: 0.05 }),
       glass: new THREE.MeshPhysicalMaterial({
         color: 0xffffff, transparent: true, opacity: 0.22,
@@ -1186,9 +1187,9 @@
       if (t === 'premium') {
         MAT.body.color.setHex(0x161418);
         MAT.darkBase.color.setHex(0x0c0b0e);
-        MAT.accentMetal.color.setHex(0xc7ab7c);
-        MAT.copper.color.setHex(0xb87c52);
-        MAT.silver.color.setHex(0xcbd5e1);
+        MAT.accentMetal.color.setHex(0xb99b6a);
+        MAT.copper.color.setHex(0xa6734e);
+        MAT.silver.color.setHex(0xacb4c0);
         MAT.ceramic.color.setHex(0x28242c);
         MAT.glass.color.setHex(0xfff5e4);
         MAT.edge.color.setHex(0xc7ab7c);
@@ -3763,7 +3764,7 @@
 
     const PRACTICAL_EXPERIMENTS = [
       {
-        id: 'vernier-calipers', sno: '19', cycle: 'MECHANICS & ACOUSTICS',
+        id: 'vernier-calipers', sno: '20', cycle: 'MECHANICS & ACOUSTICS',
         name: 'Vernier Calipers', sub: 'External / internal diameter · Depth',
         model: 'vernier', inputLabel: 'Main scale', inputUnit: 'mm', resultLabel: 'Length', shortMethod: 'Vernier',
         defaults: { specimen: 1, main: 18, coincidence: 4, least: 0.1, zero: 0 },
@@ -3784,7 +3785,7 @@
         viva: ['The least count is one main-scale division divided by the number of vernier divisions.', 'A positive zero error is subtracted from the observed reading.']
       },
       {
-        id: 'screw-gauge', sno: '20', cycle: 'MECHANICS & ACOUSTICS',
+        id: 'screw-gauge', sno: '21', cycle: 'MECHANICS & ACOUSTICS',
         name: 'Screw Gauge (Micrometer)', sub: 'Wire diameter · Sheet thickness',
         model: 'screw', inputLabel: 'Main scale', inputUnit: 'mm', resultLabel: 'Diameter', shortMethod: 'Micrometer',
         defaults: { specimen: 1, main: 1.5, divisions: 34, pitch: 0.5, zero: 0 },
@@ -3805,7 +3806,7 @@
         viva: ['The ratchet gives a consistent measuring force.', 'Least count equals screw pitch divided by circular-scale divisions.']
       },
       {
-        id: 'ohms-law', sno: '15', cycle: 'ELECTROMAGNETISM & CIRCUITS',
+        id: 'ohms-law', sno: '16', cycle: 'ELECTROMAGNETISM & CIRCUITS',
         name: "Ohm's Law & Resistivity", sub: 'Resistance per unit length of a wire',
         model: 'ohms', inputLabel: 'Voltage', inputUnit: 'V', resultLabel: 'Resistivity ρ', shortMethod: 'V / I',
         defaults: { voltage: 3, current: 150, length: 1, area: 0.5 },
@@ -3825,7 +3826,7 @@
         viva: ['For an ohmic conductor at constant temperature, V is proportional to I.', 'Resistivity is a material property and does not depend on wire dimensions.']
       },
       {
-        id: 'metre-bridge', sno: '16', cycle: 'ELECTROMAGNETISM & CIRCUITS',
+        id: 'metre-bridge', sno: '17', cycle: 'ELECTROMAGNETISM & CIRCUITS',
         name: 'Metre Bridge', sub: 'Unknown resistance by balance point',
         model: 'bridge', inputLabel: 'Balance length', inputUnit: 'cm', resultLabel: 'Unknown resistance', shortMethod: 'Wheatstone bridge',
         defaults: { known: 5, length: 60 },
@@ -3843,7 +3844,7 @@
         viva: ['The bridge works on the Wheatstone-bridge principle.', 'The null method is independent of galvanometer calibration.']
       },
       {
-        id: 'resistor-combinations', sno: '17', cycle: 'ELECTROMAGNETISM & CIRCUITS',
+        id: 'resistor-combinations', sno: '18', cycle: 'ELECTROMAGNETISM & CIRCUITS',
         name: 'Series & Parallel Resistors', sub: 'Equivalent resistance · Combination laws',
         model: 'resistors', inputLabel: 'Supply voltage', inputUnit: 'V', resultLabel: 'Equivalent resistance', shortMethod: 'Combination law',
         defaults: { first: 10, second: 20, voltage: 6, mode: 0 },
@@ -3863,7 +3864,7 @@
         viva: ['Series resistances add directly.', 'The equivalent parallel resistance is less than the smallest branch resistance.']
       },
       {
-        id: 'galvanometer', sno: '18', cycle: 'ELECTROMAGNETISM & CIRCUITS',
+        id: 'galvanometer', sno: '19', cycle: 'ELECTROMAGNETISM & CIRCUITS',
         name: 'Galvanometer & Conversion', sub: 'Half-deflection · Ammeter · Voltmeter',
         model: 'galvanometer', inputLabel: 'Range setting', inputUnit: '', resultLabel: 'Result', shortMethod: 'Instrument calibration',
         defaults: { mode: 0, coil: 100, series: 10000, current: 10, voltage: 10 },
@@ -3889,7 +3890,7 @@
         viva: ['An ammeter uses a low-resistance shunt in parallel.', 'A voltmeter uses a high resistance in series.']
       },
       {
-        id: 'sonometer', sno: '21', cycle: 'MECHANICS & ACOUSTICS',
+        id: 'sonometer', sno: '22', cycle: 'MECHANICS & ACOUSTICS',
         name: 'AC Mains Frequency (Sonometer)', sub: 'Resonance · Tension · Linear density',
         model: 'sonometer', inputLabel: 'Tension', inputUnit: 'N', resultLabel: 'Frequency', shortMethod: 'Sonometer',
         defaults: { length: 0.65, tension: 64, density: 0.001, showGraph: true },
@@ -3963,7 +3964,7 @@
         viva: ['The apparent depth is smaller than the real depth when viewed from air.', 'Use near-normal viewing to minimize geometric error.']
       },
       {
-        id: 'diode-iv', sno: '10', cycle: 'SEMICONDUCTORS & OPTOELECTRONICS',
+        id: 'diode-iv', sno: '11', cycle: 'SEMICONDUCTORS & OPTOELECTRONICS',
         name: 'p-n Junction Diode I–V', sub: 'Forward bias · Characteristic curve',
         model: 'diode', inputLabel: 'Forward voltage', inputUnit: 'V', resultLabel: 'Forward current', shortMethod: 'Diode characteristic',
         defaults: { voltage: 0.7, threshold: 0.58, resistance: 220 },
@@ -4825,7 +4826,7 @@
          04. FOUR-PROBE METHOD
          ----------------------------------------------------------------------- */
       {
-        id: 'fourprobe', sno: '07', cycle: 'SEMICONDUCTORS & OPTOELECTRONICS',
+        id: 'fourprobe', sno: '08', cycle: 'SEMICONDUCTORS & OPTOELECTRONICS',
         name: 'Four-Probe Method',
         sub: "Semiconductor Energy Band Gap (Eg)",
         camera: { r: 10.5, phi: 1.05, theta: 0.72, tx: 0, ty: 1.7, tz: 0 },
@@ -5020,7 +5021,7 @@
          05. LED V-I CHARACTERISTICS
          ----------------------------------------------------------------------- */
       {
-        id: 'led', sno: '08', cycle: 'SEMICONDUCTORS & OPTOELECTRONICS',
+        id: 'led', sno: '09', cycle: 'SEMICONDUCTORS & OPTOELECTRONICS',
         name: 'LED Characteristics',
         sub: 'V-I Curve & Emission Wavelength',
         camera: { r: 10.5, phi: 1.08, theta: 0.65, tx: 0, ty: 1.8, tz: 0 },
@@ -5232,7 +5233,7 @@
          06. SOLAR CELL (CYCLE - II)
          ----------------------------------------------------------------------- */
       {
-        id: 'solarcell', sno: '09', cycle: 'SEMICONDUCTORS & OPTOELECTRONICS',
+        id: 'solarcell', sno: '11', cycle: 'SEMICONDUCTORS & OPTOELECTRONICS',
         name: 'Solar Cell',
         sub: 'I-V Characteristics & Fill Factor',
         camera: { r: 12.5, phi: 1.05, theta: 0.62, tx: 0, ty: 1.9, tz: 0 },
@@ -5513,7 +5514,7 @@
          07. HALL EFFECT
          ----------------------------------------------------------------------- */
       {
-        id: 'halleffect', sno: '11', cycle: 'ELECTROMAGNETISM & CIRCUITS',
+        id: 'halleffect', sno: '12', cycle: 'ELECTROMAGNETISM & CIRCUITS',
         name: 'Hall Effect',
         sub: 'Measurement of Hall Coefficient (RH)',
         camera: { r: 12, phi: 1.08, theta: 0.65, tx: 0, ty: 2.0, tz: 0 },
@@ -5697,7 +5698,7 @@
          08. B-H LOOP (HYSTERESIS)
          ----------------------------------------------------------------------- */
       {
-        id: 'bhloop', sno: '12', cycle: 'ELECTROMAGNETISM & CIRCUITS',
+        id: 'bhloop', sno: '13', cycle: 'ELECTROMAGNETISM & CIRCUITS',
         name: 'B-H Loop (Hysteresis)',
         sub: 'Retentivity, Coercivity & Saturation',
         camera: { r: 10.5, phi: 0.92, theta: 0.55, tx: 0, ty: 1.4, tz: 0 },
@@ -5881,7 +5882,7 @@
          09. DIELECTRIC CONSTANT
          ----------------------------------------------------------------------- */
       {
-        id: 'dielectric', sno: '13', cycle: 'ELECTROMAGNETISM & CIRCUITS',
+        id: 'dielectric', sno: '14', cycle: 'ELECTROMAGNETISM & CIRCUITS',
         name: 'Dielectric Constant',
         sub: 'Measurement of κ of Different Samples',
         camera: { r: 11.5, phi: 1.08, theta: 0.65, tx: 0, ty: 2.0, tz: 0 },
@@ -6069,7 +6070,7 @@
          10. THOMSON'S METHOD (e/m RATIO)
          ----------------------------------------------------------------------- */
       {
-        id: 'thomson', sno: '14', cycle: 'ELECTROMAGNETISM & CIRCUITS',
+        id: 'thomson', sno: '15', cycle: 'ELECTROMAGNETISM & CIRCUITS',
         name: "Thomson's Method (e/m)",
         sub: "Electron Charge-to-Mass Ratio",
         camera: { r: 14, phi: 1.1, theta: 0.52, tx: 0, ty: 2.0, tz: 0 },
@@ -6291,6 +6292,2416 @@
       }
     ];
     EXPERIMENTS.push(...PRACTICAL_EXPERIMENTS);
+
+    /* =========================================================================
+       7B. MECHANICS & WAVE INTERFERENCE SIMULATORS (22–26) — SATIN & ONE-SHOT
+       ========================================================================= */
+    const PLINTH_TOP = 0.33;
+
+    function makeLabArrow(colorHex, headLen = 0.145, headRad = 0.036, shaftRad = 0.011) {
+      const g = new THREE.Group();
+      const mat = new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.88 });
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(shaftRad, shaftRad, 1, 10), mat);
+      const head = new THREE.Mesh(new THREE.ConeGeometry(headRad, headLen, 14), mat);
+      const dot = new THREE.Mesh(new THREE.SphereGeometry(shaftRad * 1.15, 8, 8), mat);
+      shaft.position.y = 0.5;
+      head.position.y = 1 + headLen * 0.5;
+      shaft.userData.noNeonEdge = true;
+      head.userData.noNeonEdge = true;
+      dot.userData.noNeonEdge = true;
+      g.add(shaft, head, dot);
+      g.userData.shaft = shaft;
+      g.userData.head = head;
+      g.userData.headLen = headLen;
+      return g;
+    }
+
+    function setLabArrow(arrow, origin, vec, scale = 1, minLen = 0.06) {
+      const mag = vec.length() * scale;
+      if (mag < minLen) { arrow.visible = false; return; }
+      arrow.visible = true;
+      const headLen = Math.min(arrow.userData.headLen, mag * 0.36);
+      const shaftLen = Math.max(0.02, mag - headLen);
+      arrow.position.copy(origin);
+      _tmpDir.copy(vec).normalize();
+      if (_tmpDir.y < -0.9999) {
+        arrow.quaternion.set(1, 0, 0, 0);
+      } else {
+        arrow.quaternion.setFromUnitVectors(_upAxis, _tmpDir);
+      }
+      arrow.userData.shaft.scale.set(1, shaftLen, 1);
+      arrow.userData.shaft.position.y = shaftLen * 0.5;
+      arrow.userData.head.scale.set(1, headLen / arrow.userData.headLen, 1);
+      arrow.userData.head.position.y = shaftLen + headLen * 0.5;
+    }
+
+    function makeKnurledKnob(r = 0.12, h = 0.08, baseHex = '#b89a6a', lineHex = '#4a3d28') {
+      const mat = new THREE.MeshStandardMaterial({
+        map: createKnurlTex(baseHex, lineHex), roughness: 0.62, metalness: 0.50,
+        userData: { preserveColor: true }
+      });
+      const mesh = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 24), mat);
+      mesh.castShadow = true;
+      return mesh;
+    }
+
+    function addCornerLevelFeet(parent, hx, hz) {
+      [[-hx, -hz], [hx, -hz], [-hx, hz], [hx, hz]].forEach(([x, z]) => {
+        const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.07, 18), MAT.accentMetal);
+        cap.position.set(x, PLINTH_TOP + 0.035, z);
+        const screw = makeKnurledKnob(0.10, 0.06);
+        screw.position.set(x, PLINTH_TOP + 0.095, z);
+        parent.add(cap, screw);
+      });
+    }
+
+    function createRangeGridTex() {
+      const c = document.createElement('canvas');
+      c.width = 1024; c.height = 512;
+      const g = c.getContext('2d');
+      g.fillStyle = '#121216';
+      g.fillRect(0, 0, c.width, c.height);
+      const padGlow = g.createRadialGradient(84, 256, 8, 84, 256, 200);
+      padGlow.addColorStop(0, 'rgba(185, 155, 106, 0.07)');
+      padGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      g.fillStyle = padGlow;
+      g.fillRect(0, 0, 1024, 512);
+
+      g.strokeStyle = 'rgba(182, 155, 114, 0.09)';
+      g.lineWidth = 1;
+      for (let x = 0; x <= 1024; x += 32) {
+        g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 512); g.stroke();
+      }
+      for (let y = 0; y <= 512; y += 32) {
+        g.beginPath(); g.moveTo(0, y); g.lineTo(1024, y); g.stroke();
+      }
+      g.strokeStyle = 'rgba(182, 155, 114, 0.20)';
+      g.lineWidth = 1.4;
+      for (let x = 0; x <= 1024; x += 128) {
+        g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 512); g.stroke();
+      }
+      for (let y = 0; y <= 512; y += 128) {
+        g.beginPath(); g.moveTo(0, y); g.lineTo(1024, y); g.stroke();
+      }
+      g.strokeStyle = 'rgba(185, 155, 106, 0.42)';
+      g.lineWidth = 1.8;
+      g.setLineDash([12, 10]);
+      g.beginPath(); g.moveTo(0, 256); g.lineTo(1024, 256); g.stroke();
+      g.setLineDash([]);
+
+      g.fillStyle = 'rgba(220, 212, 198, 0.48)';
+      g.strokeStyle = 'rgba(185, 155, 106, 0.52)';
+      g.lineWidth = 1.6;
+      g.font = '600 17px "JetBrains Mono", monospace';
+      g.textAlign = 'center';
+      for (let i = 0; i <= 14; i++) {
+        const px = 76 + (i / 14) * 890;
+        const maj = i % 2 === 0;
+        g.beginPath(); g.moveTo(px, 512); g.lineTo(px, maj ? 488 : 499); g.stroke();
+        if (maj && i > 0) g.fillText(`${i * 5}m`, px, 476);
+      }
+      g.textAlign = 'left';
+      g.fillText('LAUNCH', 38, 228);
+      const tex = new THREE.CanvasTexture(c);
+      tex.anisotropy = 4;
+      return tex;
+    }
+
+    function createProtractorTex() {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 512;
+      const g = c.getContext('2d');
+      g.clearRect(0, 0, 512, 512);
+      const cx = 0, cy = 512, R = 368;
+      g.fillStyle = 'rgba(24, 22, 26, 0.56)';
+      g.beginPath();
+      g.moveTo(cx, cy);
+      g.arc(cx, cy, R + 28, -Math.PI / 3 - 0.04, 0.02);
+      g.closePath();
+      g.fill();
+
+      g.strokeStyle = 'rgba(185, 155, 106, 0.78)';
+      g.fillStyle = 'rgba(232, 226, 214, 0.88)';
+      g.lineWidth = 2.6;
+      g.beginPath(); g.arc(cx, cy, R, -Math.PI / 3 - 0.03, 0.01); g.stroke();
+      g.beginPath(); g.arc(cx, cy, R - 32, -Math.PI / 3 - 0.03, 0.01); g.stroke();
+      g.font = '600 22px "JetBrains Mono", monospace';
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      for (let deg = 0; deg <= 60; deg += 2) {
+        const rad = -deg * Math.PI / 180;
+        const maj = deg % 15 === 0, mid = deg % 10 === 0;
+        const rIn = R - (maj ? 32 : (mid ? 22 : 12));
+        g.lineWidth = maj ? 2.6 : (mid ? 1.8 : 1.1);
+        g.beginPath();
+        g.moveTo(cx + Math.cos(rad) * R, cy + Math.sin(rad) * R);
+        g.lineTo(cx + Math.cos(rad) * rIn, cy + Math.sin(rad) * rIn);
+        g.stroke();
+        if (maj && deg > 0) {
+          g.fillText(`${deg}°`, cx + Math.cos(rad) * (R - 60), cy + Math.sin(rad) * (R - 60));
+        }
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.anisotropy = 4;
+      return tex;
+    }
+
+    function createScatteringDeckTex() {
+      const c = document.createElement('canvas');
+      c.width = 1024; c.height = 660;
+      const g = c.getContext('2d');
+      g.fillStyle = '#11151d';
+      g.fillRect(0, 0, c.width, c.height);
+      const cx = 512, cy = 330;
+      g.fillStyle = 'rgba(148, 172, 198, 0.06)';
+      for (let x = 24; x < 1024; x += 28) {
+        for (let y = 24; y < 660; y += 28) g.fillRect(x, y, 2, 2);
+      }
+      g.strokeStyle = 'rgba(182, 155, 114, 0.11)';
+      g.lineWidth = 1.2;
+      for (let x = 0; x <= 1024; x += 64) {
+        g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 660); g.stroke();
+      }
+      for (let y = 0; y <= 660; y += 64) {
+        g.beginPath(); g.moveTo(0, y); g.lineTo(1024, y); g.stroke();
+      }
+      g.strokeStyle = 'rgba(185, 155, 106, 0.28)';
+      g.lineWidth = 1.4;
+      [85, 170, 255].forEach(r => {
+        g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke();
+      });
+      g.font = '600 17px "JetBrains Mono", monospace';
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      for (let deg = 0; deg < 360; deg += 30) {
+        const rad = deg * Math.PI / 180;
+        const isAxis = deg % 90 === 0;
+        g.strokeStyle = isAxis ? 'rgba(185, 155, 106, 0.44)' : 'rgba(185, 155, 106, 0.18)';
+        g.lineWidth = isAxis ? 1.8 : 1.0;
+        g.beginPath();
+        g.moveTo(cx + Math.cos(rad) * 32, cy + Math.sin(rad) * 32);
+        g.lineTo(cx + Math.cos(rad) * 276, cy + Math.sin(rad) * 276);
+        g.stroke();
+        const label = deg > 180 ? `${deg - 360}°` : `${deg}°`;
+        g.fillStyle = isAxis ? 'rgba(226, 219, 208, 0.64)' : 'rgba(185, 155, 106, 0.48)';
+        g.fillText(label, cx + Math.cos(rad) * 300, cy + Math.sin(rad) * 296);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.anisotropy = 4;
+      return tex;
+    }
+
+    function createCorkFrictionTex() {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 128;
+      const g = c.getContext('2d');
+      g.fillStyle = '#4e3724';
+      g.fillRect(0, 0, 256, 128);
+      for (let i = 0; i < 600; i++) {
+        const x = (i * 53) % 256, y = (i * 97) % 128;
+        g.fillStyle = i % 3 === 0 ? '#694b31' : (i % 3 === 1 ? '#362415' : '#7b5b3e');
+        g.fillRect(x, y, 3, 2);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(6, 1.5);
+      return tex;
+    }
+
+    function getWavePalette(theme) {
+      if (theme === 'light') {
+        return {
+          trough: [0.11, 0.22, 0.36], mid: [0.22, 0.45, 0.65],
+          crest: [0.56, 0.82, 0.93], peak: [0.98, 0.99, 1.00],
+          node: [0.11, 0.16, 0.25], deep: [0.06, 0.13, 0.22],
+          detBg: '#eef3f9', detAccent: '#1d6fa5', detCurve: '#0f172a',
+          detGrid: 'rgba(15, 23, 42, 0.14)', detText: 'rgba(15, 23, 42, 0.72)',
+          detNode: '#b45309', detLineHex: 0x1d6fa5
+        };
+      }
+      if (theme === 'dark') {
+        return {
+          trough: [0.03, 0.06, 0.12], mid: [0.08, 0.18, 0.33],
+          crest: [0.34, 0.62, 0.96], peak: [0.82, 0.91, 1.00],
+          node: [0.56, 0.69, 1.00], deep: [0.02, 0.04, 0.09],
+          detBg: '#090e18', detAccent: '#6b8cff', detCurve: '#e2e8f0',
+          detGrid: 'rgba(255, 255, 255, 0.10)', detText: 'rgba(226, 232, 240, 0.74)',
+          detNode: '#94a3b8', detLineHex: 0x6b8cff
+        };
+      }
+      if (theme === 'neon') {
+        return {
+          trough: [0.01, 0.03, 0.06], mid: [0.03, 0.16, 0.22],
+          crest: [0.00, 0.82, 0.95], peak: [0.86, 0.99, 1.00],
+          node: [1.00, 0.30, 0.64], deep: [0.01, 0.02, 0.04],
+          detBg: '#02080d', detAccent: '#00e8ff', detCurve: '#e6fcff',
+          detGrid: 'rgba(0, 232, 255, 0.14)', detText: 'rgba(230, 252, 255, 0.78)',
+          detNode: '#ff4da6', detLineHex: 0x00e8ff
+        };
+      }
+      // Default 'premium' — obsidian slate, muted coastal teal, warm satin champagne
+      return {
+        trough: [0.04, 0.06, 0.09], mid: [0.09, 0.17, 0.23],
+        crest: [0.36, 0.59, 0.66], peak: [0.85, 0.76, 0.58],
+        node: [0.82, 0.69, 0.45], deep: [0.02, 0.04, 0.06],
+        detBg: '#0b0c10', detAccent: '#78b4c4', detCurve: '#e6d8be',
+        detGrid: 'rgba(199, 171, 124, 0.14)', detText: 'rgba(236, 231, 223, 0.76)',
+        detNode: '#b69b72', detLineHex: 0xc7ab7c
+      };
+    }
+
+    function waveHeightAt(p, x, z, t) {
+      const isSlit = p.mode === 1;
+      const sx = isSlit ? -2.20 : 0.0;
+      const halfD = p.sep * 0.5;
+      const k = (2 * Math.PI) / p.lam;
+      const omegaT = 2 * Math.PI * p.freq * t;
+      const delta = (p.phase * Math.PI) / 180;
+      const r1 = Math.sqrt((x - sx) * (x - sx) + (z + halfD) * (z + halfD) + 0.025);
+      const r2 = Math.sqrt((x - sx) * (x - sx) + (z - halfD) * (z - halfD) + 0.025);
+      const w1 = Math.sin(k * r1 - omegaT) / (1.0 + p.damping * r1 + 0.05 * r1);
+      const w2 = Math.sin(k * r2 - omegaT + delta) / (1.0 + p.damping * r2 + 0.05 * r2);
+      const twoPt = p.amp * 0.56 * (w1 + w2);
+      if (isSlit) {
+        const plane = p.amp * 0.68 * Math.sin(k * (x - sx) - omegaT);
+        const u = THREE.MathUtils.clamp(((x - sx) + 0.08) / 0.16, 0, 1);
+        const blend = u * u * (3 - 2 * u);
+        return plane + (twoPt - plane) * blend;
+      }
+      return twoPt;
+    }
+
+    function makeWaterSkirt(segCount, bottomY, mat) {
+      const nVerts = (segCount + 1) * 2;
+      const positions = new Float32Array(nVerts * 3);
+      const colors = new Float32Array(nVerts * 3);
+      const indices = [];
+      for (let i = 0; i < segCount; i++) {
+        const a = i * 2, b = a + 1, c = a + 2, d = a + 3;
+        indices.push(a, b, c, b, d, c);
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+      geo.setIndex(indices);
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.userData.noNeonEdge = true;
+      mesh.userData.bottomY = bottomY;
+      return mesh;
+    }
+
+    const NEW_EXPERIMENTS = [
+      /* -----------------------------------------------------------------------
+         22. PROJECTILE MOTION 3D
+         ----------------------------------------------------------------------- */
+      {
+        id: 'projectile-3d', sno: '23', cycle: 'MECHANICS & ACOUSTICS',
+        name: 'Projectile Motion 3D',
+        sub: 'Kinematics · Drag · 3D Ballistics',
+        camera: { r: 15.8, phi: 1.05, theta: 0.42, tx: 0.1, ty: 1.85, tz: 0 },
+        defaults: { v0: 24, elev: 45, azim: 0, drag: 0.04, windZ: 0, gravity: 9.81, showVectors: true },
+        presets: [
+          { name: '45° Vacuum', vals: { v0: 24, elev: 45, azim: 0, drag: 0, windZ: 0, gravity: 9.81 } },
+          { name: 'Air Drag', vals: { v0: 28, elev: 42, azim: 0, drag: 0.14, windZ: 0, gravity: 9.81 } },
+          { name: '3D Crosswind', vals: { v0: 26, elev: 48, azim: 18, drag: 0.08, windZ: 4.5, gravity: 9.81 } },
+          { name: 'Moon (1.62)', vals: { v0: 14, elev: 45, azim: 0, drag: 0, windZ: 0, gravity: 1.62 } }
+        ],
+        paramsDef: [
+          { key: 'v0', label: 'Launch Speed v₀', min: 8, max: 40, step: 0.5, unit: 'm/s' },
+          { key: 'elev', label: 'Elevation θ', min: 5, max: 85, step: 1, unit: '°' },
+          { key: 'azim', label: 'Azimuth φ', min: -35, max: 35, step: 1, unit: '°' },
+          { key: 'drag', label: 'Linear Drag k', min: 0, max: 0.25, step: 0.01, unit: 's⁻¹' },
+          { key: 'windZ', label: 'Crosswind w_z', min: -8, max: 8, step: 0.5, unit: 'm/s' },
+          { key: 'gravity', label: 'Gravity g', min: 1.62, max: 20, step: 0.01, unit: 'm/s²' },
+          { key: 'showVectors', label: 'Show Velocity Vector', type: 'toggle' }
+        ],
+        _trace(p, drag, windZ) {
+          const elevR = p.elev * Math.PI / 180;
+          const azimR = p.azim * Math.PI / 180;
+          let x = 0, y = 0, z = 0;
+          let vx = p.v0 * Math.cos(elevR) * Math.cos(azimR);
+          let vy = p.v0 * Math.sin(elevR);
+          let vz = p.v0 * Math.cos(elevR) * Math.sin(azimR);
+          let t = 0, maxY = 0, apexPt = { t: 0, x: 0, y: 0, z: 0 };
+          const pts = [{ t: 0, x: 0, y: 0, z: 0, vx, vy, vz }];
+          const h = 0.025;
+          const acc = (ux, uy, uz) => ({
+            ax: -drag * ux,
+            ay: -p.gravity - drag * uy,
+            az: -drag * (uz - windZ)
+          });
+          for (let step = 0; step < 1200; step++) {
+            const k1 = acc(vx, vy, vz);
+            const k2 = acc(vx + 0.5 * h * k1.ax, vy + 0.5 * h * k1.ay, vz + 0.5 * h * k1.az);
+            const k3 = acc(vx + 0.5 * h * k2.ax, vy + 0.5 * h * k2.ay, vz + 0.5 * h * k2.az);
+            const k4 = acc(vx + h * k3.ax, vy + h * k3.ay, vz + h * k3.az);
+            const nvx = vx + (h / 6) * (k1.ax + 2 * k2.ax + 2 * k3.ax + k4.ax);
+            const nvy = vy + (h / 6) * (k1.ay + 2 * k2.ay + 2 * k3.ay + k4.ay);
+            const nvz = vz + (h / 6) * (k1.az + 2 * k2.az + 2 * k3.az + k4.az);
+            const nx = x + 0.5 * (vx + nvx) * h;
+            const ny = y + 0.5 * (vy + nvy) * h;
+            const nz = z + 0.5 * (vz + nvz) * h;
+            if (ny > maxY) { maxY = ny; apexPt = { t: t + h, x: nx, y: ny, z: nz }; }
+            if (ny <= 0 && t > 0) {
+              const f = y / Math.max(1e-9, y - ny);
+              t += f * h;
+              x += (nx - x) * f;
+              z += (nz - z) * f;
+              vx += (nvx - vx) * f;
+              vy += (nvy - vy) * f;
+              vz += (nvz - vz) * f;
+              pts.push({ t, x, y: 0, z, vx, vy, vz });
+              break;
+            }
+            t += h; x = nx; y = ny; z = nz; vx = nvx; vy = nvy; vz = nvz;
+            pts.push({ t, x, y, z, vx, vy, vz });
+          }
+          const last = pts[pts.length - 1];
+          return { pts, T: last.t, range: Math.hypot(last.x, last.z), rangeX: last.x, driftZ: last.z, maxY, apexPt };
+        },
+        _simulate(p) {
+          return { actual: this._trace(p, p.drag, p.windZ), vacuum: this._trace(p, 0, 0) };
+        },
+        _sample(tr, tQuery) {
+          const pts = tr.pts;
+          if (!pts.length) return { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0 };
+          const tc = THREE.MathUtils.clamp(tQuery, 0, tr.T);
+          let lo = 0, hi = pts.length - 1;
+          while (hi - lo > 1) {
+            const mid = (lo + hi) >> 1;
+            if (pts[mid].t <= tc) lo = mid; else hi = mid;
+          }
+          const a = pts[lo], b = pts[hi];
+          const u = b.t > a.t ? (tc - a.t) / (b.t - a.t) : 0;
+          return {
+            x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u, z: a.z + (b.z - a.z) * u,
+            vx: a.vx + (b.vx - a.vx) * u, vy: a.vy + (b.vy - a.vy) * u, vz: a.vz + (b.vz - a.vz) * u
+          };
+        },
+        obsHeaders: ['#', 'v₀(m/s)', 'θ(°)', 'R(m)', 'H(m)'],
+        getObsRow(p) {
+          const s = this._simulate(p).actual;
+          return [fmt(p.v0, 1), p.elev, fmt(s.range, 2), fmt(s.maxY, 2)];
+        },
+        calcResult(obs, p) {
+          const sim = this._simulate(p);
+          const loss = Math.max(0, sim.vacuum.range - sim.actual.range);
+          return `Range <strong>R = ${fmt(sim.actual.range, 2)} m</strong> · Apex <strong>H = ${fmt(sim.actual.maxY, 2)} m</strong><br>Vacuum Ref: ${fmt(sim.vacuum.range, 2)} m · Drag Loss: <strong>${fmt(loss, 2)} m</strong>`;
+        },
+        study: {
+          aim: 'To analyze 3D projectile trajectories under gravity, linear air drag, launch azimuth, and crosswind using RK4 numerical integration.',
+          apparatus: 'Satin-brass launch turret with elevation quadrant, calibrated range deck, vertical height scale, apex plumb marker, crosswind vane, target bullseye.',
+          formulas: 'a = −k(v − w) − g ŷ\nVacuum: R = v₀² sin(2θ) / g   |   H = v₀² sin²(θ) / (2g)\nVacuum Flight Time: T = 2v₀ sin(θ) / g',
+          liveSub: (p) => {
+            const exp = EXPERIMENTS.find(e => e.id === 'projectile-3d');
+            const s = exp._simulate(p).actual;
+            return `T = ${fmt(s.T, 2)} s  |  X = ${fmt(s.rangeX, 2)} m  |  ΔZ = ${fmt(s.driftZ, 2)} m\nMax Height H = ${fmt(s.maxY, 2)} m`;
+          },
+          procedure: [
+            'Set launch speed v₀ and elevation θ with drag k = 0 to verify maximum range at 45°.',
+            'Increase linear drag k and compare the solid path against the dashed vacuum reference arc.',
+            'Add launch azimuth φ or crosswind w_z to inspect 3D lateral deflection ΔZ and wind streamlines.'
+          ],
+          viva: [
+            'Without drag, horizontal velocity stays constant and the trajectory is symmetric and parabolic.',
+            'With air drag, the descending leg becomes steeper than the ascending leg and optimal range shifts below 45°.'
+          ]
+        },
+        init(ctx) {
+          const st = ctx.state;
+          const DECK_Y = PLINTH_TOP + 0.012;
+          const LAUNCH_X = -4.90;
+          const BALL_R = 0.135;
+          const PIVOT_Y = DECK_Y + BALL_R;
+          st.cfg = { DECK_Y, LAUNCH_X, BALL_R, PIVOT_Y };
+
+          expGroup.add(createStudioPlinth(12.2, 6.4, false));
+
+          const deck = new THREE.Mesh(
+            new THREE.PlaneGeometry(11.4, 5.6),
+            new THREE.MeshBasicMaterial({ map: createRangeGridTex() })
+          );
+          deck.rotation.x = -Math.PI / 2;
+          deck.position.y = DECK_Y;
+          deck.userData.noNeonEdge = true;
+          expGroup.add(deck);
+
+          const edgeF = createBeveledBox(11.54, 0.04, 0.055, 0.01, MAT.accentMetal); edgeF.position.set(0, PLINTH_TOP + 0.01, 2.84);
+          const edgeB = edgeF.clone(); edgeB.position.z = -2.84;
+          const edgeL = createBeveledBox(0.055, 0.04, 5.74, 0.01, MAT.accentMetal); edgeL.position.set(-5.74, PLINTH_TOP + 0.01, 0);
+          const edgeR = edgeL.clone(); edgeR.position.x = 5.74;
+          expGroup.add(edgeF, edgeB, edgeL, edgeR);
+
+          // Fixed vertical height scale post & dark satin-gold vertical ruler (4.1 tall × 0.22 wide)
+          const hPost = new THREE.Mesh(new THREE.CylinderGeometry(0.030, 0.032, 4.28, 16), MAT.silver);
+          hPost.position.set(-4.9, DECK_Y + 2.14, -2.52);
+          const hBase = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.17, 0.07, 18), MAT.body);
+          hBase.position.set(-4.9, DECK_Y + 0.035, -2.52);
+          const hRule = new THREE.Mesh(
+            new THREE.PlaneGeometry(4.1, 0.22),
+            new THREE.MeshBasicMaterial({ map: createRulerTex(40, 'm', '#18171b', '#c4a673') })
+          );
+          hRule.rotation.z = Math.PI / 2;
+          hRule.position.set(-4.9, DECK_Y + 2.15, -2.478);
+          hRule.userData.noNeonEdge = true;
+          expGroup.add(hPost, hBase, hRule);
+
+          // Miniature rotating crosswind vane mast
+          const vaneMast = new THREE.Group();
+          vaneMast.position.set(-4.9, DECK_Y, 2.18);
+          const vBase = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 0.06, 16), MAT.darkBase); vBase.position.y = 0.03;
+          const vPole = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.026, 1.32, 12), MAT.silver); vPole.position.y = 0.68;
+          const vaneArm = new THREE.Group();
+          vaneArm.position.y = 1.35;
+          const vRod = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.58, 10), MAT.accentMetal); vRod.rotation.z = Math.PI / 2;
+          const vTip = new THREE.Mesh(new THREE.ConeGeometry(0.038, 0.12, 12), new THREE.MeshBasicMaterial({ color: 0x6ca9c9 }));
+          vTip.rotation.z = -Math.PI / 2; vTip.position.x = 0.32; vTip.userData.noNeonEdge = true;
+          const vTail = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.11, 0.014), MAT.accentMetal); vTail.position.set(-0.24, 0.02, 0);
+          vaneArm.add(vRod, vTip, vTail);
+          vaneMast.add(vBase, vPole, vaneArm);
+          tagElement(vaneMast, 'Crosswind Vane', ['windZ', 'drag']);
+          expGroup.add(vaneMast);
+          st.vaneArm = vaneArm;
+
+          // Matte-anodized turret bearing plate with subtle satin-gold trim ring
+          const azimPlate = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.52, 0.032, 36), MAT.body);
+          azimPlate.position.set(LAUNCH_X, DECK_Y + 0.016, 0);
+          const azimTrim = new THREE.Mesh(new THREE.TorusGeometry(0.47, 0.016, 12, 48), MAT.accentMetal);
+          azimTrim.rotation.x = Math.PI / 2;
+          azimTrim.position.set(LAUNCH_X, DECK_Y + 0.03, 0);
+          expGroup.add(azimPlate, azimTrim);
+
+          const turret = new THREE.Group();
+          turret.position.set(LAUNCH_X, PIVOT_Y, 0);
+          [-0.17, 0.17].forEach(z => {
+            const cheek = createBeveledBox(0.30, 0.19, 0.05, 0.015, MAT.body);
+            cheek.position.set(0, -0.02, z);
+            turret.add(cheek);
+          });
+          const quad = new THREE.Mesh(new THREE.TorusGeometry(0.25, 0.012, 8, 28, Math.PI / 2), MAT.accentMetal);
+          quad.position.set(0, 0, 0.212);
+          const elevKnob = makeKnurledKnob(0.064, 0.052);
+          elevKnob.rotation.x = Math.PI / 2;
+          elevKnob.position.set(0, 0, 0.232);
+          turret.add(quad, elevKnob);
+
+          const barrelPivot = new THREE.Group();
+          const recoilGroup = new THREE.Group();
+          const breech = new THREE.Mesh(new THREE.SphereGeometry(0.10, 20, 16), MAT.body);
+          const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.102, 0.86, 28), MAT.body);
+          barrel.rotation.z = -Math.PI / 2; barrel.position.x = 0.43; barrel.castShadow = true;
+          const cool1 = new THREE.Mesh(new THREE.CylinderGeometry(0.100, 0.100, 0.045, 28), MAT.accentMetal);
+          cool1.rotation.z = -Math.PI / 2; cool1.position.x = 0.25;
+          const cool2 = new THREE.Mesh(new THREE.CylinderGeometry(0.090, 0.090, 0.045, 28), MAT.accentMetal);
+          cool2.rotation.z = -Math.PI / 2; cool2.position.x = 0.55;
+          const muzzle = new THREE.Mesh(new THREE.CylinderGeometry(0.094, 0.084, 0.10, 28), MAT.accentMetal);
+          muzzle.rotation.z = -Math.PI / 2; muzzle.position.x = 0.86;
+          const bore = new THREE.Mesh(new THREE.CircleGeometry(0.058, 20), new THREE.MeshBasicMaterial({ color: 0x050507 }));
+          bore.rotation.y = Math.PI / 2; bore.position.x = 0.914; bore.userData.noNeonEdge = true;
+          recoilGroup.add(breech, barrel, cool1, cool2, muzzle, bore);
+          barrelPivot.add(recoilGroup);
+          turret.add(barrelPivot);
+          tagElement(turret, 'Launch Turret', ['v0', 'elev', 'azim']);
+          expGroup.add(turret);
+
+          // Ultra-slender non-emissive satin-gold trajectory filament
+          const arcMat = new THREE.MeshStandardMaterial({
+            color: 0xc29e5f, roughness: 0.65, metalness: 0.35,
+            userData: { preserveColor: true }
+          });
+          st.arcMesh = new THREE.Mesh(new THREE.BufferGeometry(), arcMat);
+          st.arcMesh.userData.noNeonEdge = true;
+          expGroup.add(st.arcMesh);
+
+          // Subtle vacuum reference & ground projection hairlines
+          const N = 120;
+          const makeLine = (mat) => {
+            const geo = new THREE.BufferGeometry();
+            geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 3), 3));
+            const line = new THREE.Line(geo, mat);
+            line.userData.noNeonEdge = true;
+            expGroup.add(line);
+            return line;
+          };
+          st.vacLine = makeLine(new THREE.LineDashedMaterial({ color: 0x8f877b, transparent: true, opacity: 0.38, dashSize: 0.14, gapSize: 0.12 }));
+          st.shadowLine = makeLine(new THREE.LineBasicMaterial({ color: 0x7aa4b8, transparent: true, opacity: 0.34 }));
+          st.lineSamples = N;
+
+          // Fine apex plumb hairline + compact champagne bead
+          const apGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
+          st.apexLine = new THREE.Line(apGeo, new THREE.LineDashedMaterial({ color: 0xb69b72, transparent: true, opacity: 0.36, dashSize: 0.08, gapSize: 0.09 }));
+          st.apexLine.userData.noNeonEdge = true;
+          st.apexDot = new THREE.Mesh(new THREE.SphereGeometry(0.038, 12, 12), new THREE.MeshBasicMaterial({ color: 0xd8c398, transparent: true, opacity: 0.9 }));
+          st.apexDot.userData.noNeonEdge = true;
+          expGroup.add(st.apexLine, st.apexDot);
+
+          // Refined satin-gold target bullseye + subtle shockwave ring
+          const ring = new THREE.Group();
+          const r1 = new THREE.Mesh(new THREE.RingGeometry(0.22, 0.265, 36), new THREE.MeshBasicMaterial({ color: 0xbfa065, transparent: true, opacity: 0.85, side: THREE.DoubleSide }));
+          const r2 = new THREE.Mesh(new THREE.RingGeometry(0.10, 0.132, 32), new THREE.MeshBasicMaterial({ color: 0xd9d1c2, transparent: true, opacity: 0.78, side: THREE.DoubleSide }));
+          const r3 = new THREE.Mesh(new THREE.CircleGeometry(0.036, 20), new THREE.MeshBasicMaterial({ color: 0xbfa065, transparent: true, opacity: 0.9 }));
+          [r1, r2, r3].forEach(m => { m.rotation.x = -Math.PI / 2; m.userData.noNeonEdge = true; ring.add(m); });
+          ring.position.y = DECK_Y + 0.008;
+          tagElement(ring, 'Impact Target & Environment', ['drag', 'windZ', 'gravity']);
+          expGroup.add(ring);
+
+          st.impactMat = new THREE.MeshBasicMaterial({ color: 0xc29e5f, transparent: true, opacity: 0.0, side: THREE.DoubleSide });
+          st.impactRing = new THREE.Mesh(new THREE.RingGeometry(0.17, 0.205, 36), st.impactMat);
+          st.impactRing.rotation.x = -Math.PI / 2;
+          st.impactRing.position.y = DECK_Y + 0.012;
+          st.impactRing.userData.noNeonEdge = true;
+          expGroup.add(st.impactRing);
+
+          st.shadowDisc = new THREE.Mesh(
+            new THREE.CircleGeometry(0.15, 24),
+            new THREE.MeshBasicMaterial({ color: 0x050507, transparent: true, opacity: 0.40 })
+          );
+          st.shadowDisc.rotation.x = -Math.PI / 2;
+          st.shadowDisc.position.y = DECK_Y + 0.006;
+          st.shadowDisc.userData.noNeonEdge = true;
+          expGroup.add(st.shadowDisc);
+
+          // Ultra-slender crosswind streamline arrows
+          st.windArrows = [];
+          for (let i = 0; i < 4; i++) {
+            const wa = makeLabArrow(0x6ca9c9, 0.11, 0.028, 0.009);
+            expGroup.add(wa);
+            st.windArrows.push({ arrow: wa, x: -2.4 + i * 2.1, y: 1.6 + (i % 2) * 0.9, phase: i * 0.25 });
+          }
+
+          // Satin brushed-gold projectile sphere with matte dark equatorial band
+          const ball = new THREE.Group();
+          const bCore = new THREE.Mesh(
+            new THREE.SphereGeometry(BALL_R, 28, 24),
+            new THREE.MeshStandardMaterial({ color: 0xc29b58, roughness: 0.56, metalness: 0.54, userData: { preserveColor: true } })
+          );
+          bCore.castShadow = true;
+          const bBand = new THREE.Mesh(new THREE.TorusGeometry(BALL_R - 0.003, 0.013, 10, 28), MAT.darkBase);
+          ball.add(bCore, bBand);
+          tagElement(ball, 'Projectile Body', ['v0', 'drag', 'gravity']);
+          expGroup.add(ball);
+
+          st.wake = [];
+          const wGeo = new THREE.SphereGeometry(0.026, 8, 8);
+          for (let i = 0; i < 6; i++) {
+            const wm = new THREE.Mesh(wGeo, new THREE.MeshBasicMaterial({ color: 0xcab07a, transparent: true, opacity: (1 - i / 6) * 0.38 }));
+            wm.userData.noNeonEdge = true;
+            expGroup.add(wm);
+            st.wake.push(wm);
+          }
+
+          st.velArrow = makeLabArrow(0x5eb89e, 0.14, 0.036, 0.011);
+          expGroup.add(st.velArrow);
+
+          st.turret = turret; st.barrelPivot = barrelPivot; st.recoilGroup = recoilGroup;
+          st.ball = ball; st.ring = ring;
+          st.flightT = 0; st.lastKey = ''; st.sim = null; st.scale = 0.14;
+          st.curPos = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0 };
+        },
+        step(dt, ctx) {
+          const p = ctx.params, st = ctx.state;
+          const { DECK_Y, LAUNCH_X, BALL_R, PIVOT_Y } = st.cfg;
+          const key = `${p.v0}_${p.elev}_${p.azim}_${p.drag}_${p.windZ}_${p.gravity}`;
+          if (key !== st.lastKey || !st.sim) {
+            st.lastKey = key;
+            st.sim = this._simulate(p);
+            const all = [...st.sim.actual.pts, ...st.sim.vacuum.pts];
+            let maxX = 12, maxZ = 4, maxY = 6;
+            all.forEach(pt => {
+              if (pt.x > maxX) maxX = pt.x;
+              if (Math.abs(pt.z) > maxZ) maxZ = Math.abs(pt.z);
+              if (pt.y > maxY) maxY = pt.y;
+            });
+            st.scale = Math.min(9.5 / maxX, 2.35 / maxZ, 4.7 / maxY);
+
+            const to3D = (s, flat = false) => new THREE.Vector3(
+              LAUNCH_X + s.x * st.scale,
+              flat ? DECK_Y + 0.008 : PIVOT_Y + s.y * st.scale,
+              THREE.MathUtils.clamp(s.z * st.scale, -2.62, 2.62)
+            );
+
+            // Slender satin-gold trajectory filament
+            const tubePts = [];
+            for (let i = 0; i < 64; i++) {
+              tubePts.push(to3D(this._sample(st.sim.actual, (i / 63) * st.sim.actual.T)));
+            }
+            const nextGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(tubePts), 96, 0.009, 8, false);
+            st.arcMesh.geometry.dispose();
+            st.arcMesh.geometry = nextGeo;
+
+            const writeCurve = (line, tr, flat) => {
+              const attr = line.geometry.attributes.position;
+              for (let i = 0; i < st.lineSamples; i++) {
+                const v = to3D(this._sample(tr, (i / (st.lineSamples - 1)) * tr.T), flat);
+                attr.setXYZ(i, v.x, v.y, v.z);
+              }
+              attr.needsUpdate = true;
+              if (line.computeLineDistances) line.computeLineDistances();
+              line.geometry.computeBoundingSphere();
+            };
+            writeCurve(st.vacLine, st.sim.vacuum, false);
+            writeCurve(st.shadowLine, st.sim.actual, true);
+
+            const ap = to3D(st.sim.actual.apexPt, false);
+            const apPos = st.apexLine.geometry.attributes.position;
+            apPos.setXYZ(0, ap.x, DECK_Y + 0.008, ap.z);
+            apPos.setXYZ(1, ap.x, ap.y, ap.z);
+            apPos.needsUpdate = true;
+            st.apexLine.computeLineDistances();
+            st.apexDot.position.copy(ap);
+
+            const hit = st.sim.actual.pts[st.sim.actual.pts.length - 1];
+            const hv = to3D(hit, true);
+            st.ring.position.set(hv.x, DECK_Y + 0.008, hv.z);
+          }
+
+          st.turret.rotation.y = -p.azim * Math.PI / 180;
+          st.barrelPivot.rotation.z = p.elev * Math.PI / 180;
+
+          const hasWind = Math.abs(p.windZ) > 0.1;
+          st.vaneArm.rotation.y = hasWind ? (p.windZ > 0 ? -Math.PI / 2 : Math.PI / 2) : 0;
+          st.windArrows.forEach(w => {
+            if (!hasWind) { w.arrow.visible = false; return; }
+            const dir = Math.sign(p.windZ);
+            const spd = 0.25 + Math.abs(p.windZ) * 0.06;
+            const u = (w.phase + APP.simTime * spd) % 1;
+            const zPos = dir > 0 ? (-2.1 + u * 4.2) : (2.1 - u * 4.2);
+            setLabArrow(w.arrow, _tmpV1.set(w.x, w.y, zPos), _tmpV2.set(0, 0, dir), 0.48 + Math.abs(p.windZ) * 0.04);
+          });
+
+          const tr = st.sim.actual;
+          if (dt > 0) {
+            st.flightT = (st.flightT + dt) % (tr.T + 0.70);
+          } else if (APP.simTime === 0) {
+            st.flightT = tr.T * 0.36;
+          }
+          const tSample = Math.min(tr.T, st.flightT);
+          const cur = this._sample(tr, tSample);
+          st.curPos = cur;
+          st.curT = tSample;
+
+          const recoil = st.flightT < 0.28 ? -0.11 * Math.exp(-st.flightT * 10) * Math.sin(st.flightT * 18) : 0;
+          st.recoilGroup.position.x = recoil;
+
+          const bx = LAUNCH_X + cur.x * st.scale;
+          const by = PIVOT_Y + cur.y * st.scale;
+          const bz = THREE.MathUtils.clamp(cur.z * st.scale, -2.62, 2.62);
+          st.ball.position.set(bx, by, bz);
+          st.ball.rotation.z = -tSample * 7.5;
+
+          st.wake.forEach((wm, i) => {
+            const wt = tSample - (i + 1) * 0.055;
+            if (wt <= 0) { wm.visible = false; return; }
+            const ws = this._sample(tr, wt);
+            wm.visible = true;
+            wm.position.set(LAUNCH_X + ws.x * st.scale, PIVOT_Y + ws.y * st.scale, THREE.MathUtils.clamp(ws.z * st.scale, -2.62, 2.62));
+            wm.scale.setScalar(Math.max(0.4, 1 - i * 0.12));
+          });
+
+          const hFrac = THREE.MathUtils.clamp((by - PIVOT_Y) / 4.2, 0, 1);
+          st.shadowDisc.position.set(bx, DECK_Y + 0.006, bz);
+          st.shadowDisc.scale.setScalar(1.0 + hFrac * 0.42);
+          st.shadowDisc.material.opacity = 0.40 - hFrac * 0.22;
+
+          if (st.flightT >= tr.T && st.flightT < tr.T + 0.48) {
+            const u = (st.flightT - tr.T) / 0.48;
+            st.impactRing.position.set(st.ring.position.x, DECK_Y + 0.012, st.ring.position.z);
+            st.impactRing.scale.setScalar(0.8 + u * 2.8);
+            st.impactMat.opacity = (1 - u) * 0.62;
+          } else {
+            st.impactMat.opacity = 0;
+          }
+
+          const vMag = Math.hypot(cur.vx, cur.vy, cur.vz);
+          if (p.showVectors && vMag > 0.1) {
+            const inv = 1 / vMag;
+            setLabArrow(
+              st.velArrow,
+              _tmpV1.set(bx + cur.vx * inv * (BALL_R + 0.03), by + cur.vy * inv * (BALL_R + 0.03), bz + cur.vz * inv * (BALL_R + 0.03)),
+              _tmpV2.set(cur.vx, cur.vy, cur.vz),
+              0.92 / Math.max(8, p.v0)
+            );
+          } else {
+            st.velArrow.visible = false;
+          }
+        },
+        getTelemetry(p) {
+          const s = APP.state.sim ? APP.state.sim.actual : this._simulate(p).actual;
+          const cur = APP.state.curPos || { y: 0, vx: p.v0, vy: 0, vz: 0 };
+          const spd = Math.hypot(cur.vx || 0, cur.vy || 0, cur.vz || 0);
+          return [
+            { label: 'Range R', val: fmt(s.range, 2), unit: 'm' },
+            { label: 'Apex H', val: fmt(s.maxY, 2), unit: 'm' },
+            { label: 'Flight Time T', val: fmt(s.T, 2), unit: 's' },
+            { label: 'Speed |v(t)|', val: fmt(spd, 1), unit: 'm/s' }
+          ];
+        },
+        drawPlot(ctx, g, p, st) {
+          const sim = st.sim || this._simulate(p);
+          const maxX = Math.max(10, sim.vacuum.rangeX, sim.actual.rangeX) * 1.08;
+          const maxY = Math.max(6, sim.vacuum.maxY, sim.actual.maxY) * 1.15;
+          const mapX = x => g.pad.l + (x / maxX) * g.pw;
+          const mapY = y => g.pad.t + g.ph - (y / maxY) * g.ph;
+
+          ctx.strokeStyle = g.textMuted; ctx.lineWidth = 1.2; ctx.setLineDash([4, 3]);
+          ctx.beginPath();
+          sim.vacuum.pts.forEach((pt, i) => i ? ctx.lineTo(mapX(pt.x), mapY(pt.y)) : ctx.moveTo(mapX(pt.x), mapY(pt.y)));
+          ctx.stroke(); ctx.setLineDash([]);
+
+          ctx.strokeStyle = '#c29e5f'; ctx.lineWidth = 1.8; ctx.beginPath();
+          sim.actual.pts.forEach((pt, i) => i ? ctx.lineTo(mapX(pt.x), mapY(pt.y)) : ctx.moveTo(mapX(pt.x), mapY(pt.y)));
+          ctx.stroke();
+
+          if (st.curPos) {
+            ctx.fillStyle = '#5eb89e';
+            ctx.beginPath(); ctx.arc(mapX(st.curPos.x), mapY(st.curPos.y), 4, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.fillStyle = g.textMuted; ctx.font = '9px "JetBrains Mono", monospace';
+          ctx.fillText('0m', g.pad.l, g.h - 7);
+          ctx.fillText(`${fmt(maxX, 0)}m`, g.w - g.pad.r - 24, g.h - 7);
+          ctx.fillText('Y(m)', 4, g.pad.t + 8);
+        }
+      },
+
+      /* -----------------------------------------------------------------------
+         23. INCLINED PLANE & FRICTION (ONE-SHOT PLAY)
+         ----------------------------------------------------------------------- */
+      {
+        id: 'inclined-plane', sno: '24', cycle: 'MECHANICS & ACOUSTICS',
+        name: 'Inclined Plane & Friction',
+        sub: 'Static/Kinetic Friction · FBD',
+        camera: { r: 13.5, phi: 1.12, theta: 0.40, tx: 0, ty: 2.3, tz: 0 },
+        defaults: { angle: 28, mass: 3.0, muS: 0.50, muK: 0.35, fApp: 0, gravity: 9.81, showFBD: true },
+        presets: [
+          { name: 'Critical θc', vals: { angle: 26.5, mass: 3, muS: 0.5, muK: 0.35, fApp: 0 } },
+          { name: 'Static Hold', vals: { angle: 18, mass: 4, muS: 0.55, muK: 0.4, fApp: 0 } },
+          { name: 'Slide Down', vals: { angle: 36, mass: 3, muS: 0.45, muK: 0.25, fApp: 0 } },
+          { name: 'Push Uphill', vals: { angle: 25, mass: 2.5, muS: 0.45, muK: 0.3, fApp: 24 } }
+        ],
+        paramsDef: [
+          { key: 'angle', label: 'Ramp Angle θ', min: 5, max: 60, step: 0.5, unit: '°' },
+          { key: 'mass', label: 'Block Mass m', min: 0.5, max: 10, step: 0.5, unit: 'kg' },
+          { key: 'muS', label: 'Static Coeff μₛ', min: 0, max: 1.0, step: 0.02, unit: '' },
+          { key: 'muK', label: 'Kinetic Coeff μₖ', min: 0, max: 0.9, step: 0.02, unit: '' },
+          { key: 'fApp', label: 'Applied Force F_app', min: -40, max: 60, step: 1, unit: 'N' },
+          { key: 'gravity', label: 'Gravity g', min: 1.62, max: 20, step: 0.01, unit: 'm/s²' },
+          { key: 'showFBD', label: 'Show FBD Vectors', type: 'toggle' }
+        ],
+        _calc(p, vCurr = 0) {
+          const th = p.angle * Math.PI / 180;
+          const W = p.mass * p.gravity;
+          const N = W * Math.cos(th);
+          const Wpar = -W * Math.sin(th);
+          const muK = Math.min(p.muK, p.muS);
+          const fsMax = p.muS * N;
+          const fk = muK * N;
+          const drive = p.fApp + Wpar;
+          let f = 0, a = 0, regime = 'STATIC';
+          if (Math.abs(vCurr) < 0.02 && Math.abs(drive) <= fsMax) {
+            f = -drive; a = 0; regime = 'STATIC';
+          } else {
+            const dir = Math.abs(vCurr) >= 0.02 ? Math.sign(vCurr) : Math.sign(drive || 1);
+            f = -dir * fk;
+            a = (drive + f) / p.mass;
+            regime = dir > 0 ? 'SLIDING UP' : 'SLIDING DOWN';
+          }
+          const critDeg = Math.atan(p.muS) * 180 / Math.PI;
+          return { th, W, N, Wpar, fsMax, fk, f, a, regime, critDeg };
+        },
+        obsHeaders: ['#', 'θ(°)', 'μₛ', 'a(m/s²)', 'Regime'],
+        getObsRow(p) {
+          const c = this._calc(p, 0);
+          return [fmt(p.angle, 1), fmt(p.muS, 2), fmt(c.a, 2), c.regime === 'STATIC' ? 'Static' : (c.a > 0 ? 'Up' : 'Down')];
+        },
+        calcResult(obs, p) {
+          const c = this._calc(p, APP.state.v || 0);
+          return `Regime: <strong>${c.regime}</strong> · Critical Angle <strong>θ_c = ${fmt(c.critDeg, 1)}°</strong><br>N = ${fmt(c.N, 1)} N · f = ${fmt(c.f, 1)} N · a = <strong>${fmt(c.a, 2)} m/s²</strong>`;
+        },
+        study: {
+          aim: 'To study static and kinetic friction on an inclined plane, locate the limiting angle of repose θ_c, and visualize the free-body diagram.',
+          apparatus: 'Pillow-block hinged inclined plane, mounted brass protractor with pointer needle, rail-riding telescoping screw-jack, cork-faced satin-brass friction block.',
+          formulas: 'N = m g cos(θ)   |   W_∥ = m g sin(θ)\nf_s,max = μ_s N   |   f_k = μ_k N\nAngle of repose: tan(θ_c) = μ_s',
+          liveSub: (p) => {
+            const exp = EXPERIMENTS.find(e => e.id === 'inclined-plane');
+            const c = exp._calc(p, 0);
+            return `W = ${fmt(c.W, 1)} N  |  N = ${fmt(c.N, 1)} N  |  f_s,max = ${fmt(c.fsMax, 1)} N\nNet Force = ${fmt(p.fApp + c.Wpar + c.f, 1)} N  ⇒  a = ${fmt(c.a, 2)} m/s²`;
+          },
+          procedure: [
+            'Set F_app = 0 and slowly raise Ramp Angle θ until the block just breaks free (θ ≈ tan⁻¹ μₛ).',
+            'Toggle Show FBD Vectors to inspect Weight, Normal, Friction, and Applied Force.',
+            'Press Play to run once to the coiled-spring stop; press Play again to replay.'
+          ],
+          viva: [
+            'At the angle of repose, the coefficient of static friction equals tan(θ_c).',
+            'Kinetic friction is typically smaller than maximum static friction, so the block accelerates once it begins sliding.'
+          ]
+        },
+        init(ctx) {
+          const st = ctx.state;
+          const HINGE_X = -3.70, HINGE_Y = 0.56;
+          st.cfg = { HINGE_X, HINGE_Y };
+
+          expGroup.add(createStudioPlinth(11.8, 4.8, false));
+          addCornerLevelFeet(expGroup, 5.45, 1.95);
+
+          const baseRail = createBeveledBox(6.8, 0.08, 0.72, 0.02, MAT.darkBase);
+          baseRail.position.set(0.1, PLINTH_TOP + 0.04, 0);
+          expGroup.add(baseRail);
+          [-0.22, 0.22].forEach(z => {
+            const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 6.65, 14), MAT.silver);
+            rod.rotation.z = Math.PI / 2; rod.position.set(0.1, PLINTH_TOP + 0.095, z);
+            expGroup.add(rod);
+          });
+
+          [-0.96, 0.96].forEach(z => {
+            const ped = createBeveledBox(0.46, 0.30, 0.14, 0.03, MAT.body);
+            ped.position.set(HINGE_X, PLINTH_TOP + 0.14, z);
+            const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.16, 20), MAT.accentMetal);
+            cap.rotation.x = Math.PI / 2; cap.position.set(HINGE_X, HINGE_Y, z);
+            expGroup.add(ped, cap);
+          });
+          const axle = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 2.22, 18), MAT.silver);
+          axle.rotation.x = Math.PI / 2; axle.position.set(HINGE_X, HINGE_Y, 0);
+          expGroup.add(axle);
+
+          const protGroup = new THREE.Group();
+          protGroup.position.set(HINGE_X, HINGE_Y, 1.04);
+          const protFace = new THREE.Mesh(
+            new THREE.PlaneGeometry(2.5, 2.5),
+            new THREE.MeshBasicMaterial({ map: createProtractorTex(), transparent: true, side: THREE.DoubleSide, depthWrite: false })
+          );
+          protFace.position.set(1.25, 1.25, 0); protFace.userData.noNeonEdge = true;
+          const protRim = new THREE.Mesh(new THREE.TorusGeometry(1.88, 0.020, 10, 48, Math.PI / 3 + 0.04), MAT.accentMetal);
+          protGroup.add(protFace, protRim);
+          tagElement(protGroup, 'Angle Protractor', ['angle']);
+          expGroup.add(protGroup);
+
+          const rampGroup = new THREE.Group();
+          rampGroup.position.set(HINGE_X, HINGE_Y, 0);
+          const plank = createBeveledBox(7.4, 0.14, 1.60, 0.03, MAT.body);
+          plank.position.set(3.7, 0, 0); addHairlineEdges(plank);
+          const gripMat = new THREE.MeshStandardMaterial({
+            map: createCorkFrictionTex(), roughness: 0.80, metalness: 0.02,
+            userData: { preserveColor: true }
+          });
+          const gripStrip = new THREE.Mesh(new THREE.BoxGeometry(7.0, 0.012, 1.02), gripMat);
+          gripStrip.position.set(3.7, 0.074, -0.10); gripStrip.receiveShadow = true;
+          const ruler = new THREE.Mesh(
+            new THREE.PlaneGeometry(7.0, 0.22),
+            new THREE.MeshBasicMaterial({ map: createRulerTex(100, 'cm', '#18171b', '#c4a673') })
+          );
+          ruler.rotation.x = -Math.PI / 2; ruler.position.set(3.7, 0.078, 0.62); ruler.userData.noNeonEdge = true;
+          const needle = new THREE.Mesh(new THREE.BoxGeometry(1.84, 0.020, 0.014), new THREE.MeshBasicMaterial({ color: 0xd46a6a }));
+          needle.position.set(0.92, 0, 1.06); needle.userData.noNeonEdge = true;
+          [-0.80, 0.80].forEach(z => {
+            const lip = new THREE.Mesh(new THREE.BoxGeometry(7.42, 0.055, 0.038), MAT.accentMetal);
+            lip.position.set(3.7, 0.08, z); rampGroup.add(lip);
+          });
+          [0.14, 7.26].forEach((bx, idx) => {
+            const dir = idx === 0 ? 1 : -1;
+            const stop = createBeveledBox(0.10, 0.34, 1.48, 0.02, MAT.darkBase);
+            stop.position.set(bx, 0.24, 0);
+            const sprPts = [];
+            for (let i = 0; i <= 28; i++) {
+              const t = i / 28, a = t * Math.PI * 10;
+              sprPts.push(new THREE.Vector3(bx + dir * (0.06 + t * 0.16), 0.24 + Math.sin(a) * 0.052, Math.cos(a) * 0.052));
+            }
+            const spr = createSmoothTube(sprPts, 0.011, MAT.silver, 32, 6);
+            spr.userData.noNeonEdge = true;
+            rampGroup.add(stop, spr);
+          });
+          rampGroup.add(plank, gripStrip, ruler, needle);
+          tagElement(rampGroup, 'Inclined Plane', ['angle', 'muS', 'muK']);
+          expGroup.add(rampGroup);
+
+          const block = new THREE.Group();
+          const padMat = new THREE.MeshStandardMaterial({ color: 0x26211c, roughness: 0.94, metalness: 0.02, userData: { preserveColor: true } });
+          const fPad = createBeveledBox(0.86, 0.08, 0.86, 0.02, padMat); fPad.position.y = 0.04;
+          const bBody = createBeveledBox(0.84, 0.50, 0.84, 0.04, MAT.accentMetal); bBody.position.y = 0.33; addHairlineEdges(bBody);
+          const capPlate = createBeveledBox(0.66, 0.04, 0.66, 0.02, MAT.body); capPlate.position.y = 0.60;
+          const eyeStem = new THREE.Mesh(new THREE.CylinderGeometry(0.030, 0.030, 0.10, 12), MAT.silver); eyeStem.position.y = 0.66;
+          const eyeRing = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.016, 10, 20), MAT.silver); eyeRing.position.y = 0.77;
+          [-0.46, 0.46].forEach(hx => {
+            const hook = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.014, 8, 18), MAT.silver);
+            hook.rotation.y = Math.PI / 2; hook.position.set(hx, 0.33, 0); block.add(hook);
+          });
+          block.add(fPad, bBody, capPlate, eyeStem, eyeRing);
+          tagElement(block, 'Sliding Mass Block', ['mass', 'fApp', 'showFBD']);
+          rampGroup.add(block);
+
+          const carriage = createBeveledBox(0.56, 0.12, 0.68, 0.03, MAT.body);
+          const outerBarrel = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.135, 1, 24), MAT.body);
+          const barrelCollar = makeKnurledKnob(0.145, 0.08);
+          const screwMat = new THREE.MeshStandardMaterial({
+            map: createCoilWindingTex('#a8aeb8', '#464f5a', 18), roughness: 0.58, metalness: 0.56,
+            userData: { preserveColor: true }
+          });
+          const leadScrew = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.062, 1, 20), screwMat);
+          const topClevis = new THREE.Group();
+          [-0.085, 0.085].forEach(cz => {
+            const ear = createBeveledBox(0.14, 0.16, 0.03, 0.01, MAT.accentMetal);
+            ear.position.set(0, -0.05, cz); topClevis.add(ear);
+          });
+          const cPin = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.24, 12), MAT.silver);
+          cPin.rotation.x = Math.PI / 2; topClevis.add(cPin);
+          [carriage, outerBarrel, barrelCollar, leadScrew, topClevis].forEach(o => tagElement(o, 'Elevation Screw-Jack', ['angle']));
+          expGroup.add(carriage, outerBarrel, barrelCollar, leadScrew, topClevis);
+
+          st.arrW = makeLabArrow(0xd46a6a, 0.14, 0.036, 0.011);
+          st.arrN = makeLabArrow(0x6ca9c9, 0.14, 0.036, 0.011);
+          st.arrF = makeLabArrow(0xd1a35c, 0.14, 0.036, 0.011);
+          st.arrApp = makeLabArrow(0x68b88e, 0.14, 0.036, 0.011);
+          expGroup.add(st.arrW, st.arrN, st.arrF, st.arrApp);
+
+          const compGeo = new THREE.BufferGeometry();
+          compGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3));
+          st.compLines = new THREE.Line(compGeo, new THREE.LineDashedMaterial({ color: 0x8f877b, transparent: true, opacity: 0.42, dashSize: 0.09, gapSize: 0.08 }));
+          st.compLines.userData.noNeonEdge = true;
+          expGroup.add(st.compLines);
+
+          st.rampGroup = rampGroup; st.block = block; st.gripMat = gripMat;
+          st.carriage = carriage; st.outerBarrel = outerBarrel; st.barrelCollar = barrelCollar;
+          st.leadScrew = leadScrew; st.screwMat = screwMat; st.topClevis = topClevis;
+          st.s = 3.7; st.v = 0; st.curAngle = ctx.params.angle;
+          st.finished = false; st.lastRunKey = '';
+        },
+        step(dt, ctx) {
+          const p = ctx.params, st = ctx.state;
+          const { HINGE_X, HINGE_Y } = st.cfg;
+          const uiDt = ctx.uiDt || dt || 0.016;
+          st.curAngle += (p.angle - st.curAngle) * (1 - Math.exp(-10 * uiDt));
+          const th = st.curAngle * Math.PI / 180;
+          const cosT = Math.cos(th), sinT = Math.sin(th);
+          st.rampGroup.rotation.z = th;
+          st.gripMat.roughness = 0.56 + p.muS * 0.40;
+
+          const topX = HINGE_X + 5.4 * cosT + 0.07 * sinT;
+          const topY = HINGE_Y + 5.4 * sinT - 0.07 * cosT;
+          const railY = PLINTH_TOP + 0.12;
+          const hJack = Math.max(0.24, topY - railY);
+          const outerH = Math.min(hJack * 0.44, 1.35);
+          const screwH = Math.max(0.06, hJack - outerH);
+
+          st.carriage.position.set(topX, PLINTH_TOP + 0.095, 0);
+          st.outerBarrel.position.set(topX, railY + outerH * 0.5, 0);
+          st.outerBarrel.scale.set(1, outerH, 1);
+          st.barrelCollar.position.set(topX, railY + outerH, 0);
+          st.leadScrew.position.set(topX, railY + outerH + screwH * 0.5, 0);
+          st.leadScrew.scale.set(1, screwH, 1);
+          st.screwMat.map.repeat.set(1, Math.max(2, Math.round(screwH * 7)));
+          st.topClevis.position.set(topX, topY, 0);
+          st.topClevis.rotation.z = th;
+
+          const sc = Math.cbrt(p.mass / 3.0);
+          const bh = 0.58 * sc;
+          st.block.scale.setScalar(sc);
+          const minS = 0.38 + 0.44 * sc;
+          const maxS = 7.02 - 0.44 * sc;
+
+          const runKey = `${p.angle}_${p.mass}_${p.muS}_${p.muK}_${p.fApp}_${p.gravity}`;
+          if (runKey !== st.lastRunKey) {
+            st.lastRunKey = runKey;
+            const cTest = this._calc(p, 0);
+            if (st.finished && ((st.s <= minS + 0.02 && cTest.a > 0.01) || (st.s >= maxS - 0.02 && cTest.a < -0.01))) {
+              st.finished = false;
+            }
+          }
+
+          const c = this._calc(p, st.v);
+          if (dt > 0) {
+            if (st.finished) { st.s = 3.7; st.v = 0; st.finished = false; }
+            st.v += c.a * dt;
+            st.s += st.v * dt;
+            if (st.s <= minS || st.s >= maxS) {
+              st.s = THREE.MathUtils.clamp(st.s, minS, maxS);
+              st.v = 0;
+              st.finished = true;
+              APP.playing = false;
+              syncPlay();
+              APP.uiDirty = true;
+              showToast('Simulation complete · press Play to replay');
+            }
+          }
+          st.block.position.set(st.s, 0.07, 0);
+
+          const lyCom = 0.07 + bh * 0.5;
+          const cx = HINGE_X + st.s * cosT - lyCom * sinT;
+          const cy = HINGE_Y + st.s * sinT + lyCom * cosT;
+          const bxBase = HINGE_X + st.s * cosT - 0.07 * sinT;
+          const byBase = HINGE_Y + st.s * sinT + 0.07 * cosT;
+          const zFBD = 0.54 * sc;
+
+          if (p.showFBD) {
+            const vScale = 1.48 / Math.max(15, c.W);
+            setLabArrow(st.arrW, _tmpV1.set(cx, cy, zFBD), _tmpV2.set(0, -c.W, 0), vScale);
+            setLabArrow(st.arrN, _tmpV1.set(bxBase, byBase, zFBD), _tmpV2.set(-c.N * sinT, c.N * cosT, 0), vScale);
+            setLabArrow(st.arrF, _tmpV1.set(bxBase, byBase, zFBD + 0.03), _tmpV2.set(c.f * cosT, c.f * sinT, 0), vScale);
+            setLabArrow(st.arrApp, _tmpV1.set(cx, cy, zFBD + 0.03), _tmpV2.set(p.fApp * cosT, p.fApp * sinT, 0), vScale);
+
+            const nLen = c.N * vScale;
+            const pPos = st.compLines.geometry.attributes.position;
+            pPos.setXYZ(0, cx, cy, zFBD);
+            pPos.setXYZ(1, cx + sinT * nLen, cy - cosT * nLen, zFBD);
+            pPos.setXYZ(2, cx, cy - c.W * vScale, zFBD);
+            pPos.needsUpdate = true;
+            st.compLines.computeLineDistances();
+            st.compLines.visible = true;
+          } else {
+            st.arrW.visible = st.arrN.visible = st.arrF.visible = st.arrApp.visible = false;
+            st.compLines.visible = false;
+          }
+        },
+        getTelemetry(p) {
+          const c = this._calc(p, APP.state.v || 0);
+          return [
+            { label: 'Accel a', val: fmt(c.a, 2), unit: 'm/s²' },
+            { label: 'Friction f', val: fmt(c.f, 1), unit: 'N' },
+            { label: 'Normal N', val: fmt(c.N, 1), unit: 'N' },
+            { label: 'Regime', val: c.regime === 'STATIC' ? 'STATIC' : 'SLIDING', unit: '' }
+          ];
+        },
+        drawPlot(ctx, g, p) {
+          const mapX = deg => g.pad.l + ((deg - 5) / 55) * g.pw;
+          const vals = [];
+          for (let d = 5; d <= 60; d += 1) vals.push({ d, a: this._calc({ ...p, angle: d }, 0).a });
+          const minA = Math.min(-10, ...vals.map(v => v.a));
+          const maxA = Math.max(4, ...vals.map(v => v.a));
+          const mapY = a => g.pad.t + g.ph - ((a - minA) / Math.max(1, maxA - minA)) * g.ph * 0.92;
+
+          ctx.strokeStyle = g.textMuted; ctx.setLineDash([3, 3]);
+          ctx.beginPath(); ctx.moveTo(g.pad.l, mapY(0)); ctx.lineTo(g.w - g.pad.r, mapY(0)); ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.strokeStyle = g.accent; ctx.lineWidth = 1.8; ctx.beginPath();
+          vals.forEach((v, i) => i ? ctx.lineTo(mapX(v.d), mapY(v.a)) : ctx.moveTo(mapX(v.d), mapY(v.a)));
+          ctx.stroke();
+
+          const cur = this._calc(p, 0);
+          ctx.fillStyle = '#5eb89e';
+          ctx.beginPath(); ctx.arc(mapX(p.angle), mapY(cur.a), 4, 0, Math.PI * 2); ctx.fill();
+
+          ctx.fillStyle = g.textMuted; ctx.font = '9px "JetBrains Mono", monospace';
+          ctx.fillText('5°', g.pad.l, g.h - 7);
+          ctx.fillText(`θc=${fmt(cur.critDeg, 0)}°`, Math.min(g.w - 48, mapX(cur.critDeg)), g.h - 7);
+          ctx.fillText('a(m/s²)', 4, g.pad.t + 8);
+        }
+      },
+
+      /* -----------------------------------------------------------------------
+         24. 3D ELASTIC & INELASTIC COLLISIONS (ONE-SHOT PLAY)
+         ----------------------------------------------------------------------- */
+      {
+        id: 'collisions-3d', sno: '25', cycle: 'MECHANICS & ACOUSTICS',
+        name: '3D Elastic & Inelastic Collisions',
+        sub: 'Momentum · Restitution e · Scattering',
+        camera: { r: 12.8, phi: 0.94, theta: 0.52, tx: 0, ty: 1.25, tz: 0 },
+        defaults: { m1: 2.0, m2: 2.0, v1: 5.5, v2: -1.5, b: 0.35, e: 1.0, showVectors: true },
+        presets: [
+          { name: 'Head-On Elastic', vals: { m1: 2, m2: 2, v1: 6, v2: -3, b: 0, e: 1.0 } },
+          { name: 'Inelastic (e=0)', vals: { m1: 2, m2: 3, v1: 6, v2: 0, b: 0, e: 0.0 } },
+          { name: 'Glancing 90°', vals: { m1: 2, m2: 2, v1: 6, v2: 0, b: 0.55, e: 1.0 } },
+          { name: 'Heavy → Light', vals: { m1: 5, m2: 1, v1: 5, v2: 0, b: 0.25, e: 0.85 } }
+        ],
+        paramsDef: [
+          { key: 'm1', label: 'Sphere A Mass m₁', min: 0.5, max: 6, step: 0.5, unit: 'kg' },
+          { key: 'm2', label: 'Sphere B Mass m₂', min: 0.5, max: 6, step: 0.5, unit: 'kg' },
+          { key: 'v1', label: 'Initial v₁ₓ', min: 1, max: 10, step: 0.5, unit: 'm/s' },
+          { key: 'v2', label: 'Initial v₂ₓ', min: -8, max: 4, step: 0.5, unit: 'm/s' },
+          { key: 'b', label: 'Impact Offset b', min: -0.85, max: 0.85, step: 0.05, unit: '' },
+          { key: 'e', label: 'Restitution e', min: 0, max: 1.0, step: 0.05, unit: '' },
+          { key: 'showVectors', label: 'Show Velocity Vectors', type: 'toggle' }
+        ],
+        _solve(p) {
+          const r1 = 0.44 * Math.cbrt(p.m1 / 2);
+          const r2 = 0.44 * Math.cbrt(p.m2 / 2);
+          const Rsum = r1 + r2;
+          const x10 = -2.85, z10 = -p.b * Rsum;
+          const x20 = 1.65, z20 = 0;
+          const dx = x20 - x10, dz = z20 - z10;
+          const dvx = p.v2 - p.v1;
+          const A = dvx * dvx;
+          const B = 2 * dx * dvx;
+          const C = dx * dx + dz * dz - Rsum * Rsum;
+          const disc = B * B - 4 * A * C;
+          let hit = false, tHit = Infinity;
+          if (A > 1e-6 && disc >= 0) {
+            const tCand = (-B - Math.sqrt(disc)) / (2 * A);
+            if (tCand > 0) { hit = true; tHit = tCand; }
+          }
+          const ki = 0.5 * p.m1 * p.v1 * p.v1 + 0.5 * p.m2 * p.v2 * p.v2;
+          const pTot = p.m1 * p.v1 + p.m2 * p.v2;
+          if (!hit) {
+            return { hit: false, r1, r2, x10, z10, x20, z20, tHit: 99, ki, kf: ki, dK: 0, pTot, v1f: [p.v1, 0], v2f: [p.v2, 0], th1: 0, th2: 0, pHit: [0, 0] };
+          }
+          const x1h = x10 + p.v1 * tHit, z1h = z10;
+          const x2h = x20 + p.v2 * tHit, z2h = z20;
+          const nx = (x2h - x1h) / Rsum, nz = (z2h - z1h) / Rsum;
+          const relDot = dvx * nx;
+          const j = -(1 + p.e) * relDot / (1 / p.m1 + 1 / p.m2);
+          const v1fx = p.v1 - (j / p.m1) * nx, v1fz = -(j / p.m1) * nz;
+          const v2fx = p.v2 + (j / p.m2) * nx, v2fz = (j / p.m2) * nz;
+          const kf = 0.5 * p.m1 * (v1fx * v1fx + v1fz * v1fz) + 0.5 * p.m2 * (v2fx * v2fx + v2fz * v2fz);
+          const th1 = Math.atan2(v1fz, v1fx) * 180 / Math.PI;
+          const th2 = Math.atan2(v2fz, v2fx) * 180 / Math.PI;
+          return {
+            hit: true, r1, r2, x10, z10, x20, z20, x1h, z1h, x2h, z2h,
+            pHit: [(x1h + x2h) * 0.5, (z1h + z2h) * 0.5], tHit,
+            v1f: [v1fx, v1fz], v2f: [v2fx, v2fz], th1, th2, ki, kf, dK: Math.max(0, ki - kf), pTot
+          };
+        },
+        obsHeaders: ['#', 'e', 'b', 'ΔK(J)', 'θ₁+θ₂'],
+        getObsRow(p) {
+          const s = this._solve(p);
+          const sep = s.hit ? fmt(Math.abs(s.th1 - s.th2), 1) + '°' : 'Miss';
+          return [fmt(p.e, 2), fmt(p.b, 2), fmt(s.dK, 2), sep];
+        },
+        calcResult(obs, p) {
+          const s = this._solve(p);
+          if (!s.hit) return `<strong>NO COLLISION</strong> (Sphere B escapes ahead of Sphere A).`;
+          return `Conserved Momentum <strong>Pₓ = ${fmt(s.pTot, 2)} kg·m/s</strong><br>Kᵢ = ${fmt(s.ki, 1)} J → K_f = ${fmt(s.kf, 1)} J · Loss: <strong>${fmt(s.dK, 1)} J</strong>`;
+        },
+        study: {
+          aim: 'To verify conservation of linear momentum and inspect kinetic energy loss and scattering angles in elastic and inelastic sphere collisions.',
+          apparatus: 'Perforated air-cushion scattering table with polar degree reticle, sliding launcher gate, satin brass/steel-blue spheres, CoM marker diamond.',
+          formulas: 'm₁ v₁ + m₂ v₂ = m₁ v₁′ + m₂ v₂′\nj = −(1 + e)(v₂ − v₁)·n̂ / (1/m₁ + 1/m₂)\ne = 1 (elastic)  |  e = 0 (perfectly inelastic)',
+          liveSub: (p) => {
+            const exp = EXPERIMENTS.find(e => e.id === 'collisions-3d');
+            const s = exp._solve(p);
+            return s.hit
+              ? `θ₁ = ${fmt(s.th1, 1)}°  |  θ₂ = ${fmt(s.th2, 1)}°  |  |θ₁−θ₂| = ${fmt(Math.abs(s.th1 - s.th2), 1)}°\nKE Loss = ${fmt(s.dK, 2)} J`
+              : 'Increase v₁ₓ or lower v₂ₓ for impact.';
+          },
+          procedure: [
+            'Choose Head-On Elastic and note full kinetic energy conservation (ΔK = 0 J).',
+            'Press Play to run one full collision and stop; press Play again to replay.',
+            'Select Glancing 90° (m₁ = m₂, v₂ = 0, e = 1) to verify perpendicular post-collision scattering.'
+          ],
+          viva: [
+            'Total linear momentum is conserved in all isolated collisions regardless of restitution e.',
+            'When equal masses collide elastically with one initially at rest, their final velocities are perpendicular.'
+          ]
+        },
+        init(ctx) {
+          const st = ctx.state;
+          const DECK_Y = PLINTH_TOP + 0.012;
+          st.cfg = { DECK_Y };
+
+          expGroup.add(createStudioPlinth(11.4, 7.8, false));
+
+          const deck = new THREE.Mesh(
+            new THREE.PlaneGeometry(10.2, 6.6),
+            new THREE.MeshBasicMaterial({ map: createScatteringDeckTex() })
+          );
+          deck.rotation.x = -Math.PI / 2; deck.position.y = DECK_Y; deck.userData.noNeonEdge = true;
+          expGroup.add(deck);
+
+          const rY = PLINTH_TOP + 0.14;
+          const railT = createBeveledBox(10.42, 0.28, 0.20, 0.03, MAT.body); railT.position.set(0, rY, -3.40);
+          const railB = railT.clone(); railB.position.z = 3.40;
+          const railL = createBeveledBox(0.20, 0.28, 6.96, 0.03, MAT.body); railL.position.set(-5.20, rY, 0);
+          const railR = railL.clone(); railR.position.x = 5.20;
+          expGroup.add(railT, railB, railL, railR);
+          const bMat = new THREE.MeshStandardMaterial({ color: 0x1a1a1e, roughness: 0.92, userData: { preserveColor: true } });
+          const bT = new THREE.Mesh(new THREE.BoxGeometry(10.2, 0.14, 0.06), bMat); bT.position.set(0, DECK_Y + 0.10, -3.27);
+          const bB = bT.clone(); bB.position.z = 3.27;
+          const bL = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.14, 6.6), bMat); bL.position.set(-5.07, DECK_Y + 0.10, 0);
+          const bR = bL.clone(); bR.position.x = 5.07;
+          expGroup.add(bT, bB, bL, bR);
+          [[-5.20, -3.40], [5.20, -3.40], [-5.20, 3.40], [5.20, 3.40]].forEach(([x, z]) => {
+            const cap = createBeveledBox(0.32, 0.30, 0.32, 0.04, MAT.accentMetal);
+            cap.position.set(x, rY, z); expGroup.add(cap);
+          });
+          [-3.2, -1.6, 0, 1.6, 3.2].forEach(lx => {
+            const led = new THREE.Mesh(new THREE.SphereGeometry(0.032, 8, 8), new THREE.MeshBasicMaterial({ color: 0x5eb89e }));
+            led.position.set(lx, rY, 3.535); led.userData.noNeonEdge = true; expGroup.add(led);
+          });
+
+          const launcher = new THREE.Group();
+          const lCar = createBeveledBox(0.28, 0.24, 0.56, 0.03, MAT.accentMetal);
+          lCar.position.set(-4.95, DECK_Y + 0.12, 0);
+          const lRod = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, 0.68, 16), MAT.silver);
+          lRod.rotation.z = Math.PI / 2; lRod.position.set(-4.64, DECK_Y + 0.16, 0);
+          const lHead = new THREE.Mesh(new THREE.CylinderGeometry(0.135, 0.115, 0.08, 20), MAT.body);
+          lHead.rotation.z = Math.PI / 2; lHead.position.set(-4.28, DECK_Y + 0.16, 0);
+          launcher.add(lCar, lRod, lHead);
+          tagElement(launcher, 'Pneumatic Launcher Gate', ['v1', 'b']);
+          expGroup.add(launcher);
+          st.launcher = launcher;
+
+          // Satin brushed-gold & satin steel-blue spheres
+          const makeSphere = (mainHex, bandHex, label, keys) => {
+            const g = new THREE.Group();
+            const core = new THREE.Mesh(
+              new THREE.SphereGeometry(1, 36, 28),
+              new THREE.MeshStandardMaterial({ color: mainHex, roughness: 0.56, metalness: 0.54, userData: { preserveColor: true } })
+            );
+            core.castShadow = true;
+            const band = new THREE.Mesh(
+              new THREE.TorusGeometry(0.99, 0.042, 10, 36),
+              new THREE.MeshStandardMaterial({ color: bandHex, roughness: 0.68, metalness: 0.28, userData: { preserveColor: true } })
+            );
+            band.rotation.x = Math.PI / 2;
+            const capTop = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 0.07, 20), MAT.darkBase);
+            capTop.position.y = 0.96;
+            g.add(core, band, capTop);
+            tagElement(g, label, keys);
+            expGroup.add(g);
+            return g;
+          };
+          st.s1 = makeSphere(0xc29a56, 0x1c1917, 'Sphere A (Projectile)', ['m1', 'v1', 'b']);
+          st.s2 = makeSphere(0x5c89a6, 0xd8d2c6, 'Sphere B (Target)', ['m2', 'v2', 'e']);
+
+          const makeShadow = () => {
+            const m = new THREE.Mesh(new THREE.CircleGeometry(1, 24), new THREE.MeshBasicMaterial({ color: 0x05070b, transparent: true, opacity: 0.42 }));
+            m.rotation.x = -Math.PI / 2; m.position.y = DECK_Y + 0.005; m.userData.noNeonEdge = true;
+            expGroup.add(m); return m;
+          };
+          st.sh1 = makeShadow(); st.sh2 = makeShadow();
+
+          const makeGuide = (col) => {
+            const g = new THREE.BufferGeometry();
+            g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3));
+            const l = new THREE.Line(g, new THREE.LineDashedMaterial({ color: col, transparent: true, opacity: 0.42, dashSize: 0.14, gapSize: 0.11 }));
+            l.userData.noNeonEdge = true; expGroup.add(l); return l;
+          };
+          st.path1 = makeGuide(0xc29a56);
+          st.path2 = makeGuide(0x6ca9c9);
+
+          const normGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
+          st.normLine = new THREE.Line(normGeo, new THREE.LineDashedMaterial({ color: 0xc8c0b4, transparent: true, opacity: 0.36, dashSize: 0.07, gapSize: 0.07 }));
+          st.normLine.userData.noNeonEdge = true;
+          expGroup.add(st.normLine);
+
+          const makeGhost = (col) => {
+            const m = new THREE.Mesh(new THREE.RingGeometry(0.955, 1.0, 32), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.28, side: THREE.DoubleSide }));
+            m.rotation.x = -Math.PI / 2; m.position.y = DECK_Y + 0.009; m.userData.noNeonEdge = true;
+            expGroup.add(m); return m;
+          };
+          st.ghost1 = makeGhost(0xc29a56); st.ghost2 = makeGhost(0x6ca9c9);
+
+          st.comMarker = new THREE.Mesh(
+            new THREE.OctahedronGeometry(0.085, 0),
+            new THREE.MeshBasicMaterial({ color: 0x5eb89e, transparent: true, opacity: 0.80 })
+          );
+          st.comMarker.userData.noNeonEdge = true;
+          expGroup.add(st.comMarker);
+
+          const makeWake = (col) => Array.from({ length: 5 }, (_, i) => {
+            const m = new THREE.Mesh(new THREE.SphereGeometry(0.032, 8, 8), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: (1 - i / 5) * 0.36 }));
+            m.userData.noNeonEdge = true; expGroup.add(m); return m;
+          });
+          st.wake1 = makeWake(0xc29a56); st.wake2 = makeWake(0x6ca9c9);
+
+          st.flashMat = new THREE.MeshBasicMaterial({ color: 0xf4ecd8, transparent: true, opacity: 0.0, side: THREE.DoubleSide });
+          st.flashRing = new THREE.Mesh(new THREE.RingGeometry(0.14, 0.19, 36), st.flashMat);
+          st.flashRing.rotation.x = -Math.PI / 2; st.flashRing.position.y = DECK_Y + 0.015;
+          st.flashRing.userData.noNeonEdge = true;
+          expGroup.add(st.flashRing);
+
+          st.arr1 = makeLabArrow(0xd1a35c, 0.14, 0.036, 0.011);
+          st.arr2 = makeLabArrow(0x6ca9c9, 0.14, 0.036, 0.011);
+          expGroup.add(st.arr1, st.arr2);
+          st.simT = 0; st.lastKey = ''; st.sol = null; st.finished = false;
+        },
+        step(dt, ctx) {
+          const p = ctx.params, st = ctx.state;
+          const { DECK_Y } = st.cfg;
+          const key = `${p.m1}_${p.m2}_${p.v1}_${p.v2}_${p.b}_${p.e}`;
+          if (key !== st.lastKey || !st.sol) {
+            st.lastKey = key;
+            st.sol = this._solve(p);
+            st.simT = 0;
+            st.finished = false;
+            const s = st.sol;
+            st.s1.scale.setScalar(s.r1); st.s2.scale.setScalar(s.r2);
+            st.sh1.scale.setScalar(s.r1 * 1.04); st.sh2.scale.setScalar(s.r2 * 1.04);
+            st.launcher.position.z = s.z10;
+
+            const y = DECK_Y + 0.008;
+            const writeGuide = (line, x0, z0, xh, zh, vx, vz) => {
+              const attr = line.geometry.attributes.position;
+              if (s.hit) {
+                attr.setXYZ(0, x0, y, z0); attr.setXYZ(1, xh, y, zh);
+                attr.setXYZ(2, THREE.MathUtils.clamp(xh + vx * 0.85, -4.9, 4.9), y, THREE.MathUtils.clamp(zh + vz * 0.85, -3.1, 3.1));
+              } else {
+                attr.setXYZ(0, x0, y, z0); attr.setXYZ(1, x0 + vx * 0.5, y, z0); attr.setXYZ(2, THREE.MathUtils.clamp(x0 + vx * 1.1, -4.9, 4.9), y, z0);
+              }
+              attr.needsUpdate = true; line.computeLineDistances(); line.geometry.computeBoundingSphere();
+            };
+            writeGuide(st.path1, s.x10, s.z10, s.x1h || s.x10, s.z1h || s.z10, s.v1f[0], s.v1f[1]);
+            writeGuide(st.path2, s.x20, s.z20, s.x2h || s.x20, s.z2h || s.z20, s.v2f[0], s.v2f[1]);
+
+            st.ghost1.visible = st.ghost2.visible = st.normLine.visible = s.hit;
+            if (s.hit) {
+              st.ghost1.scale.setScalar(s.r1); st.ghost1.position.set(s.x1h, DECK_Y + 0.01, s.z1h);
+              st.ghost2.scale.setScalar(s.r2); st.ghost2.position.set(s.x2h, DECK_Y + 0.01, s.z2h);
+              const np = st.normLine.geometry.attributes.position;
+              np.setXYZ(0, s.x1h, DECK_Y + 0.014, s.z1h);
+              np.setXYZ(1, s.x2h, DECK_Y + 0.014, s.z2h);
+              np.needsUpdate = true; st.normLine.computeLineDistances();
+            }
+          }
+
+          const s = st.sol;
+          const dur = s.hit ? Math.min(2.6, s.tHit + 1.05) : 1.4;
+          if (dt > 0) {
+            if (st.finished) { st.simT = 0; st.finished = false; }
+            st.simT += dt * 0.55;
+            if (st.simT >= dur) {
+              st.simT = dur;
+              st.finished = true;
+              APP.playing = false;
+              syncPlay();
+              APP.uiDirty = true;
+              showToast('Collision complete · press Play to replay');
+            }
+          }
+
+          const sampleAt = (tq) => {
+            if (!s.hit || tq < s.tHit) {
+              return {
+                x1: s.x10 + p.v1 * tq, z1: s.z10, v1x: p.v1, v1z: 0,
+                x2: s.x20 + p.v2 * tq, z2: s.z20, v2x: p.v2, v2z: 0
+              };
+            }
+            const ta = tq - s.tHit;
+            return {
+              x1: s.x1h + s.v1f[0] * ta, z1: s.z1h + s.v1f[1] * ta, v1x: s.v1f[0], v1z: s.v1f[1],
+              x2: s.x2h + s.v2f[0] * ta, z2: s.z2h + s.v2f[1] * ta, v2x: s.v2f[0], v2z: s.v2f[1]
+            };
+          };
+
+          const cur = sampleAt(st.simT);
+          const x1 = THREE.MathUtils.clamp(cur.x1, -4.6, 4.6), z1 = THREE.MathUtils.clamp(cur.z1, -2.85, 2.85);
+          const x2 = THREE.MathUtils.clamp(cur.x2, -4.6, 4.6), z2 = THREE.MathUtils.clamp(cur.z2, -2.85, 2.85);
+          st.s1.position.set(x1, DECK_Y + s.r1, z1);
+          st.s2.position.set(x2, DECK_Y + s.r2, z2);
+          st.sh1.position.set(x1, DECK_Y + 0.005, z1);
+          st.sh2.position.set(x2, DECK_Y + 0.005, z2);
+
+          st.wake1.forEach((m, i) => {
+            const wt = st.simT - (i + 1) * 0.06;
+            if (wt < 0) { m.visible = false; return; }
+            const q = sampleAt(wt);
+            m.visible = true; m.position.set(THREE.MathUtils.clamp(q.x1, -4.6, 4.6), DECK_Y + s.r1 * 0.55, THREE.MathUtils.clamp(q.z1, -2.85, 2.85));
+          });
+          st.wake2.forEach((m, i) => {
+            const wt = st.simT - (i + 1) * 0.06;
+            if (wt < 0) { m.visible = false; return; }
+            const q = sampleAt(wt);
+            m.visible = true; m.position.set(THREE.MathUtils.clamp(q.x2, -4.6, 4.6), DECK_Y + s.r2 * 0.55, THREE.MathUtils.clamp(q.z2, -2.85, 2.85));
+          });
+
+          const mt = p.m1 + p.m2;
+          st.comMarker.position.set((p.m1 * x1 + p.m2 * x2) / mt, DECK_Y + Math.max(s.r1, s.r2) * 2.15 + 0.14, (p.m1 * z1 + p.m2 * z2) / mt);
+          st.comMarker.rotation.y += dt * 1.8;
+
+          if (s.hit && st.simT >= s.tHit && st.simT < s.tHit + 0.36) {
+            const u = (st.simT - s.tHit) / 0.36;
+            st.flashRing.position.set(s.pHit[0], DECK_Y + 0.015, s.pHit[1]);
+            st.flashRing.scale.setScalar(0.75 + u * 2.8);
+            st.flashMat.opacity = (1 - u) * 0.65;
+          } else {
+            st.flashMat.opacity = 0;
+          }
+
+          if (p.showVectors) {
+            const sp1 = Math.hypot(cur.v1x, cur.v1z);
+            const sp2 = Math.hypot(cur.v2x, cur.v2z);
+            if (sp1 > 0.05) {
+              setLabArrow(st.arr1, _tmpV1.set(x1 + (cur.v1x / sp1) * (s.r1 + 0.03), DECK_Y + s.r1, z1 + (cur.v1z / sp1) * (s.r1 + 0.03)), _tmpV2.set(cur.v1x, 0, cur.v1z), 0.18);
+            } else st.arr1.visible = false;
+            if (sp2 > 0.05) {
+              setLabArrow(st.arr2, _tmpV1.set(x2 + (cur.v2x / sp2) * (s.r2 + 0.03), DECK_Y + s.r2, z2 + (cur.v2z / sp2) * (s.r2 + 0.03)), _tmpV2.set(cur.v2x, 0, cur.v2z), 0.18);
+            } else st.arr2.visible = false;
+          } else {
+            st.arr1.visible = st.arr2.visible = false;
+          }
+        },
+        getTelemetry(p) {
+          const s = APP.state.sol || this._solve(p);
+          return [
+            { label: 'Momentum Pₓ', val: fmt(s.pTot, 2), unit: 'kg·m/s' },
+            { label: 'Energy Loss', val: fmt(s.dK, 2), unit: 'J' },
+            { label: 'Scatter θ₁', val: fmt(s.th1, 1), unit: '°' },
+            { label: 'Scatter θ₂', val: fmt(s.th2, 1), unit: '°' }
+          ];
+        },
+        drawPlot(ctx, g, p) {
+          const s = APP.state.sol || this._solve(p);
+          const maxK = Math.max(10, s.ki * 1.15);
+          const barW = Math.min(54, g.pw * 0.22);
+          const drawBar = (cx, val, col, label) => {
+            const h = (val / maxK) * (g.ph * 0.86);
+            ctx.fillStyle = col;
+            ctx.fillRect(cx - barW / 2, g.pad.t + g.ph - h, barW, h);
+            ctx.fillStyle = g.textMuted; ctx.font = '9px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(label, cx, g.h - 7);
+            ctx.fillText(`${fmt(val, 1)}J`, cx, Math.max(g.pad.t + 10, g.pad.t + g.ph - h - 5));
+          };
+          drawBar(g.pad.l + g.pw * 0.20, s.ki, '#6ca9c9', 'KE In');
+          drawBar(g.pad.l + g.pw * 0.50, s.kf, '#5eb89e', 'KE Out');
+          drawBar(g.pad.l + g.pw * 0.80, s.dK, '#d46a6a', 'Loss');
+          ctx.textAlign = 'left';
+        }
+      },
+
+      /* -----------------------------------------------------------------------
+         25. ATWOOD MACHINE & PULLEY (ONE-SHOT PLAY)
+         ----------------------------------------------------------------------- */
+      {
+        id: 'atwood-machine', sno: '26', cycle: 'MECHANICS & ACOUSTICS',
+        name: 'Atwood Machine & Pulley',
+        sub: 'Tension · Coupled Acceleration',
+        camera: { r: 12.6, phi: 1.12, theta: 0.42, tx: 0, ty: 2.9, tz: 0 },
+        defaults: { m1: 4.0, m2: 2.5, pulleyM: 0.4, muPulley: 0.0, gravity: 9.81, showVectors: true },
+        presets: [
+          { name: 'Ideal (m₁ > m₂)', vals: { m1: 4, m2: 2.5, pulleyM: 0, muPulley: 0, gravity: 9.81 } },
+          { name: 'Balanced', vals: { m1: 3, m2: 3, pulleyM: 0.4, muPulley: 0, gravity: 9.81 } },
+          { name: 'Heavy Pulley', vals: { m1: 5, m2: 2, pulleyM: 3.0, muPulley: 0, gravity: 9.81 } },
+          { name: 'Reversed', vals: { m1: 2, m2: 5, pulleyM: 0.4, muPulley: 0, gravity: 9.81 } }
+        ],
+        paramsDef: [
+          { key: 'm1', label: 'Left Mass m₁', min: 0.5, max: 10, step: 0.25, unit: 'kg' },
+          { key: 'm2', label: 'Right Mass m₂', min: 0.5, max: 10, step: 0.25, unit: 'kg' },
+          { key: 'pulleyM', label: 'Pulley Mass M_p', min: 0, max: 5, step: 0.2, unit: 'kg' },
+          { key: 'muPulley', label: 'Axle Friction f_a', min: 0, max: 12, step: 0.5, unit: 'N' },
+          { key: 'gravity', label: 'Gravity g', min: 1.62, max: 20, step: 0.01, unit: 'm/s²' },
+          { key: 'showVectors', label: 'Show T / W Vectors', type: 'toggle' }
+        ],
+        _calc(p) {
+          const drive = (p.m1 - p.m2) * p.gravity;
+          const mEff = p.m1 + p.m2 + 0.5 * p.pulleyM;
+          if (Math.abs(drive) <= p.muPulley) {
+            return { a: 0, T1: p.m1 * p.gravity, T2: p.m2 * p.gravity, held: true };
+          }
+          const a = (drive - Math.sign(drive) * p.muPulley) / mEff;
+          return { a, T1: p.m1 * (p.gravity - a), T2: p.m2 * (p.gravity + a), held: false };
+        },
+        obsHeaders: ['#', 'm₁(kg)', 'm₂(kg)', 'a(m/s²)', 'T₁(N)'],
+        getObsRow(p) {
+          const c = this._calc(p);
+          return [fmt(p.m1, 2), fmt(p.m2, 2), fmt(c.a, 2), fmt(c.T1, 2)];
+        },
+        calcResult(obs, p) {
+          const c = this._calc(p);
+          return `a = <strong>${fmt(c.a, 2)} m/s²</strong> (${c.held ? 'Held' : c.a > 0 ? 'Left ↓' : 'Right ↓'})<br>T₁ = <strong>${fmt(c.T1, 2)} N</strong> · T₂ = <strong>${fmt(c.T2, 2)} N</strong>`;
+        },
+        study: {
+          aim: 'To determine coupled linear acceleration and rope tensions in an Atwood machine with pulley inertia and axle friction.',
+          apparatus: 'Gusseted twin-pillar lab gantry, twin-cheek clevis mount, grooved spoked satin-brass pulley, braided cord, slotted calibrated weight hangers, optical photogates.',
+          formulas: 'a = (m₁ − m₂)g / (m₁ + m₂ + ½ M_p)\nT₁ = m₁(g − a)   |   T₂ = m₂(g + a)\n(Pulley modeled as solid disc: I = ½ M_p R²)',
+          liveSub: (p) => {
+            const exp = EXPERIMENTS.find(e => e.id === 'atwood-machine');
+            const c = exp._calc(p);
+            return `M_eff = ${fmt(p.m1 + p.m2 + 0.5 * p.pulleyM, 2)} kg  |  T₁ − T₂ = ${fmt(c.T1 - c.T2, 2)} N\na = ${fmt(c.a, 3)} m/s²`;
+          },
+          procedure: [
+            'Set M_p = 0 and f_a = 0 to confirm T₁ = T₂ = 2m₁m₂g / (m₁ + m₂).',
+            'Increase Pulley Mass M_p and observe that T₁ ≠ T₂ supplies the torque to accelerate the wheel.',
+            'Press Play to run once until reaching the landing pad; press Play again to replay.'
+          ],
+          viva: [
+            'With a massive pulley, rope tension differs on the two sides to produce angular acceleration α = a/R.',
+            'Atwood’s machine scales down effective free-fall acceleration so it can be measured accurately.'
+          ]
+        },
+        init(ctx) {
+          const st = ctx.state;
+          const PULLEY_Y = 5.15, PULLEY_R = 0.72;
+          st.cfg = { PULLEY_Y, PULLEY_R };
+
+          expGroup.add(createStudioPlinth(7.0, 4.8, false));
+          addCornerLevelFeet(expGroup, 3.05, 1.95);
+
+          [-2.10, 2.10].forEach(px => {
+            const foot = createBeveledBox(0.56, 0.14, 0.90, 0.04, MAT.darkBase);
+            foot.position.set(px, PLINTH_TOP + 0.07, 0);
+            const col = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.135, 5.12, 24), MAT.body);
+            col.position.set(px, PLINTH_TOP + 2.66, 0); col.castShadow = true;
+            const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 0.18, 22), MAT.accentMetal);
+            collar.position.set(px, PLINTH_TOP + 0.22, 0);
+            const braceDir = px < 0 ? 1 : -1;
+            const brace = createBeveledBox(0.12, 0.90, 0.12, 0.02, MAT.body);
+            brace.rotation.z = braceDir * -Math.PI / 4;
+            brace.position.set(px + braceDir * 0.34, 5.26, 0);
+            expGroup.add(foot, col, collar, brace);
+          });
+          const header = createBeveledBox(4.78, 0.28, 0.62, 0.05, MAT.body);
+          header.position.set(0, 5.69, 0); addHairlineEdges(header);
+          const rearTie = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 4.2, 16), MAT.silver);
+          rearTie.rotation.z = Math.PI / 2; rearTie.position.set(0, 2.55, -0.32);
+          expGroup.add(header, rearTie);
+
+          // Dark anodized satin-gold vertical cm scale bar
+          const scaleBar = createBeveledBox(0.28, 4.10, 0.05, 0.01, MAT.body);
+          scaleBar.position.set(-1.58, 2.48, 0);
+          const vScale = new THREE.Mesh(
+            new THREE.PlaneGeometry(4.0, 0.24),
+            new THREE.MeshBasicMaterial({ map: createRulerTex(100, 'cm', '#18171b', '#c4a673') })
+          );
+          vScale.rotation.z = Math.PI / 2;
+          vScale.position.set(-1.58, 2.48, 0.048);
+          vScale.userData.noNeonEdge = true;
+          const ptr = new THREE.Group();
+          const pArm = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.022, 0.016), new THREE.MeshBasicMaterial({ color: 0xc29e5f }));
+          pArm.position.x = 0.20;
+          const pRing = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.11, 0.075), MAT.accentMetal);
+          ptr.add(pArm, pRing);
+          ptr.position.set(-1.58, 2.04, 0.055);
+          expGroup.add(scaleBar, vScale, ptr);
+          st.heightPtr = ptr;
+
+          st.gates = [1.35, 2.95].map(gy => {
+            const g = new THREE.Group();
+            const post = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.48, 12), MAT.silver);
+            post.rotation.z = Math.PI / 2; post.position.set(-1.82, gy, -0.32);
+            const arm = createBeveledBox(0.92, 0.12, 0.06, 0.015, MAT.body); arm.position.set(-1.14, gy, -0.32);
+            const ledMat = new THREE.MeshBasicMaterial({ color: 0xd46a6a });
+            const led = new THREE.Mesh(new THREE.SphereGeometry(0.040, 10, 10), ledMat);
+            led.position.set(-1.56, gy + 0.08, -0.26); led.userData.noNeonEdge = true;
+            g.add(post, arm, led);
+            expGroup.add(g);
+            return { y: gy, ledMat };
+          });
+
+          [-PULLEY_R, PULLEY_R].forEach(bx => {
+            const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.50, 0.54, 0.08, 30), MAT.accentMetal);
+            ring.position.set(bx, PLINTH_TOP + 0.04, 0);
+            const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.44, 0.06, 28), MAT.darkBase);
+            pad.position.set(bx, PLINTH_TOP + 0.08, 0);
+            expGroup.add(ring, pad);
+          });
+
+          [-0.19, 0.19].forEach(cz => {
+            const cheek = createBeveledBox(0.24, 0.52, 0.04, 0.015, MAT.body);
+            cheek.position.set(0, 5.31, cz);
+            const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.06, 18), MAT.accentMetal);
+            cap.rotation.x = Math.PI / 2; cap.position.set(0, PULLEY_Y, cz + Math.sign(cz) * 0.03);
+            expGroup.add(cheek, cap);
+          });
+          const axleShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, 0.52, 18), MAT.silver);
+          axleShaft.rotation.x = Math.PI / 2; axleShaft.position.set(0, PULLEY_Y, 0);
+          expGroup.add(axleShaft);
+
+          st.brakeMat = new THREE.MeshStandardMaterial({
+            color: 0x3b2c26, emissive: 0xd96d29, emissiveIntensity: 0, roughness: 0.65,
+            userData: { preserveColor: true, preserveEmissive: true }
+          });
+          const brakeShoe = createBeveledBox(0.18, 0.10, 0.16, 0.02, st.brakeMat);
+          brakeShoe.position.set(0, PULLEY_Y + 0.16, 0);
+          tagElement(brakeShoe, 'Axle Friction Brake', ['muPulley']);
+          expGroup.add(brakeShoe);
+
+          const pulleyGroup = new THREE.Group();
+          pulleyGroup.position.set(0, PULLEY_Y, 0);
+          const rim = new THREE.Mesh(new THREE.TorusGeometry(PULLEY_R, 0.055, 18, 60), MAT.accentMetal);
+          const fFront = new THREE.Mesh(new THREE.TorusGeometry(PULLEY_R + 0.04, 0.022, 10, 60), MAT.silver); fFront.position.z = 0.088;
+          const fBack = fFront.clone(); fBack.position.z = -0.088;
+          const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.18, 24), MAT.body); hub.rotation.x = Math.PI / 2;
+          pulleyGroup.add(rim, fFront, fBack, hub);
+          for (let i = 0; i < 6; i++) {
+            const sp = new THREE.Mesh(new THREE.BoxGeometry(0.052, 1.38, 0.034), MAT.accentMetal);
+            sp.rotation.z = (i / 6) * Math.PI;
+            pulleyGroup.add(sp);
+          }
+          const marker = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 12), new THREE.MeshBasicMaterial({ color: 0xc29e5f }));
+          marker.position.set(0, PULLEY_R - 0.14, 0.072); marker.userData.noNeonEdge = true;
+          pulleyGroup.add(marker);
+          tagElement(pulleyGroup, 'Pulley Wheel', ['pulleyM', 'muPulley']);
+          expGroup.add(pulleyGroup);
+
+          const arcCord = new THREE.Mesh(new THREE.TorusGeometry(PULLEY_R, 0.017, 10, 48, Math.PI), MAT.silver);
+          arcCord.position.set(0, PULLEY_Y, 0);
+          const cordL = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.017, 1, 10), MAT.silver);
+          const cordR = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.017, 1, 10), MAT.silver);
+          expGroup.add(arcCord, cordL, cordR);
+
+          const makeStack = (matDisc, label, key) => {
+            const g = new THREE.Group();
+            const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.72, 12), MAT.silver);
+            stem.position.y = 0.36;
+            const hookEye = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.015, 10, 18), MAT.accentMetal);
+            hookEye.position.y = 0.73;
+            const baseDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.38, 0.06, 28), MAT.darkBase);
+            baseDisc.position.y = 0.03;
+            g.add(stem, hookEye, baseDisc);
+            const discs = [];
+            for (let i = 0; i < 6; i++) {
+              const discG = new THREE.Group();
+              const d = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.088, 30), matDisc);
+              d.castShadow = true;
+              const slot = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.094, 0.36), MAT.darkBase);
+              slot.position.z = 0.17;
+              discG.add(d, slot);
+              discG.position.y = 0.105 + i * 0.096;
+              g.add(discG);
+              discs.push(discG);
+            }
+            g.userData.discs = discs;
+            tagElement(g, label, [key, 'gravity']);
+            expGroup.add(g);
+            return g;
+          };
+          st.w1 = makeStack(MAT.accentMetal, 'Left Mass m₁', 'm1');
+          st.w2 = makeStack(MAT.silver, 'Right Mass m₂', 'm2');
+
+          st.arrW1 = makeLabArrow(0xd46a6a, 0.14, 0.036, 0.011);
+          st.arrT1 = makeLabArrow(0x68b88e, 0.14, 0.036, 0.011);
+          st.arrW2 = makeLabArrow(0xd46a6a, 0.14, 0.036, 0.011);
+          st.arrT2 = makeLabArrow(0x6ca9c9, 0.14, 0.036, 0.011);
+          expGroup.add(st.arrW1, st.arrT1, st.arrW2, st.arrT2);
+
+          st.pulleyGroup = pulleyGroup; st.cordL = cordL; st.cordR = cordR;
+          st.s = 0; st.v = 0; st.finished = false; st.lastRunKey = '';
+        },
+        step(dt, ctx) {
+          const p = ctx.params, st = ctx.state;
+          const { PULLEY_Y, PULLEY_R } = st.cfg;
+          const c = this._calc(p);
+
+          const runKey = `${p.m1}_${p.m2}_${p.pulleyM}_${p.muPulley}_${p.gravity}`;
+          if (runKey !== st.lastRunKey) {
+            st.lastRunKey = runKey;
+            if (st.finished && Math.abs(c.a) > 0.01 && Math.sign(c.a) !== Math.sign(st.s)) {
+              st.finished = false;
+            }
+          }
+
+          if (dt > 0) {
+            if (st.finished) { st.s = 0; st.v = 0; st.finished = false; }
+            st.v += c.a * dt * 0.42;
+            st.s += st.v * dt;
+            if (Math.abs(st.s) >= 1.48) {
+              st.s = Math.sign(st.s) * 1.48;
+              st.v = 0;
+              st.finished = true;
+              APP.playing = false;
+              syncPlay();
+              APP.uiDirty = true;
+              showToast('Run complete · press Play to replay');
+            }
+          }
+          const y1 = 2.04 - st.s;
+          const y2 = 2.04 + st.s;
+          st.w1.position.set(-PULLEY_R, y1, 0);
+          st.w2.position.set(PULLEY_R, y2, 0);
+          st.heightPtr.position.y = y1 + 0.34;
+
+          st.gates.forEach(gt => {
+            const blocked = (y1 <= gt.y && y1 + 0.68 >= gt.y);
+            gt.ledMat.color.setHex(blocked ? 0x5eb89e : 0xd46a6a);
+          });
+          st.brakeMat.emissiveIntensity = (p.muPulley / 12) * 0.9;
+
+          const syncDiscs = (g, m) => {
+            const count = Math.max(1, Math.min(6, Math.round((m / 10) * 6)));
+            const sc = THREE.MathUtils.clamp(Math.sqrt(m / 4), 0.78, 1.18);
+            g.userData.discs.forEach((d, i) => { d.visible = i < count; d.scale.set(sc, 1, sc); });
+          };
+          syncDiscs(st.w1, p.m1);
+          syncDiscs(st.w2, p.m2);
+
+          const top1 = y1 + 0.73, top2 = y2 + 0.73;
+          const lenL = Math.max(0.06, PULLEY_Y - top1);
+          const lenR = Math.max(0.06, PULLEY_Y - top2);
+          st.cordL.position.set(-PULLEY_R, top1 + lenL * 0.5, 0); st.cordL.scale.set(1, lenL, 1);
+          st.cordR.position.set(PULLEY_R, top2 + lenR * 0.5, 0); st.cordR.scale.set(1, lenR, 1);
+          st.pulleyGroup.rotation.z = st.s / PULLEY_R;
+
+          if (p.showVectors) {
+            const vScale = 1.32 / Math.max(20, Math.max(p.m1, p.m2) * p.gravity);
+            setLabArrow(st.arrW1, _tmpV1.set(-PULLEY_R, y1 + 0.24, 0.44), _tmpV2.set(0, -p.m1 * p.gravity, 0), vScale);
+            setLabArrow(st.arrT1, _tmpV1.set(-PULLEY_R, y1 + 0.46, 0.44), _tmpV2.set(0, c.T1, 0), vScale);
+            setLabArrow(st.arrW2, _tmpV1.set(PULLEY_R, y2 + 0.24, 0.44), _tmpV2.set(0, -p.m2 * p.gravity, 0), vScale);
+            setLabArrow(st.arrT2, _tmpV1.set(PULLEY_R, y2 + 0.46, 0.44), _tmpV2.set(0, c.T2, 0), vScale);
+          } else {
+            st.arrW1.visible = st.arrT1.visible = st.arrW2.visible = st.arrT2.visible = false;
+          }
+        },
+        getTelemetry(p) {
+          const c = this._calc(p);
+          return [
+            { label: 'Accel a', val: fmt(c.a, 2), unit: 'm/s²' },
+            { label: 'Tension T₁', val: fmt(c.T1, 2), unit: 'N' },
+            { label: 'Tension T₂', val: fmt(c.T2, 2), unit: 'N' },
+            { label: 'Velocity v', val: fmt(APP.state.v || 0, 2), unit: 'm/s' }
+          ];
+        },
+        drawPlot(ctx, g, p) {
+          const mapX = ratio => g.pad.l + ((ratio - 0.2) / 3.8) * g.pw;
+          const mapY = a => g.pad.t + g.ph / 2 - (a / (p.gravity * 1.05)) * (g.ph * 0.44);
+
+          ctx.strokeStyle = g.textMuted; ctx.setLineDash([3, 3]);
+          ctx.beginPath(); ctx.moveTo(g.pad.l, mapY(0)); ctx.lineTo(g.w - g.pad.r, mapY(0)); ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.strokeStyle = g.accent; ctx.lineWidth = 1.8; ctx.beginPath();
+          for (let i = 0; i <= 60; i++) {
+            const r = 0.2 + (i / 60) * 3.8;
+            const a = this._calc({ ...p, m1: p.m2 * r }).a;
+            const px = mapX(r), py = mapY(a);
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+
+          const curR = THREE.MathUtils.clamp(p.m1 / Math.max(0.1, p.m2), 0.2, 4.0);
+          ctx.fillStyle = '#5eb89e';
+          ctx.beginPath(); ctx.arc(mapX(curR), mapY(this._calc(p).a), 4, 0, Math.PI * 2); ctx.fill();
+
+          ctx.fillStyle = g.textMuted; ctx.font = '9px "JetBrains Mono", monospace';
+          ctx.fillText('0.2', g.pad.l, g.h - 7);
+          ctx.fillText('m₁/m₂', g.pad.l + g.pw / 2 - 14, g.h - 7);
+          ctx.fillText('4.0', g.w - g.pad.r - 16, g.h - 7);
+          ctx.fillText('a(m/s²)', 4, g.pad.t + 8);
+        }
+      },
+
+      /* -----------------------------------------------------------------------
+         26. WAVE INTERFERENCE SIMULATOR — CLEAN SHADER & DETECTOR SCREEN
+         ----------------------------------------------------------------------- */
+         
+      {
+        
+        id: 'wave-interference', sno: '07', cycle: 'QUANTUM & WAVE OPTICS',
+        name: 'Wave Interference Simulator',
+        sub: 'Superposition · Constructive & Destructive',
+        camera: { r: 13.6, phi: 0.96, theta: -0.54, tx: 0.25, ty: 1.35, tz: 0 },
+        defaults: { mode: 0, viewMode: 1, sep: 2.2, lam: 1.15, phase: 0, amp: 0.26, freq: 1.1, damping: 0.08 },
+        presets: [
+          { name: 'In-Phase Dipoles', vals: { mode: 0, viewMode: 1, sep: 2.2, lam: 1.15, phase: 0, amp: 0.26 } },
+          { name: 'Anti-Phase 180°', vals: { mode: 0, viewMode: 1, sep: 2.2, lam: 1.15, phase: 180, amp: 0.26 } },
+          { name: "Young's 2-Slit", vals: { mode: 1, viewMode: 1, sep: 2.4, lam: 0.90, phase: 0, amp: 0.25 } },
+          { name: 'Intensity Fan', vals: { mode: 0, viewMode: 2, sep: 2.6, lam: 0.85, phase: 0, amp: 0.22 } }
+        ],
+        paramsDef: [
+          { key: 'mode', label: 'Source Mode', type: 'select', options: [{ val: 0, label: 'Two-Point Ripple Tank' }, { val: 1, label: 'Double-Slit Aperture' }] },
+          { key: 'viewMode', label: 'Display Mode', type: 'select', options: [{ val: 0, label: 'Clean Waves Only' }, { val: 1, label: 'Wave + Nodal Lines' }, { val: 2, label: 'Intensity Map (Avg)' }] },
+          { key: 'sep', label: 'Separation d', min: 0.6, max: 4.8, step: 0.1, unit: 'm' },
+          { key: 'lam', label: 'Wavelength λ', min: 0.45, max: 2.4, step: 0.05, unit: 'm' },
+          { key: 'phase', label: 'Phase Shift Δφ', min: 0, max: 360, step: 5, unit: '°' },
+          { key: 'amp', label: 'Amplitude A', min: 0.08, max: 0.45, step: 0.01, unit: 'm' },
+          { key: 'freq', label: 'Frequency f', min: 0.4, max: 2.5, step: 0.1, unit: 'Hz' },
+          { key: 'damping', label: 'Radial Damping', min: 0, max: 0.25, step: 0.01, unit: '' }
+        ],
+        _intensityAt(p, z) {
+          const sx = p.mode === 1 ? -2.20 : 0.0;
+          const xDet = 4.33;
+          const r1 = Math.hypot(xDet - sx, z + p.sep * 0.5);
+          const r2 = Math.hypot(xDet - sx, z - p.sep * 0.5);
+          const k = (2 * Math.PI) / p.lam;
+          const delta = (p.phase * Math.PI) / 180;
+          const c = Math.cos(0.5 * (k * (r2 - r1) + delta));
+          return c * c;
+        },
+        _centerLabel(p) {
+          const i0 = this._intensityAt(p, 0);
+          if (i0 > 0.92) return 'CENTER MAX';
+          if (i0 < 0.08) return 'CENTER MIN';
+          return `CENTER ${Math.round(i0 * 100)}%`;
+        },
+        obsHeaders: ['#', 'd(m)', 'λ(m)', 'Δφ(°)', 'β(m)'],
+        getObsRow(p) {
+          const D = p.mode === 1 ? 6.53 : 4.33;
+          return [fmt(p.sep, 1), fmt(p.lam, 2), p.phase, fmt((p.lam * D) / p.sep, 2)];
+        },
+        calcResult(obs, p) {
+          const D = p.mode === 1 ? 6.53 : 4.33;
+          const beta = (p.lam * D) / p.sep;
+          const nOrders = Math.floor(p.sep / p.lam);
+          return `Fringe Spacing <strong>β = λD/d = ${fmt(beta, 2)} m</strong> · <strong>${this._centerLabel(p)}</strong><br>Visible Interference Orders: <strong>m = ±${nOrders}</strong>`;
+        },
+        study: {
+          aim: 'To visualize how two coherent waves overlap to create constructive bright peaks (antinodes) and flat destructive calm zones (nodes), and to measure fringe spacing β.',
+          apparatus: 'Low-iron ripple tank, twin voice-coil dippers (or plane-wave bar with double-slit barrier), upright optical fringe screen with live intensity graph.',
+          formulas: 'Wave sum: y = A₁ sin(kr₁ − ωt) + A₂ sin(kr₂ − ωt + Δφ)\nNormalized intensity: I(z) = cos²([k(r₂ − r₁) + Δφ] / 2)\nConstructive (MAX): path diff Δr = mλ  (when Δφ = 0)\nDestructive (MIN):  path diff Δr = (m + ½)λ  (when Δφ = 0)\nFringe spacing: β ≈ λ D / d',
+          liveSub: (p) => {
+            const D = p.mode === 1 ? 6.53 : 4.33;
+            const i0 = Math.round(this._intensityAt(p, 0) * 100);
+            return `Speed v = f·λ = ${fmt(p.freq * p.lam, 2)} m/s  |  D = ${fmt(D, 2)} m\nβ = ${fmt((p.lam * D) / p.sep, 2)} m  |  Center I(0) = ${i0}%`;
+          },
+          procedure: [
+            'Start with Wave + Nodal Lines: moving cyan peaks are constructive antinodes; quiet muted gold lines are destructive nodes.',
+            'Drag Phase Shift Δφ to 180° — the center flips from MAX (100%) to MIN (0%) as crests meet troughs head-on.',
+            'Switch Display Mode to Intensity Map to see the stationary hyperbolic interference fan clearly.',
+            'Decrease Wavelength λ or increase Separation d and watch fringes pack closer together (β ∝ λ/d).'
+          ],
+          viva: [
+            'Constructive interference occurs when two waves arrive in phase (phase difference 0, ±2π, ±4π…).',
+            'Destructive interference occurs when they arrive half a cycle apart (±π, ±3π…), canceling to zero.',
+            'Fringe spacing grows with wavelength λ and screen distance D, and shrinks as source separation d increases.'
+          ]
+        },
+        init(ctx) {
+          const st = ctx.state;
+          const BASIN_Y = PLINTH_TOP + 0.06;
+          const WATER_Y = 1.00;
+          const WALL_H = 1.17;
+          const RIM_Y = BASIN_Y + WALL_H; // 1.56
+          const HALF_X = 4.33, HALF_Z = 3.13;
+          const SEG_X = 96, SEG_Z = 72;
+          st.cfg = { BASIN_Y, WATER_Y, WALL_H, RIM_Y, HALF_X, HALF_Z, SEG_X, SEG_Z };
+
+          expGroup.add(createStudioPlinth(9.80, 7.40, false));
+          addCornerLevelFeet(expGroup, 4.45, 3.25);
+
+          // Matte recessed basin lining seated strictly on PLINTH_TOP
+          const basin = new THREE.Mesh(
+            new THREE.BoxGeometry(8.80, 0.06, 6.40),
+            MAT.darkBase
+          );
+          basin.position.y = PLINTH_TOP + 0.03;
+          expGroup.add(basin);
+
+          // Crisp low-iron glass walls (rendered cleanly after opaque water)
+          const wallMidY = BASIN_Y + WALL_H * 0.5;
+          const makeWall = (w, d, x, z) => {
+            const m = new THREE.Mesh(new THREE.BoxGeometry(w, WALL_H, d), MAT.glass);
+            m.position.set(x, wallMidY, z);
+            m.renderOrder = 2;
+            m.userData.noNeonEdge = true;
+            expGroup.add(m);
+            return m;
+          };
+          makeWall(8.80, 0.06, 0, 3.17);
+          makeWall(8.80, 0.06, 0, -3.17);
+          makeWall(0.06, 6.28, -4.37, 0);
+          makeWall(0.06, 6.28, 4.37, 0);
+
+          // Chamfer-free architectural corner posts & satin-brass top rim
+          [[-4.37, -3.17], [4.37, -3.17], [-4.37, 3.17], [4.37, 3.17]].forEach(([cx, cz]) => {
+            const post = new THREE.Mesh(new THREE.BoxGeometry(0.14, WALL_H + 0.12, 0.14), MAT.body);
+            post.position.set(cx, wallMidY + 0.02, cz);
+            expGroup.add(post);
+          });
+          const rimYMid = RIM_Y + 0.03;
+          const makeRim = (w, d, x, z) => {
+            const r = new THREE.Mesh(new THREE.BoxGeometry(w, 0.06, d), MAT.accentMetal);
+            r.position.set(x, rimYMid, z);
+            expGroup.add(r);
+          };
+          makeRim(8.86, 0.12, 0, 3.17);
+          makeRim(8.86, 0.12, 0, -3.17);
+          makeRim(0.12, 6.46, -4.37, 0);
+          makeRim(0.12, 6.46, 4.37, 0);
+
+          // High-resolution opaque water surface with per-pixel WebGL1 shader (zero z-fighting)
+          const pal = getWavePalette(APP.theme);
+          const waterUniforms = {
+            uSx: { value: 0.0 }, uHalfD: { value: 1.1 }, uK: { value: 5.4 },
+            uOmegaT: { value: 0.0 }, uDelta: { value: 0.0 }, uAmp: { value: 0.26 },
+            uDamp: { value: 0.08 }, uIsSlit: { value: 0.0 }, uViewMode: { value: 1.0 },
+            uTroughCol: { value: new THREE.Color(...pal.trough) },
+            uMidCol: { value: new THREE.Color(...pal.mid) },
+            uCrestCol: { value: new THREE.Color(...pal.crest) },
+            uPeakCol: { value: new THREE.Color(...pal.peak) },
+            uNodeCol: { value: new THREE.Color(...pal.node) },
+            uLightDir: { value: new THREE.Vector3(0.45, 0.85, 0.50) }
+          };
+          const waterMat = new THREE.ShaderMaterial({
+            uniforms: waterUniforms,
+            vertexShader: `
+              uniform float uSx, uHalfD, uK, uOmegaT, uDelta, uAmp, uDamp, uIsSlit;
+              varying vec2 vXZ;
+              varying vec3 vWorldPos, vAxisX, vAxisY, vAxisZ;
+              float calcWaveY(vec2 xz) {
+                vec2 p1 = vec2(uSx, -uHalfD);
+                vec2 p2 = vec2(uSx,  uHalfD);
+                float r1 = sqrt(dot(xz - p1, xz - p1) + 0.025);
+                float r2 = sqrt(dot(xz - p2, xz - p2) + 0.025);
+                float w1 = sin(uK * r1 - uOmegaT) / (1.0 + uDamp * r1 + 0.05 * r1);
+                float w2 = sin(uK * r2 - uOmegaT + uDelta) / (1.0 + uDamp * r2 + 0.05 * r2);
+                float twoPt = uAmp * 0.56 * (w1 + w2);
+                if (uIsSlit > 0.5) {
+                  float plane = uAmp * 0.68 * sin(uK * (xz.x - uSx) - uOmegaT);
+                  float blend = smoothstep(-0.08, 0.08, xz.x - uSx);
+                  return mix(plane, twoPt, blend);
+                }
+                return twoPt;
+              }
+              void main() {
+                vec3 pos = position;
+                vXZ = pos.xz;
+                pos.y = calcWaveY(pos.xz);
+                vec4 worldPos = modelMatrix * vec4(pos, 1.0);
+                vWorldPos = worldPos.xyz;
+                vAxisX = (modelMatrix * vec4(1.0, 0.0, 0.0, 0.0)).xyz;
+                vAxisY = (modelMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz;
+                vAxisZ = (modelMatrix * vec4(0.0, 0.0, 1.0, 0.0)).xyz;
+                gl_Position = projectionMatrix * viewMatrix * worldPos;
+              }
+            `,
+            fragmentShader: `
+              uniform float uSx, uHalfD, uK, uOmegaT, uDelta, uAmp, uDamp, uIsSlit, uViewMode;
+              uniform vec3 uTroughCol, uMidCol, uCrestCol, uPeakCol, uNodeCol, uLightDir;
+              varying vec2 vXZ;
+              varying vec3 vWorldPos, vAxisX, vAxisY, vAxisZ;
+              float calcWaveY(vec2 xz) {
+                vec2 p1 = vec2(uSx, -uHalfD);
+                vec2 p2 = vec2(uSx,  uHalfD);
+                float r1 = sqrt(dot(xz - p1, xz - p1) + 0.025);
+                float r2 = sqrt(dot(xz - p2, xz - p2) + 0.025);
+                float w1 = sin(uK * r1 - uOmegaT) / (1.0 + uDamp * r1 + 0.05 * r1);
+                float w2 = sin(uK * r2 - uOmegaT + uDelta) / (1.0 + uDamp * r2 + 0.05 * r2);
+                float twoPt = uAmp * 0.56 * (w1 + w2);
+                if (uIsSlit > 0.5) {
+                  float plane = uAmp * 0.68 * sin(uK * (xz.x - uSx) - uOmegaT);
+                  float blend = smoothstep(-0.08, 0.08, xz.x - uSx);
+                  return mix(plane, twoPt, blend);
+                }
+                return twoPt;
+              }
+              void main() {
+                float eps = 0.035;
+                float hC = calcWaveY(vXZ);
+                float hX = calcWaveY(vXZ + vec2(eps, 0.0));
+                float hZ = calcWaveY(vXZ + vec2(0.0, eps));
+                vec3 nL = normalize(vec3(hC - hX, eps, hC - hZ));
+                vec3 N = normalize(vAxisX * nL.x + vAxisY * nL.y + vAxisZ * nL.z);
+                vec3 V = normalize(cameraPosition - vWorldPos);
+                vec3 L = normalize(uLightDir);
+                vec3 H = normalize(L + V);
+
+                float norm = max(0.06, uAmp * 0.90);
+                float u = clamp(hC / norm, -1.0, 1.0);
+                vec3 baseCol = u >= 0.0
+                  ? mix(uMidCol, uCrestCol, smoothstep(0.0, 0.85, u))
+                  : mix(uMidCol, uTroughCol, smoothstep(0.0, 0.90, -u));
+                baseCol = mix(baseCol, uPeakCol, smoothstep(0.70, 1.0, u) * 0.36);
+
+                float diff = 0.66 + 0.34 * max(dot(N, L), 0.0);
+                float spec = pow(max(dot(N, H), 0.0001), 28.0) * 0.20;
+                float fres = pow(max(1.0 - max(dot(N, V), 0.0), 0.0001), 3.0) * 0.13;
+                vec3 col = baseCol * diff + uPeakCol * (spec + fres);
+
+                vec2 p1 = vec2(uSx, -uHalfD);
+                vec2 p2 = vec2(uSx,  uHalfD);
+                float r1 = sqrt(dot(vXZ - p1, vXZ - p1) + 0.004);
+                float r2 = sqrt(dot(vXZ - p2, vXZ - p2) + 0.004);
+                float coh = cos(0.5 * (uK * (r2 - r1) + uDelta));
+                float I = coh * coh;
+                float region = (uIsSlit > 0.5 ? smoothstep(0.08, 0.32, vXZ.x - uSx) : 1.0)
+                             * smoothstep(0.28, 0.72, min(r1, r2));
+
+                if (uViewMode > 0.5 && uViewMode < 1.5) {
+                  float nodeZone = (1.0 - smoothstep(0.0, 0.22, abs(coh))) * region;
+                  float nodeLine = (1.0 - smoothstep(0.0, 0.052, abs(coh))) * region;
+                  col = mix(col, uTroughCol * 0.60, nodeZone * 0.45);
+                  col = mix(col, uNodeCol, nodeLine * 0.65);
+                } else if (uViewMode > 1.5) {
+                  vec3 envCol = mix(uTroughCol * 0.55, mix(uCrestCol, uPeakCol, 0.30), I);
+                  col = mix(col, envCol, 0.74 * region);
+                  float nodeLine = (1.0 - smoothstep(0.0, 0.045, abs(coh))) * region;
+                  col = mix(col, uNodeCol, nodeLine * 0.42);
+                }
+
+                float edgeX = 1.0 - smoothstep(4.02, 4.33, abs(vXZ.x));
+                float edgeZ = 1.0 - smoothstep(2.86, 3.13, abs(vXZ.y));
+                col *= (0.82 + 0.18 * edgeX * edgeZ);
+
+                gl_FragColor = vec4(col, 1.0);
+              }
+            `,
+            side: THREE.FrontSide
+          });
+          waterMat.userData = { preserveColor: true };
+
+          const wGeo = new THREE.PlaneGeometry(HALF_X * 2, HALF_Z * 2, SEG_X, SEG_Z);
+          wGeo.rotateX(-Math.PI / 2);
+          const water = new THREE.Mesh(wGeo, waterMat);
+          water.position.y = WATER_Y;
+          water.userData.noNeonEdge = true;
+          tagElement(water, 'Wave Surface', ['viewMode', 'lam', 'amp', 'freq', 'damping']);
+          expGroup.add(water);
+
+          // Four opaque vertex-colored skirts sealing the water volume down to BASIN_Y
+          const skirtMat = new THREE.MeshStandardMaterial({
+            vertexColors: true, roughness: 0.52, metalness: 0.08,
+            side: THREE.DoubleSide, userData: { preserveColor: true }
+          });
+          const skirtF = makeWaterSkirt(SEG_X, BASIN_Y, skirtMat);
+          const skirtB = makeWaterSkirt(SEG_X, BASIN_Y, skirtMat);
+          const skirtL = makeWaterSkirt(SEG_Z, BASIN_Y, skirtMat);
+          const skirtR = makeWaterSkirt(SEG_Z, BASIN_Y, skirtMat);
+          expGroup.add(skirtF, skirtB, skirtL, skirtR);
+
+          // Minimalist rail-clamped bridge gantry + twin voice-coil dippers (mode 0)
+          const gantry = new THREE.Group();
+          const rimTopY = RIM_Y + 0.06;
+          [-3.17, 3.17].forEach(gz => {
+            const foot = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.08, 0.18), MAT.body);
+            foot.position.set(0, rimTopY + 0.04, gz);
+            const leg = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.58, 0.12), MAT.body);
+            leg.position.set(0, rimTopY + 0.35, gz);
+            const clamp = makeKnurledKnob(0.052, 0.05);
+            clamp.rotation.x = Math.PI / 2;
+            clamp.position.set(0, rimTopY + 0.04, gz + Math.sign(gz) * 0.11);
+            gantry.add(foot, leg, clamp);
+          });
+          [-0.12, 0.12].forEach(rx => {
+            const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 6.40, 14), MAT.silver);
+            rail.rotation.x = Math.PI / 2;
+            rail.position.set(rx, rimTopY + 0.56, 0);
+            gantry.add(rail);
+          });
+
+          const makeDipper = () => {
+            const carriage = new THREE.Group();
+            const sled = createBeveledBox(0.38, 0.12, 0.30, 0.02, MAT.body);
+            sled.position.y = rimTopY + 0.56;
+            const housing = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.34, 22), MAT.body);
+            housing.position.y = rimTopY + 0.36;
+            const coilBand = new THREE.Mesh(
+              new THREE.CylinderGeometry(0.122, 0.122, 0.12, 22),
+              new THREE.MeshStandardMaterial({ map: createCoilWindingTex('#a8734d', '#442412', 8), roughness: 0.60, metalness: 0.48, userData: { preserveColor: true } })
+            );
+            coilBand.position.y = rimTopY + 0.36;
+            const phaseLedMat = new THREE.MeshBasicMaterial({ color: 0xc7ab7c });
+            const phaseRing = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.015, 8, 24), phaseLedMat);
+            phaseRing.rotation.x = Math.PI / 2;
+            phaseRing.position.y = rimTopY + 0.22;
+            phaseRing.userData.noNeonEdge = true;
+            const knob = makeKnurledKnob(0.052, 0.05);
+            knob.position.y = rimTopY + 0.65;
+            carriage.add(sled, housing, coilBand, phaseRing, knob);
+
+            const moving = new THREE.Group();
+            const rodLen = 0.94;
+            const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, rodLen, 12), MAT.accentMetal);
+            rod.position.y = rodLen * 0.5;
+            const tip = new THREE.Mesh(new THREE.SphereGeometry(0.072, 16, 16), MAT.copper);
+            moving.add(rod, tip);
+            carriage.add(moving);
+            carriage.userData.moving = moving;
+            carriage.userData.phaseLedMat = phaseLedMat;
+            tagElement(carriage, 'Coherent Wave Source', ['sep', 'phase', 'freq']);
+            gantry.add(carriage);
+            return carriage;
+          };
+          st.probe1 = makeDipper();
+          st.probe2 = makeDipper();
+          expGroup.add(gantry);
+
+          // Grounded plane-wave driver bar + double-slit barrier (mode 1)
+          const waveBar = new THREE.Group();
+          const barBridge = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.08, 6.46), MAT.body);
+          barBridge.position.set(-3.96, rimTopY + 0.28, 0);
+          [-3.17, 3.17].forEach(wz => {
+            const bracket = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.08, 0.14), MAT.body);
+            bracket.position.set(-4.18, rimTopY + 0.04, wz);
+            const post = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.28, 0.10), MAT.body);
+            post.position.set(-3.96, rimTopY + 0.16, wz);
+            waveBar.add(bracket, post);
+          });
+          const wbBlade = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.22, 5.95), MAT.silver);
+          wbBlade.position.set(-3.96, WATER_Y, 0);
+          [-1.9, 1.9].forEach(wz => {
+            const pRod = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, rimTopY + 0.24 - WATER_Y, 10), MAT.accentMetal);
+            pRod.position.set(-3.96, (rimTopY + 0.24 + WATER_Y) * 0.5, wz);
+            waveBar.add(pRod);
+          });
+          waveBar.add(wbBlade);
+          const wbMoving = new THREE.Group();
+          wbBlade.parent.remove(wbBlade);
+          wbMoving.add(wbBlade);
+          [-1.9, 1.9].forEach(wz => {
+            const pRod = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.90, 10), MAT.accentMetal);
+            pRod.position.set(-3.96, WATER_Y + 0.45, wz);
+            wbMoving.add(pRod);
+          });
+          waveBar.add(wbMoving);
+          tagElement(waveBar, 'Plane-Wave Generator', ['freq', 'lam', 'amp']);
+          expGroup.add(waveBar);
+          st.waveBar = waveBar;
+          st.wbMoving = wbMoving;
+
+          // Precision chamfer-free double-slit slats (zero bevel distortion when scaled)
+          const baffle = new THREE.Group();
+          baffle.position.set(-2.20, 0, 0);
+          const bH = RIM_Y - BASIN_Y + 0.06, bMidY = BASIN_Y + bH * 0.5;
+          const makeSlat = () => {
+            const g = new THREE.Group();
+            const wall = new THREE.Mesh(new THREE.BoxGeometry(0.11, bH, 1), MAT.body);
+            wall.position.y = bMidY;
+            const cap = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.04, 1), MAT.accentMetal);
+            cap.position.y = BASIN_Y + bH + 0.02;
+            g.add(wall, cap);
+            return g;
+          };
+          st.bafMid = makeSlat();
+          st.bafTop = makeSlat();
+          st.bafBot = makeSlat();
+          [-3.17, 3.17].forEach(bz => {
+            const clamp = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.12, 0.18), MAT.body);
+            clamp.position.set(0, rimTopY + 0.04, bz);
+            baffle.add(clamp);
+          });
+          baffle.add(st.bafMid, st.bafTop, st.bafBot);
+          tagElement(baffle, 'Double-Slit Barrier', ['sep', 'mode']);
+          expGroup.add(baffle);
+
+          // Upright Framed Optical Fringe Screen mounted flush on right brass rim (facing -X!)
+          const detCanvas = document.createElement('canvas');
+          detCanvas.width = 1024; detCanvas.height = 256;
+          const detTex = new THREE.CanvasTexture(detCanvas);
+          detTex.anisotropy = 4;
+
+          const rimCanvas = document.createElement('canvas');
+          rimCanvas.width = 512; rimCanvas.height = 16;
+          const rimTex = new THREE.CanvasTexture(rimCanvas);
+
+          const rimStrip = new THREE.Mesh(
+            new THREE.PlaneGeometry(HALF_Z * 2, 0.055),
+            new THREE.MeshBasicMaterial({ map: rimTex })
+          );
+          rimStrip.rotation.y = -Math.PI / 2;
+          rimStrip.position.set(4.306, rimYMid, 0);
+          rimStrip.userData.noNeonEdge = true;
+          expGroup.add(rimStrip);
+
+          // Two machined brass mounting posts anchoring the monitor to the right rim
+          [-2.55, 2.55].forEach(sz => {
+            const post = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.042, 0.16, 16), MAT.accentMetal);
+            post.position.set(4.42, rimTopY + 0.06, sz);
+            expGroup.add(post);
+          });
+
+          const detY = rimTopY + 0.72; // 2.34
+          const detHousing = new THREE.Mesh(new THREE.BoxGeometry(0.10, 1.24, 6.42), MAT.body);
+          detHousing.position.set(4.46, detY, 0); // front face strictly at x = 4.41
+          const bzTop = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.045, 6.46), MAT.accentMetal); bzTop.position.set(4.45, detY + 0.62, 0);
+          const bzBot = bzTop.clone(); bzBot.position.y = detY - 0.62;
+          const bzL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.28, 0.045), MAT.accentMetal); bzL.position.set(4.45, detY, -3.21);
+          const bzR = bzL.clone(); bzR.position.z = 3.21;
+
+          const detFace = new THREE.Mesh(
+            new THREE.PlaneGeometry(HALF_Z * 2, 1.12),
+            new THREE.MeshBasicMaterial({ map: detTex })
+          );
+          detFace.rotation.y = -Math.PI / 2;
+          detFace.position.set(4.404, detY, 0); // strictly proud of housing front (4.41)
+          detFace.userData.noNeonEdge = true;
+          tagElement(detHousing, 'Interference Fringe Screen', ['sep', 'lam', 'phase']);
+          expGroup.add(detHousing, bzTop, bzBot, bzL, bzR, detFace);
+
+          st.water = water; st.waterUniforms = waterUniforms;
+          st.skirtF = skirtF; st.skirtB = skirtB; st.skirtL = skirtL; st.skirtR = skirtR;
+          st.gantry = gantry; st.baffle = baffle;
+          st.detCanvas = detCanvas; st.detTex = detTex;
+          st.rimCanvas = rimCanvas; st.rimTex = rimTex;
+          st.lastDetKey = ''; st.lastSkirtKey = '';
+        },
+        step(dt, ctx) {
+          const p = ctx.params, st = ctx.state;
+          const { BASIN_Y, WATER_Y, HALF_X, HALF_Z, SEG_X, SEG_Z } = st.cfg;
+          const pal = getWavePalette(APP.theme);
+          const isSlit = p.mode === 1;
+          const sx = isSlit ? -2.20 : 0.0;
+
+          st.gantry.visible = !isSlit;
+          st.baffle.visible = isSlit;
+          st.waveBar.visible = isSlit;
+
+          if (isSlit) {
+            const half = p.sep * 0.5;
+            const slitHalf = Math.min(0.20, p.sep * 0.20);
+            const midLen = Math.max(0.10, p.sep - 2 * slitHalf);
+            const outerStart = half + slitHalf;
+            const outerLen = Math.max(0.12, HALF_Z - outerStart);
+            st.bafMid.scale.z = midLen; st.bafMid.position.z = 0;
+            st.bafBot.scale.z = outerLen; st.bafBot.position.z = outerStart + outerLen * 0.5;
+            st.bafTop.scale.z = outerLen; st.bafTop.position.z = -(outerStart + outerLen * 0.5);
+          }
+
+          const t = 0.35 + APP.simTime;
+          const k = (2 * Math.PI) / p.lam;
+          const omega = 2 * Math.PI * p.freq;
+          const omegaT = omega * t;
+          const delta = (p.phase * Math.PI) / 180;
+          const halfD = p.sep * 0.5;
+
+          // Update GPU shader uniforms (zero per-frame allocations)
+          const u = st.waterUniforms;
+          u.uSx.value = sx; u.uHalfD.value = halfD; u.uK.value = k;
+          u.uOmegaT.value = omegaT; u.uDelta.value = delta;
+          u.uAmp.value = p.amp; u.uDamp.value = p.damping;
+          u.uIsSlit.value = isSlit ? 1.0 : 0.0;
+          u.uViewMode.value = p.viewMode;
+          u.uTroughCol.value.setRGB(...pal.trough);
+          u.uMidCol.value.setRGB(...pal.mid);
+          u.uCrestCol.value.setRGB(...pal.crest);
+          u.uPeakCol.value.setRGB(...pal.peak);
+          u.uNodeCol.value.setRGB(...pal.node);
+
+          // Animate voice-coil dippers & live phase indicator rings
+          const s1 = Math.sin(-omegaT), s2 = Math.sin(-omegaT + delta);
+          st.probe1.position.z = -halfD;
+          st.probe2.position.z = halfD;
+          st.probe1.userData.moving.position.y = WATER_Y + p.amp * 0.56 * s1;
+          st.probe2.userData.moving.position.y = WATER_Y + p.amp * 0.56 * s2;
+          const phaseCol = (s, target) => {
+            const m = (s + 1) * 0.5;
+            target.setRGB(
+              pal.trough[0] + (pal.peak[0] - pal.trough[0]) * m,
+              pal.trough[1] + (pal.peak[1] - pal.trough[1]) * m,
+              pal.trough[2] + (pal.peak[2] - pal.trough[2]) * m
+            );
+          };
+          phaseCol(s1, st.probe1.userData.phaseLedMat.color);
+          phaseCol(s2, st.probe2.userData.phaseLedMat.color);
+          if (isSlit) {
+            st.wbMoving.position.y = p.amp * 0.46 * s1;
+          }
+
+          // Update 4 sealed side water skirts seamlessly matching top shader height
+          const skirtKey = `${t.toFixed(3)}_${p.mode}_${p.sep}_${p.lam}_${p.phase}_${p.amp}_${p.damping}_${APP.theme}`;
+          if (skirtKey !== st.lastSkirtKey) {
+            st.lastSkirtKey = skirtKey;
+            const norm = Math.max(0.06, p.amp * 0.90);
+            const lerpRgb = (a, b, f) => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
+            const updateSkirt = (skirt, seg, getXZ) => {
+              const sp = skirt.geometry.attributes.position;
+              const sc = skirt.geometry.attributes.color;
+              for (let i = 0; i <= seg; i++) {
+                const [x, z] = getXZ(i);
+                const h = waveHeightAt(p, x, z, t);
+                const f = THREE.MathUtils.clamp(h / norm, -1, 1);
+                const topC = f >= 0 ? lerpRgb(pal.mid, pal.crest, f) : lerpRgb(pal.mid, pal.trough, -f);
+                sp.setXYZ(i * 2, x, WATER_Y + h, z);
+                sp.setXYZ(i * 2 + 1, x, BASIN_Y, z);
+                sc.setXYZ(i * 2, topC[0], topC[1], topC[2]);
+                sc.setXYZ(i * 2 + 1, pal.deep[0], pal.deep[1], pal.deep[2]);
+              }
+              sp.needsUpdate = true; sc.needsUpdate = true;
+              skirt.geometry.computeVertexNormals();
+            };
+            updateSkirt(st.skirtB, SEG_X, i => [-HALF_X + (i / SEG_X) * HALF_X * 2, -HALF_Z]);
+            updateSkirt(st.skirtF, SEG_X, i => [-HALF_X + (i / SEG_X) * HALF_X * 2,  HALF_Z]);
+            updateSkirt(st.skirtL, SEG_Z, i => [-HALF_X, -HALF_Z + (i / SEG_Z) * HALF_Z * 2]);
+            updateSkirt(st.skirtR, SEG_Z, i => [ HALF_X, -HALF_Z + (i / SEG_Z) * HALF_Z * 2]);
+          }
+
+          // Update high-res detector screen & waterline rim LED strip
+          const detKey = `${p.mode}_${p.sep}_${p.lam}_${p.phase}_${APP.theme}`;
+          if (detKey !== st.lastDetKey) {
+            st.lastDetKey = detKey;
+
+            // Rim strip right along right tank wall
+            const rg = st.rimCanvas.getContext('2d');
+            rg.fillStyle = pal.detBg; rg.fillRect(0, 0, 512, 16);
+            for (let px = 0; px < 512; px++) {
+              const z = -HALF_Z + (px / 511) * (HALF_Z * 2);
+              const I = this._intensityAt(p, z);
+              rg.fillStyle = pal.detAccent;
+              rg.globalAlpha = 0.08 + I * 0.92;
+              rg.fillRect(px, 0, 1.5, 16);
+            }
+            rg.globalAlpha = 1;
+            st.rimTex.needsUpdate = true;
+
+            // Main high-res detector monitor (fringes + integrated I(z) curve + order markers)
+            const g = st.detCanvas.getContext('2d');
+            const W = 1024, H = 256, plotTop = 44, plotBot = 216, plotH = plotBot - plotTop;
+            g.fillStyle = pal.detBg; g.fillRect(0, 0, W, H);
+
+            // Soft vertical interference bands behind graph
+            for (let px = 0; px < W; px += 2) {
+              const z = -HALF_Z + (px / (W - 1)) * (HALF_Z * 2);
+              const I = this._intensityAt(p, z);
+              g.fillStyle = pal.detAccent;
+              g.globalAlpha = I * 0.34;
+              g.fillRect(px, plotTop, 2.5, plotH);
+            }
+            g.globalAlpha = 1;
+
+            // Subtle reference gridlines (I = 0%, 50%, 100%)
+            g.strokeStyle = pal.detGrid; g.lineWidth = 1.5;
+            [plotTop, (plotTop + plotBot) * 0.5, plotBot].forEach(y => {
+              g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke();
+            });
+            g.setLineDash([6, 6]);
+            g.beginPath(); g.moveTo(W * 0.5, plotTop); g.lineTo(W * 0.5, plotBot); g.stroke();
+            g.setLineDash([]);
+
+            // Smooth I(z) intensity curve + soft peak glow
+            g.strokeStyle = pal.detCurve; g.lineWidth = 3.6;
+            g.beginPath();
+            for (let px = 0; px <= W; px += 3) {
+              const z = -HALF_Z + (px / W) * (HALF_Z * 2);
+              const I = this._intensityAt(p, z);
+              const y = plotBot - I * (plotH - 8);
+              if (px === 0) g.moveTo(px, y); else g.lineTo(px, y);
+            }
+            g.stroke();
+
+            // Header bar with live status
+            g.fillStyle = pal.detText;
+            g.font = '700 18px "JetBrains Mono", monospace';
+            g.textAlign = 'left';
+            g.fillText(`INTERFERENCE INTENSITY  I(z)   ·   d=${p.sep.toFixed(1)}m   λ=${p.lam.toFixed(2)}m   Δφ=${p.phase}°`, 20, 27);
+            g.fillStyle = pal.detCurve;
+            g.textAlign = 'right';
+            g.fillText(this._centerLabel(p), W - 20, 27);
+
+            // Bottom meter scale ticks
+            g.strokeStyle = pal.detNode; g.fillStyle = pal.detText;
+            g.lineWidth = 2; g.font = '600 17px "JetBrains Mono", monospace'; g.textAlign = 'center';
+            for (let m = -3; m <= 3; m++) {
+              const px = ((m + HALF_Z) / (HALF_Z * 2)) * W;
+              g.beginPath(); g.moveTo(px, plotBot); g.lineTo(px, plotBot + 10); g.stroke();
+              g.fillText(`${m > 0 ? '+' : ''}${m} m`, px, H - 14);
+            }
+
+            // Mark destructive nodal positions along baseline with small ticks
+            const k = (2 * Math.PI) / p.lam;
+            const delta = (p.phase * Math.PI) / 180;
+            const xDet = 4.33;
+            g.fillStyle = pal.detNode;
+            for (let m = -5; m <= 5; m++) {
+              const targetDiff = (m + 0.5) * 2 * Math.PI - delta;
+              let bestZ = null, bestErr = 0.08;
+              for (let s = 0; s <= 400; s++) {
+                const z = -HALF_Z + (s / 400) * (HALF_Z * 2);
+                const diff = k * (Math.hypot(xDet - sx, z - halfD) - Math.hypot(xDet - sx, z + halfD));
+                const err = Math.abs(diff - targetDiff);
+                if (err < bestErr) { bestErr = err; bestZ = z; }
+              }
+              if (bestZ !== null) {
+                const px = ((bestZ + HALF_Z) / (HALF_Z * 2)) * W;
+                g.beginPath(); g.arc(px, plotBot, 4.5, 0, Math.PI * 2); g.fill();
+              }
+            }
+            st.detTex.needsUpdate = true;
+          }
+        },
+        getTelemetry(p) {
+          const D = p.mode === 1 ? 6.53 : 4.33;
+          return [
+            { label: 'Fringe β', val: fmt((p.lam * D) / p.sep, 2), unit: 'm' },
+            { label: 'Wave Speed', val: fmt(p.freq * p.lam, 2), unit: 'm/s' },
+            { label: 'Phase Δφ', val: String(p.phase), unit: '°' },
+            { label: 'Center I(0)', val: String(Math.round(this._intensityAt(p, 0) * 100)), unit: '%' }
+          ];
+        },
+        drawPlot(ctx, g, p) {
+          const pal = getWavePalette(APP.theme);
+          ctx.strokeStyle = pal.detAccent; ctx.lineWidth = 2; ctx.beginPath();
+          for (let i = 0; i <= 180; i++) {
+            const z = -3.13 + (i / 180) * 6.26;
+            const I = this._intensityAt(p, z);
+            const px = g.pad.l + (i / 180) * g.pw;
+            const py = g.pad.t + g.ph - I * g.ph * 0.90;
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+          ctx.fillStyle = g.textMuted; ctx.font = '9px "JetBrains Mono", monospace';
+          ctx.fillText('-3.1m', g.pad.l, g.h - 7);
+          ctx.fillText('z = 0', g.pad.l + g.pw / 2 - 12, g.h - 7);
+          ctx.fillText('+3.1m', g.w - g.pad.r - 28, g.h - 7);
+          ctx.fillText('I(z)', 4, g.pad.t + 8);
+        }
+      }
+    ];
+    EXPERIMENTS.push(...NEW_EXPERIMENTS);
 
     /* =========================================================================
        8. UI BUILDERS & EXPERIMENT LIFECYCLE
@@ -6840,7 +9251,7 @@
         const lines = [APP.activeExp.obsHeaders.join(','), ...APP.observations.map((r, i) => [i + 1, ...r].join(','))];
         const a = document.createElement('a');
         a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' }));
-        a.download = `just_physics_${APP.activeExp.id}.csv`;
+        a.download = `NOESIS_physics_${APP.activeExp.id}.csv`;
         a.click();
         showToast('Exported CSV');
       });
@@ -7017,8 +9428,13 @@
         const simDt = APP.playing ? dt : 0;
         if (APP.playing) APP.simTime += dt;
         APP.activeExp.step(simDt, APP);
-        const liveAnimUI = APP.playing && APP.activeExp.id === 'bhloop';
-        if (APP.uiDirty || (liveAnimUI && APP.frameCount % 4 === 0)) {
+          const liveAnimUI = APP.playing && (
+          APP.activeExp.id === 'bhloop' ||
+          APP.activeExp.id === 'projectile-3d' ||
+          APP.activeExp.id === 'inclined-plane' ||
+          APP.activeExp.id === 'collisions-3d' ||
+          APP.activeExp.id === 'atwood-machine'
+        );        if (APP.uiDirty || (liveAnimUI && APP.frameCount % 4 === 0)) {
           APP.uiDirty = false;
           updateLiveUI();
         }
