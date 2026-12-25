@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JUST simulate</title>
+  <title>NOESIS simulate</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -480,7 +480,7 @@
       color: var(--gold-bright);
     }
 
-    /* Transition Out State — Syncs Directly Into JUST_simulate.html */
+    /* Transition Out State — Syncs Directly Into NOESIS_simulate.html */
     body.transitioning .top-nav {
       opacity: 0;
       transform: translateY(-18px);
@@ -549,15 +549,15 @@
     <header class="top-nav">
       <div class="brand">
         <div class="brand-word">
-          <span>JUST</span><span class="accent-word">simulate</span>
+          <span>NOESIS</span><span class="accent-word">simulate</span>
         </div>
       </div>
       <nav class="nav-links">
-        <a href="JUST_simulate.html" class="nav-link launch-trigger">Parts Library</a>
-        <a href="JUST_simulate.html" class="nav-link launch-trigger">Logic Analyzer</a>
-        <a href="JUST_simulate.html" class="nav-link launch-trigger">Truth Table</a>
-        <a href="JUST_simulate.html" class="nav-link launch-trigger">Workspace</a>
-        <a href="JUST_simulate.html" class="nav-link console launch-trigger">Launch Studio</a>
+        <a href="NOESIS_simulate.html" class="nav-link launch-trigger">Parts Library</a>
+        <a href="NOESIS_simulate.html" class="nav-link launch-trigger">Logic Analyzer</a>
+        <a href="NOESIS_simulate.html" class="nav-link launch-trigger">Truth Table</a>
+        <a href="NOESIS_simulate.html" class="nav-link launch-trigger">Workspace</a>
+        <a href="NOESIS_simulate.html" class="nav-link console launch-trigger">Launch Studio</a>
       </nav>
     </header>
 
@@ -570,12 +570,12 @@
         <p class="hero-description">
           A curated digital &amp; analog circuit studio with 74xx TTL ICs, live 4-state signal probing, logic analyzer waveforms, and truth table synthesis.
         </p>
-        <a href="JUST_simulate.html" class="btn-start launch-trigger" id="startBtn">
+        <a href="NOESIS_simulate.html" class="btn-start launch-trigger" id="startBtn">
           <span>Initialize Simulator</span>
           <span class="btn-arrow">&rarr;</span>
         </a>
         <div class="platform-tag">
-          JUST. Digital Circuit Studio &amp; Schematic Engine
+          NOESIS. Digital Circuit Studio &amp; Schematic Engine
         </div>
       </section>
 
@@ -1022,7 +1022,7 @@
       }
 
       window.addEventListener('message', (event) => {
-        if (event.source !== window.parent || event.data?.type !== 'just-preview-resize') return;
+        if (event.source !== window.parent || event.data?.type !== 'NOESIS-preview-resize') return;
         const shouldPause = event.data.resizing === true;
         if (shouldPause === previewResizePaused) return;
         previewResizePaused = shouldPause;
@@ -1046,7 +1046,7 @@
         transitionStart = performance.now();
         document.body.classList.add('transitioning');
 
-        setTimeout(() => { window.location.href = 'JUST_simulate.html'; }, TRANSITION_DURATION + 40);
+        setTimeout(() => { window.location.href = 'NOESIS_simulate.html'; }, TRANSITION_DURATION + 40);
       }
 
       launchTriggers.forEach(el => el.addEventListener('click', startTransition));
