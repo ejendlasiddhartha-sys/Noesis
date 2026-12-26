@@ -945,6 +945,84 @@
 
     [data-theme="premium"] .tbl-style-ctl { display: none !important; }
 
+    /* ================= IMAGE CROP & PREVIEW MODAL ================= */
+    .crop-backdrop {
+      position: fixed; inset: 0; z-index: 90;
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px;
+      background: rgba(0, 0, 0, 0.62);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.22s var(--ease-silk);
+    }
+    .crop-backdrop.open { opacity: 1; pointer-events: auto; }
+    .crop-modal {
+      width: min(560px, 100%);
+      max-height: calc(100vh - 48px);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      display: flex; flex-direction: column; gap: 12px;
+      background: rgba(var(--glass-rgb), 0.94);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      transform: translate3d(0, 10px, 0) scale(0.97);
+      transition: transform 0.28s var(--ease-spring);
+    }
+    .crop-backdrop.open .crop-modal { transform: translate3d(0, 0, 0) scale(1); }
+    [data-theme="neon"] .crop-modal {
+      border-color: rgba(var(--accent-rgb), 0.52);
+      box-shadow: 0 0 calc(20px * var(--glow-mult)) rgba(var(--accent-rgb), 0.30);
+    }
+    .crop-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-bottom: 8px; border-bottom: 1px solid var(--glass-border);
+    }
+    .crop-title {
+      font: 700 10px var(--mono); letter-spacing: 0.12em; color: var(--text-muted);
+    }
+    .crop-stage-wrap {
+      display: flex; align-items: center; justify-content: center;
+      min-height: 240px; max-height: 55vh;
+      overflow: hidden; border-radius: var(--radius-md);
+      background: var(--input-bg); border: 1px solid var(--glass-border);
+      padding: 10px;
+    }
+    .crop-stage {
+      position: relative; display: inline-block;
+      line-height: 0; user-select: none; touch-action: none;
+    }
+    .crop-stage img {
+      display: block; max-width: 100%; max-height: calc(55vh - 22px);
+      pointer-events: none; border-radius: 6px;
+    }
+    .crop-box {
+      position: absolute; cursor: move;
+      border: 1.5px solid var(--accent);
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.52);
+      border-radius: 4px;
+    }
+    .crop-box::before, .crop-box::after {
+      content: ""; position: absolute; pointer-events: none;
+      border: 1px dashed rgba(255, 255, 255, 0.28);
+    }
+    .crop-box::before { inset: 33.33% 0; border-left: 0; border-right: 0; }
+    .crop-box::after { inset: 0 33.33%; border-top: 0; border-bottom: 0; }
+    .crop-handle {
+      position: absolute; width: 12px; height: 12px;
+      border-radius: 3px; background: var(--accent);
+      border: 2px solid var(--bg);
+    }
+    .crop-handle[data-h="nw"] { top: -6px; left: -6px; cursor: nwse-resize; }
+    .crop-handle[data-h="ne"] { top: -6px; right: -6px; cursor: nesw-resize; }
+    .crop-handle[data-h="sw"] { bottom: -6px; left: -6px; cursor: nesw-resize; }
+    .crop-handle[data-h="se"] { bottom: -6px; right: -6px; cursor: nwse-resize; }
+    .crop-foot {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: wrap;
+    }
+    .crop-actions { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+    .crop-meta { font: 10.5px var(--mono); color: var(--text-muted); }
+
     @media (max-width: 760px) {
       .panel-resize-handle { display: none; }
       .sidebar { position: fixed; top: var(--header-h); bottom: 0; left: 0; margin-left: 0 !important; }
@@ -1115,10 +1193,18 @@
                 </label>
               </div>
             </div>
-            <label class="r-color" title="Text Color" aria-label="Text Color">
-              <svg viewBox="0 0 24 24"><path d="m5 18 7-14 7 14"/><path d="M7.5 13h9"/><line x1="4" y1="21" x2="20" y2="21" stroke="#f87171" stroke-width="2.2"/></svg>
-              <input type="color" id="foreColorInput" value="#f87171" />
-            </label>
+            <div class="hilite-wrap">
+              <button class="r-btn" id="foreColorBtn" title="Text Color" aria-label="Text Color">
+                <svg viewBox="0 0 24 24"><path d="m5 18 7-14 7 14"/><path d="M7.5 13h9"/><line id="foreColorBar" x1="4" y1="21" x2="20" y2="21" stroke="#f87171" stroke-width="2.2"/></svg>
+              </button>
+              <div class="hilite-menu glass" id="foreColorMenu">
+                <div class="hilite-swatches" id="foreColorSwatches"></div>
+                <label class="hilite-custom-row">
+                  <span>Custom color</span>
+                  <input type="color" id="foreColorInput" value="#f87171" />
+                </label>
+              </div>
+            </div>
           </div>
 
           <div class="r-group">
@@ -1359,6 +1445,35 @@
   </div>
 
   <div class="toast glass" id="toast"></div>
+  <div class="crop-backdrop" id="cropBackdrop" aria-hidden="true">
+    <div class="crop-modal glass" role="dialog" aria-modal="true" aria-label="Crop and preview image">
+      <div class="crop-head">
+        <span class="crop-title">PREVIEW &amp; CROP</span>
+        <button class="icon-btn" id="cropCloseBtn" style="width:28px;height:28px;" title="Cancel (Esc)" aria-label="Cancel">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="crop-stage-wrap">
+        <div class="crop-stage" id="cropStage">
+          <img id="cropPreviewImg" alt="Upload preview" />
+          <div class="crop-box" id="cropBox">
+            <span class="crop-handle" data-h="nw"></span>
+            <span class="crop-handle" data-h="ne"></span>
+            <span class="crop-handle" data-h="sw"></span>
+            <span class="crop-handle" data-h="se"></span>
+          </div>
+        </div>
+      </div>
+      <div class="crop-foot">
+        <span class="crop-meta" id="cropMeta">0 × 0 px</span>
+        <div class="crop-actions">
+          <button class="mk-btn" id="cropResetBtn" type="button">Reset</button>
+          <button class="mk-btn" id="cropCancelBtn" type="button">Cancel</button>
+          <button class="mk-btn" id="cropInsertBtn" type="button" style="background:var(--accent);color:var(--accent-text);border-color:var(--accent);">Insert</button>
+        </div>
+      </div>
+    </div>
+  </div>
   <script>
     (() => {
       "use strict";
@@ -1397,6 +1512,18 @@
         { name: "Purple", hex: "#a855f7" },
         { name: "Orange", hex: "#fb923c" },
         { name: "Gold", hex: "#b69b72" }
+      ];
+      const TEXT_COLOR_PRESETS = [
+        { name: "White", hex: "#f2f2f3" },
+        { name: "Muted", hex: "#9a9aa2" },
+        { name: "Gold", hex: "#b69b72" },
+        { name: "Red", hex: "#f87171" },
+        { name: "Orange", hex: "#fb923c" },
+        { name: "Yellow", hex: "#facc15" },
+        { name: "Green", hex: "#22c55e" },
+        { name: "Sky", hex: "#38bdf8" },
+        { name: "Purple", hex: "#a855f7" },
+        { name: "Pink", hex: "#f472b6" }
       ];
       const MK_COLORS = ["#b69b72", "#ece7df", "#f87171", "#facc15", "#22c55e", "#38bdf8", "#a855f7", "#111827"];
       const THEME_PRESETS = {
@@ -1611,6 +1738,7 @@
       $("hiliteBtn").addEventListener("click", e => {
         e.stopPropagation();
         captureSelection();
+        $("foreColorMenu").classList.remove("open");
         $("hiliteMenu").classList.toggle("open");
       });
       $("hiliteMenu").addEventListener("click", e => e.stopPropagation());
@@ -1619,6 +1747,58 @@
         applyHighlight(hexToRgba(e.target.value, 0.38));
       });
       $("hiliteCustomInput").addEventListener("change", () => $("hiliteMenu").classList.remove("open"));
+
+      function applyForeColor(colorCss) {
+        restoreSelection();
+        $("editorBody").focus();
+        document.execCommand("styleWithCSS", false, true);
+        if (colorCss === "default") {
+          const defaultCol = getComputedStyle(document.documentElement).getPropertyValue("--text").trim();
+          document.execCommand("foreColor", false, defaultCol);
+          $("foreColorBar").setAttribute("stroke", defaultCol);
+        } else {
+          document.execCommand("foreColor", false, colorCss);
+          $("foreColorBar").setAttribute("stroke", colorCss);
+        }
+        scheduleSave();
+      }
+
+      const foreColorSwatches = $("foreColorSwatches");
+      TEXT_COLOR_PRESETS.forEach(p => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "hilite-sw";
+        b.style.background = p.hex; b.title = p.name;
+        b.addEventListener("mousedown", e => e.preventDefault());
+        b.addEventListener("click", e => {
+          e.stopPropagation();
+          applyForeColor(p.hex);
+          $("foreColorInput").value = p.hex;
+          $("foreColorMenu").classList.remove("open");
+        });
+        foreColorSwatches.appendChild(b);
+      });
+      const clearForeBtn = document.createElement("button");
+      clearForeBtn.type = "button"; clearForeBtn.className = "hilite-sw clear";
+      clearForeBtn.title = "Reset to theme text color";
+      clearForeBtn.addEventListener("mousedown", e => e.preventDefault());
+      clearForeBtn.addEventListener("click", e => {
+        e.stopPropagation();
+        applyForeColor("default");
+        $("foreColorMenu").classList.remove("open");
+      });
+      foreColorSwatches.appendChild(clearForeBtn);
+
+      $("foreColorBtn").addEventListener("mousedown", e => { e.preventDefault(); captureSelection(); });
+      $("foreColorBtn").addEventListener("click", e => {
+        e.stopPropagation();
+        captureSelection();
+        $("hiliteMenu").classList.remove("open");
+        $("foreColorMenu").classList.toggle("open");
+      });
+      $("foreColorMenu").addEventListener("click", e => e.stopPropagation());
+      $("foreColorInput").addEventListener("mousedown", () => captureSelection());
+      $("foreColorInput").addEventListener("input", e => applyForeColor(e.target.value));
+      $("foreColorInput").addEventListener("change", () => $("foreColorMenu").classList.remove("open"));
 
       /* ================= RESIZABLE SIDE PANELS ================= */
       function applyPanelWidths() {
@@ -1793,16 +1973,42 @@
         });
       }
 
-      $("bgFileInput").addEventListener("change", async e => {
-        const files = [...e.target.files]; if (!files.length) return;
-        for (const f of files) {
-          if (!f.type.startsWith("image/")) continue;
-          try { bgImages.push(await compressImage(f)); activeBgIdx = bgImages.length - 1; } catch {}
-        }
-        saveBgList();
-        if (activeBgIdx >= 0) animateBackgroundLayer(bgImages[activeBgIdx]);
-        renderBgGallery(); savePrefs(); e.target.value = "";
+      $("bgFileInput").addEventListener("change", e => {
+        const files = [...e.target.files].filter(f => f.type.startsWith("image/"));
+        e.target.value = "";
+        if (!files.length) return;
+
+        const addBgFromCanvas = (canvas, outW, outH) => {
+          const maxDim = 1600;
+          const scale = Math.min(1, maxDim / Math.max(outW, outH));
+          let target = canvas;
+          if (scale < 1) {
+            target = document.createElement("canvas");
+            target.width = Math.max(1, Math.round(outW * scale));
+            target.height = Math.max(1, Math.round(outH * scale));
+            target.getContext("2d").drawImage(canvas, 0, 0, target.width, target.height);
+          }
+          bgImages.push(target.toDataURL("image/webp", 0.78));
+          activeBgIdx = bgImages.length - 1;
+          saveBgList();
+          animateBackgroundLayer(bgImages[activeBgIdx]);
+          renderBgGallery();
+          savePrefs();
+        };
+
+        files.forEach(f => {
+          const r = new FileReader();
+          r.onload = () => {
+            if (!cropBackdrop.classList.contains("open")) {
+              openCropModal(r.result, addBgFromCanvas);
+            } else {
+              cropQueue.push({ dataUrl: r.result, onConfirm: addBgFromCanvas });
+            }
+          };
+          r.readAsDataURL(f);
+        });
       });
+
       $("clearBgBtn").addEventListener("click", () => {
         bgImages = []; activeBgIdx = -1; localStorage.removeItem(BG_LIST_KEY);
         animateBackgroundLayer(null); renderBgGallery(); savePrefs(); toast("Backgrounds cleared");
@@ -2993,6 +3199,7 @@
       document.addEventListener("click", () => {
         $("exportMenu").classList.remove("open");
         $("hiliteMenu").classList.remove("open");
+        $("foreColorMenu").classList.remove("open");
         if (selectedLinkIdx >= 0) closeConnPopover();
       });
 
@@ -3089,7 +3296,6 @@
         const s = $("fontSizeSelect"); s.selectedIndex = Math.max(0, s.selectedIndex - 1);
         $("editorBody").focus(); document.execCommand("fontSize", false, s.value); scheduleSave(); requestAnimationFrame(renderConnectors);
       });
-      $("foreColorInput").addEventListener("input", e => { $("editorBody").focus(); document.execCommand("foreColor", false, e.target.value); scheduleSave(); });
       $("lineHeightSelect").addEventListener("change", e => { $("editorBody").style.lineHeight = e.target.value; requestAnimationFrame(renderConnectors); });
       $("sortLinesBtn").addEventListener("click", () => {
         const lines = $("editorBody").innerText.split("\n").filter(Boolean).sort((a, b) => a.localeCompare(b));
@@ -3124,16 +3330,178 @@
         });
         renderFloatingItems(); scheduleSave();
       });
+      /* ================= IMAGE CROP & PREVIEW ================= */
+      const cropBackdrop = $("cropBackdrop");
+      const cropImg = $("cropPreviewImg");
+      const cropBox = $("cropBox");
+      const cropMeta = $("cropMeta");
+      let cropRect = { x: 0, y: 0, w: 0, h: 0 };
+      let cropDrag = null;
+      let cropCallback = null;
+      let cropQueue = [];
+
+      function syncCropBox() {
+        const dw = cropImg.clientWidth || 1;
+        const dh = cropImg.clientHeight || 1;
+        cropBox.style.left = cropRect.x + "px";
+        cropBox.style.top = cropRect.y + "px";
+        cropBox.style.width = cropRect.w + "px";
+        cropBox.style.height = cropRect.h + "px";
+
+        const sx = cropImg.naturalWidth / dw;
+        const sy = cropImg.naturalHeight / dh;
+        cropMeta.textContent = `${Math.round(cropRect.w * sx)} × ${Math.round(cropRect.h * sy)} px`;
+      }
+
+      function resetCropRect() {
+        cropRect = {
+          x: 0,
+          y: 0,
+          w: cropImg.clientWidth || 1,
+          h: cropImg.clientHeight || 1
+        };
+        syncCropBox();
+      }
+
+      function closeCropModal() {
+        cropBackdrop.classList.remove("open");
+        cropBackdrop.setAttribute("aria-hidden", "true");
+        cropImg.removeAttribute("src");        
+        cropDrag = null;
+        cropCallback = null;
+        if (cropQueue.length > 0) {
+          const next = cropQueue.shift();
+          setTimeout(() => openCropModal(next.dataUrl, next.onConfirm), 180);
+        }
+      }
+
+      function openCropModal(dataUrl, onConfirm) {
+        cropCallback = onConfirm || null;
+        cropImg.onload = () => {
+          cropBackdrop.classList.add("open");
+          cropBackdrop.setAttribute("aria-hidden", "false");
+          requestAnimationFrame(resetCropRect);
+        };
+        cropImg.src = dataUrl;
+      }
+
+      cropBox.addEventListener("pointerdown", e => {
+        if (e.button !== 0) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const handle = e.target.dataset.h || "move";
+        cropDrag = {
+          handle,
+          sx: e.clientX,
+          sy: e.clientY,
+          start: { ...cropRect }
+        };
+        cropBox.setPointerCapture(e.pointerId);
+      });
+
+      cropBox.addEventListener("pointermove", e => {
+        if (!cropDrag) return;
+        const dw = cropImg.clientWidth || 1;
+        const dh = cropImg.clientHeight || 1;
+        const minSize = 24;
+        const dx = e.clientX - cropDrag.sx;
+        const dy = e.clientY - cropDrag.sy;
+        const s = cropDrag.start;
+        let { x, y, w, h } = s;
+
+        if (cropDrag.handle === "move") {
+          x = Math.max(0, Math.min(dw - w, s.x + dx));
+          y = Math.max(0, Math.min(dh - h, s.y + dy));
+        } else {
+          if (cropDrag.handle.includes("e")) {
+            w = Math.max(minSize, Math.min(dw - s.x, s.w + dx));
+          }
+          if (cropDrag.handle.includes("s")) {
+            h = Math.max(minSize, Math.min(dh - s.y, s.h + dy));
+          }
+          if (cropDrag.handle.includes("w")) {
+            const nx = Math.max(0, Math.min(s.x + s.w - minSize, s.x + dx));
+            w = s.w + (s.x - nx);
+            x = nx;
+          }
+          if (cropDrag.handle.includes("n")) {
+            const ny = Math.max(0, Math.min(s.y + s.h - minSize, s.y + dy));
+            h = s.h + (s.y - ny);
+            y = ny;
+          }
+        }
+        cropRect = { x, y, w, h };
+        syncCropBox();
+      });
+
+      const endCropDrag = () => { cropDrag = null; };
+      cropBox.addEventListener("pointerup", endCropDrag);
+      cropBox.addEventListener("pointercancel", endCropDrag);
+
+      $("cropResetBtn").addEventListener("click", resetCropRect);
+      $("cropCancelBtn").addEventListener("click", closeCropModal);
+      $("cropCloseBtn").addEventListener("click", closeCropModal);
+      cropBackdrop.addEventListener("click", e => {
+        if (e.target === cropBackdrop) closeCropModal();
+      });
+
+      $("cropInsertBtn").addEventListener("click", () => {
+        if (!cropImg.naturalWidth) { closeCropModal(); return; }
+        const dw = cropImg.clientWidth || 1;
+        const dh = cropImg.clientHeight || 1;
+        const sx = cropImg.naturalWidth / dw;
+        const sy = cropImg.naturalHeight / dh;
+
+        const outW = Math.max(1, Math.round(cropRect.w * sx));
+        const outH = Math.max(1, Math.round(cropRect.h * sy));
+        const canvas = document.createElement("canvas");
+        canvas.width = outW;
+        canvas.height = outH;
+        canvas.getContext("2d").drawImage(
+          cropImg,
+          Math.round(cropRect.x * sx),
+          Math.round(cropRect.y * sy),
+          outW,
+          outH,
+          0,
+          0,
+          outW,
+          outH
+        );
+
+        const cb = cropCallback;
+        if (cb) {
+          cb(canvas, outW, outH);
+        } else {
+          const n = getActive();
+          if (n) {
+            const dataUrl = canvas.toDataURL("image/png");
+            const scale = Math.min(1, 300 / outW);
+            n.items.push({
+              id: uid(),
+              type: "image",
+              x: 80,
+              y: 120,
+              w: Math.max(150, Math.round(outW * scale)),
+              h: Math.max(80, Math.round(outH * scale)),
+              src: dataUrl
+            });
+            renderFloatingItems();
+            scheduleSave();
+          }
+        }
+        closeCropModal();
+      });
+
       $("attachFileBtn").addEventListener("click", () => $("attachFileInput").click());
       $("attachFileInput").addEventListener("change", e => {
-        const file = e.target.files[0]; const n = getActive();
+        const file = e.target.files[0];
+        const n = getActive();
         if (!file || !n) return;
         const r = new FileReader();
-        r.onload = () => {
-          n.items.push({ id: uid(), type: "image", x: 80, y: 120, w: 280, h: 210, src: r.result });
-          renderFloatingItems(); scheduleSave();
-        };
-        r.readAsDataURL(file); e.target.value = "";
+        r.onload = () => openCropModal(r.result);
+        r.readAsDataURL(file);
+        e.target.value = "";
       });
 
       /* ================= TOP PANEL & SHORT NOTES VISIBILITY ================= */
@@ -3206,7 +3574,8 @@
         const mod = e.ctrlKey || e.metaKey;
         if (!mod) {
           if (e.key === "Escape") {
-            if (selectedLinkIdx >= 0) closeConnPopover();
+            if (cropBackdrop.classList.contains("open")) closeCropModal();
+            else if (selectedLinkIdx >= 0) closeConnPopover();
             else if (markupMode) setMarkupMode(false);
           }
           return;
