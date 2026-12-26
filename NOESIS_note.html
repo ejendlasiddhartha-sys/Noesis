@@ -102,8 +102,8 @@
       --bg: #02060a;
       --bg-grad: radial-gradient(circle at 50% 42%, #05131c 0%, #02060a 78%);
       --glass-rgb: 5, 20, 28;
-      --glass-border: rgba(0, 238, 255, 0.24);
-      --glass-highlight: rgba(0, 238, 255, 0.14);
+      --glass-border: rgba(0, 238, 255, 0.28);
+      --glass-highlight: rgba(0, 238, 255, 0.16);
       --text: #e6fcff;
       --text-muted: #6ea9b5;
       --accent: #00e8ff;
@@ -112,7 +112,7 @@
       --btn-bg: rgba(0, 232, 255, 0.07);
       --btn-hover: rgba(0, 232, 255, 0.15);
       --input-bg: rgba(0, 10, 15, 0.45);
-      --slider-track: rgba(0, 232, 255, 0.18);
+      --slider-track: rgba(0, 232, 255, 0.22);
       --danger: #ff5c8d;
       --danger-soft: rgba(255, 92, 141, 0.16);
       --bg-scrim: rgba(2, 6, 10, 0.58);
@@ -211,6 +211,90 @@
     button, input, select { font: inherit; color: inherit; }
     button { cursor: pointer; }
 
+    /* ================= FULL NEON GLOW SYSTEM ================= */
+    [data-theme="neon"] .topbar,
+    [data-theme="neon"] .sidebar,
+    [data-theme="neon"] .customize-panel,
+    [data-theme="neon"] .ribbon,
+    [data-theme="neon"] .markup-bar,
+    [data-theme="neon"] .export-menu,
+    [data-theme="neon"] .hilite-menu,
+    [data-theme="neon"] .conn-popover,
+    [data-theme="neon"] .toast,
+    [data-theme="neon"] .statusbar {
+      border-color: rgba(var(--accent-rgb), 0.52);
+      box-shadow:
+        0 0 calc(16px * var(--glow-mult)) rgba(var(--accent-rgb), 0.28),
+        inset 0 0 calc(10px * var(--glow-mult)) rgba(var(--accent-rgb), 0.10);
+    }
+    [data-theme="neon"] .brand,
+    [data-theme="neon"] .brand span,
+    [data-theme="neon"] .note-title-input,
+    [data-theme="neon"] .note-card.active .note-card-title,
+    [data-theme="neon"] .custom-title,
+    [data-theme="neon"] .conn-pop-title,
+    [data-theme="neon"] .tag-chip,
+    [data-theme="neon"] .range-row output,
+    [data-theme="neon"] .conn-pop-row output,
+    [data-theme="neon"] .color-hex {
+      text-shadow: 0 0 calc(10px * var(--glow-mult)) rgba(var(--accent-rgb), 0.85);
+    }
+    [data-theme="neon"] .icon-btn,
+    [data-theme="neon"] .r-btn,
+    [data-theme="neon"] .mk-btn,
+    [data-theme="neon"] .conn-seg-btn,
+    [data-theme="neon"] .theme-switch,
+    [data-theme="neon"] .search-box,
+    [data-theme="neon"] .tag-filter,
+    [data-theme="neon"] .tag-input,
+    [data-theme="neon"] .r-select,
+    [data-theme="neon"] .choice-pill,
+    [data-theme="neon"] .note-card,
+    [data-theme="neon"] .float-item,
+    [data-theme="neon"] .card-actions {
+      border-color: rgba(var(--accent-rgb), 0.38);
+      box-shadow:
+        0 0 calc(10px * var(--glow-mult)) rgba(var(--accent-rgb), 0.20),
+        inset 0 0 calc(6px * var(--glow-mult)) rgba(var(--accent-rgb), 0.08);
+    }
+    [data-theme="neon"] .icon-btn.primary,
+    [data-theme="neon"] .icon-btn.active,
+    [data-theme="neon"] .icon-btn:hover,
+    [data-theme="neon"] .r-btn.active,
+    [data-theme="neon"] .r-btn:hover,
+    [data-theme="neon"] .mk-btn.active,
+    [data-theme="neon"] .mk-btn:hover,
+    [data-theme="neon"] .conn-seg-btn.active,
+    [data-theme="neon"] .conn-seg-btn:hover,
+    [data-theme="neon"] .theme-indicator,
+    [data-theme="neon"] .choice-pill.is-active,
+    [data-theme="neon"] .note-card.active,
+    [data-theme="neon"] .note-card:hover,
+    [data-theme="neon"] .float-item:hover,
+    [data-theme="neon"] .float-item:focus-within,
+    [data-theme="neon"] .connect-dot,
+    [data-theme="neon"] .search-box:focus,
+    [data-theme="neon"] .tag-filter:focus,
+    [data-theme="neon"] .tag-input:focus {
+      border-color: rgba(var(--accent-rgb), 0.85);
+      box-shadow:
+        0 0 calc(16px * var(--glow-mult)) rgba(var(--accent-rgb), 0.72),
+        inset 0 0 calc(8px * var(--glow-mult)) rgba(var(--accent-rgb), 0.24);
+    }
+    [data-theme="neon"] input[type="range"] {
+      box-shadow: 0 0 calc(8px * var(--glow-mult)) rgba(var(--accent-rgb), 0.42);
+    }
+    [data-theme="neon"] input[type="range"]::-webkit-slider-thumb {
+      box-shadow: 0 0 calc(12px * var(--glow-mult)) rgba(var(--accent-rgb), 0.95);
+    }
+    [data-theme="neon"] .connector-layer g.conn-group {
+      filter: drop-shadow(0 0 calc(6px * var(--glow-mult)) rgba(var(--accent-rgb), 0.95));
+    }
+    [data-theme="neon"] .panel-resize-handle:hover::after,
+    [data-theme="neon"] .panel-resize-handle.active::after {
+      box-shadow: 0 0 calc(10px * var(--glow-mult)) rgba(var(--accent-rgb), 0.9);
+    }
+
     /* ================= MINIMAL TOP BAR ================= */
     .topbar {
       position: fixed; top: 0; left: 0; right: 0; height: var(--header-h);
@@ -272,11 +356,6 @@
     .theme-btn svg {
       width: 15px; height: 15px; fill: none; stroke: currentColor;
       stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; display: block;
-    }
-
-    [data-theme="neon"] .icon-btn.primary,
-    [data-theme="neon"] .theme-indicator {
-      box-shadow: 0 0 calc(10px * var(--glow-mult)) rgba(var(--accent-rgb), 0.72);
     }
 
     .export-wrap { position: relative; }
@@ -350,6 +429,9 @@
       border: 1px solid var(--glass-border); background: var(--input-bg);
       padding: 0 10px; font-size: 12px; outline: none;
     }
+    .search-box::placeholder, .tag-input::placeholder {
+      color: var(--text-muted); opacity: 0.34;
+    }
     .search-box:focus, .tag-filter:focus, .tag-input:focus {
       border-color: var(--accent); box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.16);
     }
@@ -361,24 +443,22 @@
     }
     .empty-list {
       height: 100%; min-height: 180px; padding: 28px 14px;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
       text-align: center; color: var(--text-muted); font-size: 12px; line-height: 1.5;
+    }
+    .empty-list-sub {
+      font-size: 11px; color: var(--text-muted); opacity: 0.36;
     }
     .group-label {
       font: 700 10px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase;
       color: var(--text-muted); padding: 10px 6px 5px;
       display: flex; align-items: center; justify-content: space-between;
     }
-    @keyframes cardIn {
-      from { opacity: 0; transform: translate3d(-10px, 0, 0); }
-      to { opacity: 1; transform: translate3d(0, 0, 0); }
-    }
     .note-card {
       position: relative; padding: 9px 10px; border-radius: 10px; margin-bottom: 4px;
       border: 1px solid transparent; cursor: pointer;
       display: flex; gap: 8px; align-items: flex-start;
-      animation: cardIn 0.24s var(--ease-silk) both;
-      transition: background 0.16s, border-color 0.16s;
+      transition: background 0.14s, border-color 0.14s;
     }
     .note-card:hover { background: var(--btn-bg); }
     .note-card.active { background: rgba(var(--accent-rgb), 0.14); border-color: var(--accent); }
@@ -443,6 +523,10 @@
       width: 40px; height: 40px; stroke: var(--accent); opacity: 0.72;
       fill: none; stroke-width: 1.45; stroke-linecap: round; stroke-linejoin: round;
     }
+    .empty-hint {
+      font-size: 11.5px; color: var(--text-muted); opacity: 0.34;
+      letter-spacing: 0.01em; user-select: none;
+    }
     #emptyNewNoteBtn { width: 42px; height: 42px; border-radius: 12px; }
     #emptyNewNoteBtn svg {
       width: 18px; height: 18px; stroke: var(--accent-text); opacity: 1; stroke-width: 2.2;
@@ -466,6 +550,7 @@
       display: inline-flex; align-items: center; justify-content: center;
     }
     .r-btn:hover { background: var(--btn-hover); border-color: var(--glass-border); color: var(--accent); }
+    .r-btn.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
     .r-btn svg {
       width: 15px; height: 15px; fill: none; stroke: currentColor;
       stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round;
@@ -486,35 +571,104 @@
       fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round;
     }
 
+    /* Highlighter Preset + Custom Popover */
+    .hilite-wrap { position: relative; display: inline-flex; }
+    .hilite-menu {
+      position: absolute; top: calc(100% + 6px); left: 0; z-index: 65;
+      padding: 8px; border-radius: 10px; width: 204px;
+      background: rgba(var(--glass-rgb), 0.96) !important;
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      display: none; flex-direction: column; gap: 8px;
+    }
+    .hilite-menu.open { display: flex; }
+    .hilite-swatches { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .hilite-sw {
+      width: 20px; height: 20px; border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.28); padding: 0; cursor: pointer;
+    }
+    .hilite-sw:hover { transform: scale(1.12); border-color: var(--accent); }
+    .hilite-sw.clear {
+      background: transparent; position: relative; overflow: hidden;
+    }
+    .hilite-sw.clear::after {
+      content: ""; position: absolute; left: -2px; top: 8px; width: 22px; height: 2px;
+      background: var(--danger); transform: rotate(-45deg);
+    }
+    .hilite-custom-row {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 11px; color: var(--text-muted); padding-top: 6px;
+      border-top: 1px solid var(--glass-border);
+    }
+    .hilite-custom-row input[type="color"] {
+      width: 28px; height: 22px; padding: 0; border: 1px solid var(--glass-border);
+      border-radius: 5px; background: transparent; cursor: pointer;
+    }
+
+    /* Direct In-Page Markup Bar */
+    .markup-bar {
+      display: none; align-items: center; flex-wrap: wrap; gap: 6px;
+      padding: 6px 14px; border-bottom: 1px solid var(--glass-border);
+      background: rgba(var(--glass-rgb), 0.72); z-index: 16; font-size: 11.5px;
+    }
+    .markup-bar.open { display: flex; }
+    .mk-sep { width: 1px; height: 18px; background: var(--glass-border); margin: 0 2px; }
+    .mk-btn {
+      height: 26px; padding: 0 9px; border-radius: 6px;
+      border: 1px solid var(--glass-border); background: var(--btn-bg); color: var(--text);
+      font-size: 11px; font-weight: 500; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .mk-btn:hover { background: var(--btn-hover); color: var(--accent); }
+    .mk-btn.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+    .mk-swatch {
+      width: 18px; height: 18px; border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.22); cursor: pointer; padding: 0;
+    }
+    .mk-swatch.active { border-color: #fff; box-shadow: 0 0 0 2px var(--accent); }
+    .mk-slider-lbl {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11px; color: var(--text-muted);
+    }
+
     .note-header {
-      padding: 14px 24px 10px; display: flex; flex-direction: column; gap: 8px;
-      border-bottom: 1px solid var(--glass-border);
+      padding: 12px 24px 10px; display: flex; flex-direction: column; gap: 8px;
+      border-bottom: 1px solid var(--glass-border); position: relative;
     }
-    .note-timestamp { font: 11px var(--mono); color: var(--text-muted); text-align: center; }
+    .note-header.hidden { display: none; }
+    .note-title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+    .note-timestamp { font: 11px var(--mono); color: var(--text-muted); white-space: nowrap; flex-shrink: 0; }
     .note-title-input {
-      width: 100%; border: 0; background: transparent; outline: none;
-      font-size: 26px; font-weight: 700; letter-spacing: -0.02em; color: var(--text);
+      flex: 1; min-width: 0; border: 0; background: transparent; outline: none;
+      font-size: 26px; font-weight: 700; letter-spacing: -0.02em; color: var(--text); padding: 0;
     }
-    .note-title-input::placeholder { color: var(--text-muted); opacity: 0.55; }
+    .note-title-input::placeholder { color: var(--text-muted); opacity: 0.26; font-weight: 600; }
     .note-meta-row {
       display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
     }
     .tag-input { flex: 1; min-width: 200px; max-width: 320px; height: 32px; }
     .note-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 
+    /* Editor Stage */
     .editor-scroll {
-      flex: 1; overflow-y: auto; padding: 18px 28px 40px;
+      flex: 1; overflow: auto; padding: 14px 24px 60px; position: relative;
       scrollbar-width: thin; scrollbar-color: var(--glass-border) transparent;
     }
-    .editor-body {
-      min-height: 100%; max-width: 900px; margin: 0 auto; outline: none;
-      font-size: 15px; line-height: 1.7; color: var(--text);
+    .note-stage {
+      position: relative; min-height: calc(100% + 120px); width: 100%;
     }
-    .editor-body:empty::before { content: "Start writing…"; color: var(--text-muted); opacity: 0.5; }
+    .editor-body {
+      position: relative; z-index: 1;
+      min-height: 460px; width: 100%; max-width: none; margin: 0; padding: 0;
+      outline: none; font-size: 15px; line-height: 1.7; color: var(--text);
+    }
+    .editor-body.is-empty::before {
+      content: attr(data-placeholder);
+      position: absolute; left: 0; top: 0;
+      color: var(--text-muted); opacity: 0.24;
+      pointer-events: none; user-select: none;
+    }
     .editor-body img { max-width: 100%; border-radius: 10px; margin: 10px 0; border: 1px solid var(--glass-border); }
-    .editor-body table { width: 100%; border-collapse: collapse; margin: 12px 0; }
-    .editor-body th, .editor-body td { border: 1px solid var(--glass-border); padding: 7px 10px; min-width: 60px; }
-    .editor-body th { background: var(--btn-bg); font-weight: 600; }
     .editor-body code {
       font-family: var(--mono); background: var(--input-bg);
       border: 1px solid var(--glass-border); border-radius: 5px; padding: 1px 5px; font-size: 0.9em;
@@ -528,8 +682,187 @@
     }
     .checklist-item.checked .cl-text { text-decoration: line-through; color: var(--text-muted); }
 
+    /* Freeform layers */
+    .connector-layer {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 2; overflow: visible;
+    }
+    .connector-layer path.conn-hit {
+      pointer-events: stroke; cursor: grab; stroke: transparent; stroke-width: 18; fill: none;
+    }
+    .connector-layer path.conn-hit:active { cursor: grabbing; }
+    .connector-layer path.conn-vis {
+      stroke: var(--accent); stroke-width: 2; fill: none; pointer-events: none;
+    }
+    .connector-layer path.conn-halo {
+      stroke: var(--accent); fill: none; pointer-events: none; opacity: 0.24;
+    }
+    .connector-layer path.conn-zero-guide {
+      stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 3 4;
+      fill: none; pointer-events: none; opacity: 0.28;
+    }
+    .floating-layer {
+      position: absolute; inset: 0; z-index: 3; pointer-events: none;
+    }
+    .ink-canvas {
+      position: absolute; inset: 0; z-index: 4;
+      pointer-events: none; touch-action: none;
+    }
+    body.markup-mode .ink-canvas {
+      pointer-events: auto; cursor: crosshair;
+    }
+    body.markup-mode.markup-move .ink-canvas {
+      cursor: grab;
+    }
+    body.markup-mode.markup-move .ink-canvas:active {
+      cursor: grabbing;
+    }
+    body.hide-short-notes .mini-note,
+    body.hide-short-notes .connector-layer,
+    body.hide-short-notes .conn-popover {
+      display: none !important;
+    }
+
+    /* Arrow Customization Popover */
+    .conn-popover {
+      position: fixed; z-index: 72; width: 228px;
+      border-radius: 12px; padding: 10px 11px;
+      display: flex; flex-direction: column; gap: 9px;
+      background: rgba(var(--glass-rgb), 0.95) !important;
+      backdrop-filter: blur(20px) saturate(145%) !important;
+      -webkit-backdrop-filter: blur(20px) saturate(145%) !important;
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.48);
+    }
+    .conn-popover[hidden] { display: none; }
+    .conn-pop-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 4px;
+      padding-bottom: 6px; border-bottom: 1px solid var(--glass-border);
+    }
+    .conn-pop-title {
+      font: 700 9.5px var(--mono); letter-spacing: 0.12em; color: var(--text-muted);
+      margin-right: auto;
+    }
+    .conn-pop-row {
+      display: flex; flex-direction: column; gap: 5px; font-size: 11.5px;
+    }
+    .conn-pop-row span { display: flex; justify-content: space-between; align-items: center; }
+    .conn-pop-row output { color: var(--accent); font: 10.5px var(--mono); }
+    .conn-pop-group { display: flex; flex-direction: column; gap: 5px; }
+    .conn-pop-lbl { font-size: 11px; color: var(--text-muted); }
+    .conn-seg {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+    }
+    .conn-seg-btn {
+      height: 26px; border-radius: 7px; padding: 0 4px;
+      border: 1px solid var(--glass-border); background: var(--btn-bg); color: var(--text-muted);
+      font-size: 10.5px; font-weight: 600;
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+    .conn-seg-btn:hover { background: var(--btn-hover); color: var(--accent); border-color: var(--accent); }
+    .conn-seg-btn.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+
+    /* Floating draggable/resizable object chrome */
+    .float-item {
+      position: absolute; pointer-events: auto;
+      background: rgba(var(--glass-rgb), 0.88);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      border-radius: 10px;
+      display: flex; flex-direction: column;
+      min-width: 140px; min-height: 70px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
+    .float-item:hover, .float-item:focus-within {
+      border-color: rgba(var(--accent-rgb), 0.55);
+    }
+    .float-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 4px;
+      padding: 4px 6px; border-bottom: 1px solid var(--glass-border);
+      cursor: grab; user-select: none; font: 600 10px var(--mono); color: var(--text-muted);
+      min-height: 26px;
+    }
+    .float-bar:active { cursor: grabbing; }
+    .float-bar-left { display: flex; align-items: center; gap: 4px; min-width: 0; overflow: hidden; }
+    .float-bar-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+    .f-btn {
+      height: 20px; min-width: 20px; padding: 0 4px; border-radius: 4px;
+      border: 0; background: transparent; color: var(--text-muted);
+      font: 600 10px var(--mono); display: inline-flex; align-items: center; justify-content: center;
+    }
+    .f-btn:hover { background: var(--btn-hover); color: var(--accent); }
+    .f-btn.del:hover { background: var(--danger-soft); color: var(--danger); }
+    .f-color {
+      width: 16px; height: 16px; padding: 0; border: 1px solid var(--glass-border);
+      border-radius: 4px; background: transparent; cursor: pointer;
+    }
+    .float-resize {
+      position: absolute; right: 2px; bottom: 2px; width: 12px; height: 12px;
+      cursor: nwse-resize; opacity: 0.55;
+      background: linear-gradient(135deg, transparent 50%, var(--accent) 50%);
+      border-bottom-right-radius: 6px;
+    }
+    .float-resize:hover { opacity: 1; }
+
+    /* Table inside float-item */
+    .ftable-wrap { flex: 1; overflow: auto; padding: 6px; }
+    .ftable-wrap table {
+      width: 100%; height: 100%; border-collapse: collapse; margin: 0;
+      font-size: 13px;
+    }
+    .ftable-wrap th, .ftable-wrap td {
+      border: 1px solid var(--tbl-border, var(--glass-border));
+      padding: 6px 8px; min-width: 56px; height: 28px; outline: none; vertical-align: top;
+      position: relative;
+    }
+    .ftable-wrap th {
+      background: var(--tbl-head, var(--btn-bg)); font-weight: 600;
+    }
+    .ftable-wrap th.is-empty::before {
+      content: attr(data-placeholder);
+      color: var(--text-muted); opacity: 0.22; font-weight: 400;
+      pointer-events: none; user-select: none;
+    }
+    .ftable-wrap tr:nth-child(even) td {
+      background: var(--tbl-stripe, transparent);
+    }
+
+    /* Image inside float-item */
+    .fimg-wrap { flex: 1; overflow: hidden; padding: 4px; display: flex; }
+    .fimg-wrap img { width: 100%; height: 100%; object-fit: contain; border-radius: 6px; pointer-events: none; display: block; }
+
+    /* Mini-note card with top connection dot */
+    .mini-note { min-width: 170px; min-height: 110px; }
+    .mini-note-title {
+      flex: 1; min-width: 0; border: 0; background: transparent; outline: none;
+      font: 700 12px var(--sans); color: var(--text); padding: 0 2px;
+    }
+    .mini-note-title::placeholder { color: var(--text-muted); opacity: 0.26; font-weight: 500; }
+    .mini-note-body {
+      position: relative;
+      flex: 1; padding: 8px 10px; outline: none; font-size: 12.5px; line-height: 1.5;
+      color: var(--text); overflow: auto;
+    }
+    .mini-note-body.is-empty::before {
+      content: attr(data-placeholder);
+      position: absolute; left: 10px; top: 8px;
+      color: var(--text-muted); opacity: 0.23;
+      pointer-events: none; user-select: none;
+    }
+    .connect-dot {
+      position: absolute; top: -6px; left: 50%; transform: translateX(-50%);
+      width: 12px; height: 12px; border-radius: 50%;
+      background: var(--accent); border: 2px solid var(--bg);
+      cursor: crosshair; z-index: 6; transition: transform 0.14s ease;
+    }
+    .connect-dot:hover, .connect-dot.linking {
+      transform: translateX(-50%) scale(1.35);
+      box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0.25);
+    }
+
     .statusbar {
-      height: 30px; padding: 0 18px; display: flex; align-items: center; justify-content: space-between;
+      height: 30px; padding: 0 24px; display: flex; align-items: center; justify-content: space-between;
       border-top: 1px solid var(--glass-border); font: 11px var(--mono); color: var(--text-muted);
       background: rgba(var(--glass-rgb), 0.25);
     }
@@ -602,20 +935,6 @@
     .bg-tile:hover .bg-tile-del { opacity: 1; }
     .bg-tile-del svg { width: 10px; height: 10px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; }
 
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.62); z-index: 60;
-      display: none; align-items: center; justify-content: center; padding: 16px;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      width: min(680px, 100%); border-radius: var(--radius-lg); padding: 14px;
-      display: flex; flex-direction: column; gap: 10px;
-    }
-    #sketchCanvas {
-      width: 100%; height: 340px; border-radius: 10px;
-      background: #ffffff; border: 1px solid var(--glass-border); cursor: crosshair; touch-action: none;
-    }
-
     .toast {
       position: fixed; bottom: 42px; left: 50%; transform: translate3d(-50%, 10px, 0);
       padding: 7px 14px; border-radius: 99px; font-size: 12px; color: var(--accent);
@@ -623,6 +942,8 @@
       opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.24s var(--ease-spring); z-index: 80;
     }
     .toast.show { opacity: 1; transform: translate3d(-50%, 0, 0); }
+
+    [data-theme="premium"] .tbl-style-ctl { display: none !important; }
 
     @media (max-width: 760px) {
       .panel-resize-handle { display: none; }
@@ -648,20 +969,26 @@
   <header class="topbar glass">
     <div class="top-left">
       <div class="brand">NOESIS <span>notes</span></div>
-      <button class="icon-btn" id="toggleSidebarBtn" title="Toggle Sidebar" aria-label="Toggle Sidebar">
+      <button class="icon-btn" id="toggleSidebarBtn" title="Toggle Sidebar (Ctrl+\)" aria-label="Toggle Sidebar">
         <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg>
       </button>
-      <button class="icon-btn primary" id="newNoteBtn" title="New Note" aria-label="New Note">
+      <button class="icon-btn primary" id="newNoteBtn" title="New Note (Ctrl+Alt+M)" aria-label="New Note">
         <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
       </button>
-      <button class="icon-btn" id="toggleRibbonBtn" title="Toggle Formatting Ribbon" aria-label="Toggle Formatting Ribbon">
+      <button class="icon-btn" id="toggleRibbonBtn" title="Toggle Formatting Ribbon (Ctrl+Alt+R)" aria-label="Toggle Formatting Ribbon">
         <span class="aa-glyph">A<small>a</small></span>
+      </button>
+      <button class="icon-btn" id="toggleHeaderBtn" title="Toggle Note Header Panel (Ctrl+Alt+H)" aria-label="Toggle Note Header Panel">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><line x1="3" y1="10" x2="21" y2="10"/><path d="m10 15 2-2 2 2"/></svg>
+      </button>
+      <button class="icon-btn" id="toggleShortNotesBtn" title="Toggle Short Notes Visibility (Ctrl+Alt+S)" aria-label="Toggle Short Notes Visibility">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="11" height="9" rx="2"/><rect x="12" y="13" width="9" height="7" rx="1.5"/><path d="M8.5 4c2.8-1.6 8-.8 8.5 9"/></svg>
       </button>
     </div>
 
     <div class="top-right">
       <div class="export-wrap">
-        <button class="icon-btn" id="exportMenuBtn" title="Export Note" aria-label="Export Note">
+        <button class="icon-btn" id="exportMenuBtn" title="Export Note (Ctrl+Alt+E)" aria-label="Export Note">
           <svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 19h14"/></svg>
         </button>
         <div class="export-menu glass" id="exportMenu">
@@ -679,26 +1006,16 @@
       <div class="theme-switch" role="group" aria-label="Theme">
         <div class="theme-indicator"></div>
         <button class="theme-btn" data-theme="light" data-idx="0" title="Light" aria-label="Light theme">
-          <svg viewBox="0 0 24 24">
-            <circle cx="12" cy="12" r="4"/>
-            <path d="M12 2v2.2M12 19.8V22M4.93 4.93l1.56 1.56M17.51 17.51l1.56 1.56M2 12h2.2M19.8 12H22M4.93 19.07l1.56-1.56M17.51 6.49l1.56-1.56"/>
-          </svg>
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M4.93 4.93l1.56 1.56M17.51 17.51l1.56 1.56M2 12h2.2M19.8 12H22M4.93 19.07l1.56-1.56M17.51 6.49l1.56-1.56"/></svg>
         </button>
         <button class="theme-btn" data-theme="dark" data-idx="1" title="Dark" aria-label="Dark theme">
-          <svg viewBox="0 0 24 24">
-            <path d="M20.3 15.2A8.5 8.5 0 0 1 8.8 3.7a8.5 8.5 0 1 0 11.5 11.5Z"/>
-          </svg>
+          <svg viewBox="0 0 24 24"><path d="M20.3 15.2A8.5 8.5 0 0 1 8.8 3.7a8.5 8.5 0 1 0 11.5 11.5Z"/></svg>
         </button>
         <button class="theme-btn active" data-theme="premium" data-idx="2" title="Premium" aria-label="Premium theme">
-          <svg viewBox="0 0 24 24">
-            <path d="m12 3 2.1 4.9L19 10l-4.9 2.1L12 17l-2.1-4.9L5 10l4.9-2.1L12 3Z"/>
-            <path d="m18.5 15.5.8 1.8 1.8.8-1.8.8-.8 1.8-.8-1.8-1.8-.8 1.8-.8.8-1.8Z"/>
-          </svg>
+          <svg viewBox="0 0 24 24"><path d="m12 3 2.1 4.9L19 10l-4.9 2.1L12 17l-2.1-4.9L5 10l4.9-2.1L12 3Z"/><path d="m18.5 15.5.8 1.8 1.8.8-1.8.8-.8 1.8-.8-1.8-1.8-.8 1.8-.8.8-1.8Z"/></svg>
         </button>
         <button class="theme-btn" data-theme="neon" data-idx="3" title="Neon" aria-label="Neon theme">
-          <svg viewBox="0 0 24 24">
-            <path d="m13 2-8.5 11h7l-1 9L19 11h-7l1-9Z"/>
-          </svg>
+          <svg viewBox="0 0 24 24"><path d="m13 2-8.5 11h7l-1 9L19 11h-7l1-9Z"/></svg>
         </button>
       </div>
 
@@ -711,7 +1028,7 @@
   <div class="workspace">
     <aside class="sidebar glass" id="sidebar">
       <div class="sidebar-controls">
-        <input class="search-box" id="searchInput" type="search" placeholder="Search title, body, or tag…" />
+        <input class="search-box" id="searchInput" type="search" placeholder="Search notes…" />
         <select class="tag-filter" id="tagFilter">
           <option value="">All tags</option>
         </select>
@@ -727,10 +1044,10 @@
     <main class="editor-pane">
       <div class="empty-editor" id="emptyEditor" title="Click to add a note">
         <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>
-        <div>No note selected</div>
         <button class="icon-btn primary" id="emptyNewNoteBtn" title="New Note" aria-label="New Note">
           <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
         </button>
+        <span class="empty-hint">Click anywhere or press + to start a note</span>
       </div>
 
       <div class="editor-wrap" id="editorWrap" hidden>
@@ -753,13 +1070,13 @@
               <option value="5">24</option>
               <option value="6">32</option>
             </select>
-            <button class="r-btn" id="sizeIncBtn" title="Increase Font Size" aria-label="Increase Font Size">
+            <button class="r-btn" id="sizeIncBtn" title="Increase Font Size (Ctrl+Shift+>)" aria-label="Increase Font Size">
               <svg viewBox="0 0 24 24"><path d="m4 19 4.5-12L13 19M5.5 15h6"/><path d="M18 7v6M15 10h6"/></svg>
             </button>
-            <button class="r-btn" id="sizeDecBtn" title="Decrease Font Size" aria-label="Decrease Font Size">
+            <button class="r-btn" id="sizeDecBtn" title="Decrease Font Size (Ctrl+Shift+<)" aria-label="Decrease Font Size">
               <svg viewBox="0 0 24 24"><path d="m4 19 4.5-12L13 19M5.5 15h6"/><path d="M15 10h6"/></svg>
             </button>
-            <button class="r-btn" data-cmd="removeFormat" title="Clear Formatting" aria-label="Clear Formatting">
+            <button class="r-btn" data-cmd="removeFormat" title="Clear Formatting (Ctrl+Shift+Space)" aria-label="Clear Formatting">
               <svg viewBox="0 0 24 24"><path d="M4 7V4h16v3M9 20h6M12 4 8 20"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="21" y1="15" x2="15" y2="21"/></svg>
             </button>
           </div>
@@ -774,22 +1091,30 @@
             <button class="r-btn" data-cmd="underline" title="Underline (Ctrl+U)" aria-label="Underline">
               <svg viewBox="0 0 24 24"><path d="M6 3v7a6 6 0 0 0 12 0V3"/><line x1="4" y1="21" x2="20" y2="21"/></svg>
             </button>
-            <button class="r-btn" data-cmd="strikeThrough" title="Strikethrough" aria-label="Strikethrough">
+            <button class="r-btn" data-cmd="strikeThrough" title="Strikethrough (Ctrl+Shift+X)" aria-label="Strikethrough">
               <svg viewBox="0 0 24 24"><path d="M16 4H9a3 3 0 0 0-2.83 4"/><path d="M14 12a4 4 0 0 1 0 8H6"/><line x1="4" y1="12" x2="20" y2="12"/></svg>
             </button>
-            <button class="r-btn" data-cmd="subscript" title="Subscript" aria-label="Subscript">
+            <button class="r-btn" data-cmd="subscript" title="Subscript (Ctrl+,)" aria-label="Subscript">
               <svg viewBox="0 0 24 24"><path d="m4 5 8 8M12 5l-8 8"/><path d="M20 19h-4c0-1.5.44-2 1.5-2.5S20 15.33 20 14c0-.47-.17-.93-.48-1.29a2.11 2.11 0 0 0-2.62-.44c-.42.24-.74.62-.9 1.07"/></svg>
             </button>
-            <button class="r-btn" data-cmd="superscript" title="Superscript" aria-label="Superscript">
+            <button class="r-btn" data-cmd="superscript" title="Superscript (Ctrl+.)" aria-label="Superscript">
               <svg viewBox="0 0 24 24"><path d="m4 11 8 8M12 11l-8 8"/><path d="M20 11h-4c0-1.5.44-2 1.5-2.5S20 7.33 20 6c0-.47-.17-.93-.48-1.29a2.11 2.11 0 0 0-2.62-.44c-.42.24-.74.62-.9 1.07"/></svg>
             </button>
           </div>
 
           <div class="r-group">
-            <label class="r-color" title="Highlight Color" aria-label="Highlight Color">
-              <svg viewBox="0 0 24 24"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg>
-              <input type="color" id="hiliteColorInput" value="#facc15" />
-            </label>
+            <div class="hilite-wrap">
+              <button class="r-btn" id="hiliteBtn" title="Highlight Color (Ctrl+Shift+H)" aria-label="Highlight Color">
+                <svg viewBox="0 0 24 24"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg>
+              </button>
+              <div class="hilite-menu glass" id="hiliteMenu">
+                <div class="hilite-swatches" id="hiliteSwatches"></div>
+                <label class="hilite-custom-row">
+                  <span>Custom color</span>
+                  <input type="color" id="hiliteCustomInput" value="#facc15" />
+                </label>
+              </div>
+            </div>
             <label class="r-color" title="Text Color" aria-label="Text Color">
               <svg viewBox="0 0 24 24"><path d="m5 18 7-14 7 14"/><path d="M7.5 13h9"/><line x1="4" y1="21" x2="20" y2="21" stroke="#f87171" stroke-width="2.2"/></svg>
               <input type="color" id="foreColorInput" value="#f87171" />
@@ -797,34 +1122,34 @@
           </div>
 
           <div class="r-group">
-            <button class="r-btn" data-cmd="insertUnorderedList" title="Bullet List" aria-label="Bullet List">
+            <button class="r-btn" data-cmd="insertUnorderedList" title="Bullet List (Ctrl+Shift+8)" aria-label="Bullet List">
               <svg viewBox="0 0 24 24"><line x1="9" y1="6" x2="20" y2="6"/><line x1="9" y1="12" x2="20" y2="12"/><line x1="9" y1="18" x2="20" y2="18"/><circle cx="5" cy="6" r="1"/><circle cx="5" cy="12" r="1"/><circle cx="5" cy="18" r="1"/></svg>
             </button>
-            <button class="r-btn" data-cmd="insertOrderedList" title="Numbered List" aria-label="Numbered List">
+            <button class="r-btn" data-cmd="insertOrderedList" title="Numbered List (Ctrl+Shift+7)" aria-label="Numbered List">
               <svg viewBox="0 0 24 24"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4M4 10h2M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
             </button>
-            <button class="r-btn" id="insertChecklistBtn" title="Insert Checklist" aria-label="Insert Checklist">
+            <button class="r-btn" id="insertChecklistBtn" title="Insert Checklist (Ctrl+Shift+C)" aria-label="Insert Checklist">
               <svg viewBox="0 0 24 24"><rect x="3" y="5" width="6" height="6" rx="1"/><path d="m3 17 2 2 4-4"/><line x1="13" y1="8" x2="21" y2="8"/><line x1="13" y1="17" x2="21" y2="17"/></svg>
             </button>
-            <button class="r-btn" data-cmd="outdent" title="Outdent" aria-label="Outdent">
+            <button class="r-btn" data-cmd="outdent" title="Outdent (Shift+Tab)" aria-label="Outdent">
               <svg viewBox="0 0 24 24"><line x1="21" y1="6" x2="11" y2="6"/><line x1="21" y1="12" x2="11" y2="12"/><line x1="21" y1="18" x2="11" y2="18"/><path d="m7 8-4 4 4 4"/></svg>
             </button>
-            <button class="r-btn" data-cmd="indent" title="Indent" aria-label="Indent">
+            <button class="r-btn" data-cmd="indent" title="Indent (Tab)" aria-label="Indent">
               <svg viewBox="0 0 24 24"><line x1="21" y1="6" x2="11" y2="6"/><line x1="21" y1="12" x2="11" y2="12"/><line x1="21" y1="18" x2="11" y2="18"/><path d="m3 8 4 4-4 4"/></svg>
             </button>
           </div>
 
           <div class="r-group">
-            <button class="r-btn" data-cmd="justifyLeft" title="Align Left" aria-label="Align Left">
+            <button class="r-btn" data-cmd="justifyLeft" title="Align Left (Ctrl+Shift+L)" aria-label="Align Left">
               <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="15" y2="12"/><line x1="3" y1="18" x2="18" y2="18"/></svg>
             </button>
-            <button class="r-btn" data-cmd="justifyCenter" title="Center" aria-label="Align Center">
+            <button class="r-btn" data-cmd="justifyCenter" title="Center (Ctrl+Shift+E)" aria-label="Align Center">
               <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="6" y1="12" x2="18" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
             </button>
-            <button class="r-btn" data-cmd="justifyRight" title="Align Right" aria-label="Align Right">
+            <button class="r-btn" data-cmd="justifyRight" title="Align Right (Ctrl+Shift+R)" aria-label="Align Right">
               <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="9" y1="12" x2="21" y2="12"/><line x1="6" y1="18" x2="21" y2="18"/></svg>
             </button>
-            <button class="r-btn" data-cmd="justifyFull" title="Justify" aria-label="Justify">
+            <button class="r-btn" data-cmd="justifyFull" title="Justify (Ctrl+Shift+J)" aria-label="Justify">
               <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
             </button>
             <select class="r-select" id="lineHeightSelect" title="Line Spacing">
@@ -833,35 +1158,64 @@
               <option value="1.7" selected>1.7</option>
               <option value="2.0">2.0</option>
             </select>
-            <button class="r-btn" id="sortLinesBtn" title="Sort Lines A–Z" aria-label="Sort Lines A–Z">
+            <button class="r-btn" id="sortLinesBtn" title="Sort Lines A–Z (Ctrl+Shift+S)" aria-label="Sort Lines A–Z">
               <svg viewBox="0 0 24 24"><path d="m3 16 4 4 4-4M7 20V4"/><path d="M14 6h7M14 12h5M14 18h3"/></svg>
             </button>
           </div>
 
           <div class="r-group">
-            <button class="r-btn" id="insertTableBtn" title="Insert Table" aria-label="Insert Table">
+            <button class="r-btn" id="insertTableBtn" title="Insert Moveable Table (Ctrl+Alt+T)" aria-label="Insert Table">
               <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
             </button>
-            <button class="r-btn" id="attachFileBtn" title="Attach Image" aria-label="Attach Image">
+            <button class="r-btn" id="attachFileBtn" title="Insert Moveable Image (Ctrl+Alt+I)" aria-label="Attach Image">
               <svg viewBox="0 0 24 24"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
             </button>
             <input type="file" id="attachFileInput" accept="image/*" hidden />
-            <button class="r-btn" id="openSketchBtn" title="Sketch / Markup" aria-label="Sketch / Markup">
+            <button class="r-btn" id="addMiniNoteBtn" title="Add Connectable Mini Note (Ctrl+Alt+N)" aria-label="Add Mini Note">
+              <svg viewBox="0 0 24 24"><rect x="3" y="4" width="11" height="10" rx="2"/><rect x="12" y="13" width="9" height="7" rx="1.5"/><path d="M8 4c3-2 9-1 10 9"/></svg>
+            </button>
+            <button class="r-btn" id="openSketchBtn" title="Direct Markup / Draw on Page (Ctrl+Alt+D)" aria-label="Markup">
               <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
             </button>
           </div>
         </div>
 
-        <div class="note-header">
-          <div class="note-timestamp" id="noteTimestamp"></div>
-          <input class="note-title-input" id="noteTitle" type="text" placeholder="Note title…" />
+        <div class="markup-bar" id="markupBar">
+          <button class="mk-btn active" data-brush="pen">Pen</button>
+          <button class="mk-btn" data-brush="marker">Marker</button>
+          <button class="mk-btn" data-brush="dashed">Dashed</button>
+          <button class="mk-btn" data-brush="spray">Spray</button>
+          <button class="mk-btn" data-brush="move" title="Drag strokes to move · Double-click to delete">Move</button>
+          <button class="mk-btn" data-brush="eraser">Eraser</button>
+          <span class="mk-sep"></span>
+          <div style="display:flex;gap:5px;align-items:center;" id="mkSwatches"></div>
+          <input type="color" id="mkColor" value="#b69b72" style="width:24px;height:24px;padding:0;border:1px solid var(--glass-border);border-radius:5px;background:transparent;" title="Custom brush color" />
+          <span class="mk-sep"></span>
+          <label class="mk-slider-lbl">
+            Size <input type="range" id="mkSize" min="1" max="28" value="3" style="width:68px;" />
+          </label>
+          <label class="mk-slider-lbl">
+            Opacity <input type="range" id="mkOpacity" min="10" max="100" value="100" style="width:68px;" />
+            <span id="mkOpacityVal" style="font:10px var(--mono);min-width:28px;">100%</span>
+          </label>
+          <span class="mk-sep"></span>
+          <button class="mk-btn" id="mkUndoBtn" title="Undo stroke">Undo</button>
+          <button class="mk-btn" id="mkClearBtn" title="Clear page ink">Clear</button>
+          <button class="mk-btn" id="mkDoneBtn" style="margin-left:auto;background:var(--accent);color:var(--accent-text);border-color:var(--accent);">Done</button>
+        </div>
+
+        <div class="note-header" id="noteHeader">
+          <div class="note-title-row">
+            <input class="note-title-input" id="noteTitle" type="text" placeholder="Untitled note…" />
+            <div class="note-timestamp" id="noteTimestamp"></div>
+          </div>
           <div class="note-meta-row">
-            <input class="tag-input" id="noteTags" type="text" placeholder="Tags (comma-separated, e.g. work, math)" />
+            <input class="tag-input" id="noteTags" type="text" placeholder="Add tags, comma separated…" />
             <div class="note-actions">
-              <button class="icon-btn" id="pinBtn" title="Pin / Unpin Note" aria-label="Pin Note">
+              <button class="icon-btn" id="pinBtn" title="Pin / Unpin Note (Ctrl+Alt+P)" aria-label="Pin Note">
                 <svg viewBox="0 0 24 24"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/></svg>
               </button>
-              <button class="icon-btn" id="mdPreviewBtn" title="Markdown Preview" aria-label="Markdown Preview">
+              <button class="icon-btn" id="mdPreviewBtn" title="Markdown Preview (Ctrl+Shift+M)" aria-label="Markdown Preview">
                 <svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
               </button>
               <button class="icon-btn danger" id="deleteNoteBtn" title="Delete Note" aria-label="Delete Note">
@@ -871,9 +1225,23 @@
           </div>
         </div>
 
-        <div class="editor-scroll">
-          <div class="editor-body" id="editorBody" contenteditable="true" spellcheck="true"></div>
-          <div class="editor-body" id="mdPreview" hidden></div>
+        <div class="editor-scroll" id="editorScroll">
+          <div class="note-stage" id="noteStage">
+            <div class="editor-body is-empty" id="editorBody" contenteditable="true" spellcheck="true" data-placeholder="Start writing…"></div>
+            <div class="editor-body" id="mdPreview" hidden></div>
+            <svg class="connector-layer" id="connectorLayer">
+              <defs>
+                <marker id="connArrowEnd" markerWidth="6" markerHeight="6" refX="5.2" refY="3" orient="auto" markerUnits="strokeWidth">
+                  <path d="M0.4,0.6 L5.6,3 L0.4,5.4 L1.5,3 Z" fill="var(--accent)" />
+                </marker>
+                <marker id="connArrowStart" markerWidth="6" markerHeight="6" refX="5.2" refY="3" orient="auto-start-reverse" markerUnits="strokeWidth">
+                  <path d="M0.4,0.6 L5.6,3 L0.4,5.4 L1.5,3 Z" fill="var(--accent)" />
+                </marker>
+              </defs>
+            </svg>
+            <div class="floating-layer" id="floatingLayer"></div>
+            <canvas class="ink-canvas" id="inkCanvas"></canvas>
+          </div>
         </div>
 
         <div class="statusbar">
@@ -956,35 +1324,46 @@
     </div>
   </aside>
 
-  <div class="modal-backdrop" id="sketchModal">
-    <div class="modal glass">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <strong>Sketch</strong>
-        <div style="display:flex;gap:6px;align-items:center;">
-          <input type="color" id="sketchColor" value="#111827" />
-          <input type="range" id="sketchSize" min="1" max="16" value="3" style="width:86px;" />
-          <button class="icon-btn" id="sketchClearBtn" title="Clear Canvas" aria-label="Clear Canvas">
-            <svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M5.5 7l1 13h11l1-13"/><path d="M9 7V4h6v3"/></svg>
-          </button>
-          <button class="icon-btn primary" id="sketchInsertBtn" title="Insert Sketch" aria-label="Insert Sketch">
-            <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
-          </button>
-          <button class="icon-btn" id="sketchCloseBtn" title="Close" aria-label="Close">
-            <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-          </button>
-        </div>
+  <div class="conn-popover glass" id="connPopover" hidden>
+    <div class="conn-pop-head">
+      <span class="conn-pop-title">ARROW STYLE</span>
+      <button class="f-btn" id="connResetCurveBtn" type="button" title="Reset Curve">Reset</button>
+      <button class="f-btn del" id="connDeleteBtn" type="button" title="Delete Arrow">×</button>
+    </div>
+    <label class="conn-pop-row">
+      <span>Opacity <output id="connOpacityOut">100%</output></span>
+      <input type="range" id="connOpacity" min="0" max="100" value="100" />
+    </label>
+    <label class="conn-pop-row">
+      <span>Thickness <output id="connThickOut">2 px</output></span>
+      <input type="range" id="connThickness" min="1" max="10" step="0.5" value="2" />
+    </label>
+    <div class="conn-pop-group">
+      <span class="conn-pop-lbl">Line Type</span>
+      <div class="conn-seg" id="connLineTypeGroup">
+        <button type="button" class="conn-seg-btn" data-ltype="solid" title="Solid">Solid</button>
+        <button type="button" class="conn-seg-btn" data-ltype="dashed" title="Dashed">Dash</button>
+        <button type="button" class="conn-seg-btn" data-ltype="dotted" title="Dotted">Dot</button>
+        <button type="button" class="conn-seg-btn" data-ltype="dashdot" title="Dash-Dot">Mix</button>
       </div>
-      <canvas id="sketchCanvas" width="650" height="340"></canvas>
+    </div>
+    <div class="conn-pop-group">
+      <span class="conn-pop-lbl">Direction</span>
+      <div class="conn-seg" id="connDirGroup">
+        <button type="button" class="conn-seg-btn" data-dir="forward" title="Forward">→</button>
+        <button type="button" class="conn-seg-btn" data-dir="reverse" title="Reverse">←</button>
+        <button type="button" class="conn-seg-btn" data-dir="both" title="Both Ways">↔</button>
+        <button type="button" class="conn-seg-btn" data-dir="none" title="No Arrowheads">—</button>
+      </div>
     </div>
   </div>
 
   <div class="toast glass" id="toast"></div>
-
   <script>
     (() => {
       "use strict";
-      const STORE_KEY = "just-notes-v5";
-      const PREF_KEY = "just-notes-prefs-v5";
+      const STORE_KEY = "just-notes-v7";
+      const PREF_KEY = "just-notes-prefs-v7";
       const BG_LIST_KEY = "just-notes-bg-list-v5";
 
       const DEFAULT_SIDEBAR_W = 288;
@@ -1010,6 +1389,16 @@
       ];
 
       const DEFAULT_ACCENTS = ["#4c8dff", "#22c55e", "#f59e0b", "#ec4899", "#a855f7", "#00e8ff", "#ef4444"];
+      const HILITE_PRESETS = [
+        { name: "Yellow", hex: "#facc15" },
+        { name: "Green", hex: "#22c55e" },
+        { name: "Sky", hex: "#38bdf8" },
+        { name: "Pink", hex: "#f472b6" },
+        { name: "Purple", hex: "#a855f7" },
+        { name: "Orange", hex: "#fb923c" },
+        { name: "Gold", hex: "#b69b72" }
+      ];
+      const MK_COLORS = ["#b69b72", "#ece7df", "#f87171", "#facc15", "#22c55e", "#38bdf8", "#a855f7", "#111827"];
       const THEME_PRESETS = {
         dark: { accent: "#d4d4d8", rgb: "212, 212, 216" },
         light: { accent: "#2f74ff", rgb: "47, 116, 255" },
@@ -1027,6 +1416,7 @@
       let activeId = notes[0]?.id || null;
       let mdMode = false;
       let saveTimer = null;
+      let savedRange = null;
 
       let bgImages = loadBgList();
       let activeBgIdx = bgImages.length ? 0 : -1;
@@ -1037,6 +1427,15 @@
       let customAccent = "#4c8dff";
       let sidebarWidth = DEFAULT_SIDEBAR_W;
       let customWidth = DEFAULT_CUSTOM_W;
+      let shortNotesHidden = false;
+      let headerHidden = false;
+
+      let markupMode = false;
+      let currentBrush = "pen";
+      let strokeUndoStack = [];
+      let selectedStrokeId = null;
+      let pendingLinkFrom = null;
+      let selectedLinkIdx = -1;
 
       function normalizeHex(hex) {
         return typeof hex === "string" && /^#[0-9a-fA-F]{6}$/.test(hex) ? hex.toLowerCase() : "#4c8dff";
@@ -1044,6 +1443,9 @@
       function hexToRgbTuple(hex) {
         const c = normalizeHex(hex).slice(1);
         return `${parseInt(c.slice(0,2),16)}, ${parseInt(c.slice(2,4),16)}, ${parseInt(c.slice(4,6),16)}`;
+      }
+      function hexToRgba(hex, alpha) {
+        return `rgba(${hexToRgbTuple(hex)}, ${alpha})`;
       }
       function parseTags(raw) {
         const seen = new Set();
@@ -1057,18 +1459,43 @@
           });
       }
 
+      function normalizeLink(l) {
+        const op = Number(l.opacity);
+        const th = Number(l.thickness);
+        const validTypes = ["solid", "dashed", "dotted", "dashdot"];
+        const validDirs = ["forward", "reverse", "both", "none"];
+        return {
+          from: String(l.from || ""),
+          to: String(l.to || ""),
+          dx: Number.isFinite(Number(l.dx)) ? Number(l.dx) : 0,
+          dy: Number.isFinite(Number(l.dy)) ? Number(l.dy) : 0,
+          opacity: Number.isFinite(op) ? Math.max(0, Math.min(100, op)) : 100,
+          thickness: Number.isFinite(th) ? Math.max(1, Math.min(10, th)) : 2,
+          lineType: validTypes.includes(l.lineType) ? l.lineType : "solid",
+          direction: validDirs.includes(l.direction) ? l.direction : "forward"
+        };
+      }
+
+      function normalizeNote(n) {
+        return {
+          id: String(n.id || uid()),
+          title: String(n.title || ""),
+          body: String(n.body || ""),
+          tags: parseTags(Array.isArray(n.tags) ? n.tags.join(",") : ""),
+          pinned: Boolean(n.pinned),
+          updatedAt: Number(n.updatedAt) || Date.now(),
+          items: Array.isArray(n.items) ? n.items : [],
+          links: Array.isArray(n.links) ? n.links.map(normalizeLink) : [],
+          strokes: Array.isArray(n.strokes) ? n.strokes : []
+        };
+      }
+
       function loadNotes() {
         try {
-          const parsed = JSON.parse(localStorage.getItem(STORE_KEY) || "[]");
+          const raw = localStorage.getItem(STORE_KEY) || localStorage.getItem("just-notes-v6") || localStorage.getItem("just-notes-v5") || "[]";
+          const parsed = JSON.parse(raw);
           if (!Array.isArray(parsed)) return [];
-          return parsed.map(n => ({
-            id: String(n.id || uid()),
-            title: String(n.title || ""),
-            body: String(n.body || ""),
-            tags: parseTags(Array.isArray(n.tags) ? n.tags.join(",") : ""),
-            pinned: Boolean(n.pinned),
-            updatedAt: Number(n.updatedAt) || Date.now()
-          }));
+          return parsed.map(normalizeNote);
         } catch { return []; }
       }
       function saveNotes() {
@@ -1089,7 +1516,7 @@
       function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
       function toast(msg) {
         const el = $("toast"); el.textContent = msg; el.classList.add("show");
-        clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("show"), 2000);
+        clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("show"), 1800);
       }
       function esc(s) {
         return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
@@ -1098,9 +1525,11 @@
         const d = document.createElement("div"); d.innerHTML = html || "";
         return (d.textContent || "").replace(/\s+/g, " ").trim();
       }
-      function firstImage(html) {
-        const m = (html || "").match(/<img[^>]+src="([^"]+)"/i);
-        return m ? m[1] : null;
+      function firstImage(note) {
+        const m = (note.body || "").match(/<img[^>]+src="([^"]+)"/i);
+        if (m) return m[1];
+        const imgItem = (note.items || []).find(it => it.type === "image" && it.src);
+        return imgItem ? imgItem.src : null;
       }
       function dateGroup(ts) {
         const now = new Date(), d = new Date(ts);
@@ -1118,6 +1547,79 @@
       }
       function getActive() { return notes.find(n => n.id === activeId) || null; }
 
+      function syncEditorPlaceholder() {
+        const el = $("editorBody");
+        const hasText = plainText(el.innerHTML).length > 0;
+        const hasMedia = Boolean(el.querySelector("img, .checklist-item, table, hr"));
+        el.classList.toggle("is-empty", !hasText && !hasMedia);
+      }
+
+      function syncElementEmptyState(el) {
+        const hasText = (el.textContent || "").replace(/\u200B/g, "").trim().length > 0;
+        const hasMedia = Boolean(el.querySelector("img, input"));
+        el.classList.toggle("is-empty", !hasText && !hasMedia);
+      }
+
+      /* ================= SELECTION SAVE / HIGHLIGHTER ================= */
+      function captureSelection() {
+        const sel = window.getSelection();
+        if (sel && sel.rangeCount > 0) {
+          savedRange = sel.getRangeAt(0).cloneRange();
+        }
+      }
+      function restoreSelection() {
+        if (!savedRange) return;
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(savedRange);
+      }
+      function applyHighlight(colorCss) {
+        restoreSelection();
+        $("editorBody").focus();
+        document.execCommand("styleWithCSS", false, true);
+        if (!document.execCommand("hiliteColor", false, colorCss)) {
+          document.execCommand("backColor", false, colorCss);
+        }
+        scheduleSave();
+      }
+
+      const hiliteSwatches = $("hiliteSwatches");
+      HILITE_PRESETS.forEach(p => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "hilite-sw";
+        b.style.background = p.hex; b.title = p.name;
+        b.addEventListener("mousedown", e => e.preventDefault());
+        b.addEventListener("click", e => {
+          e.stopPropagation();
+          applyHighlight(hexToRgba(p.hex, 0.36));
+          $("hiliteMenu").classList.remove("open");
+        });
+        hiliteSwatches.appendChild(b);
+      });
+      const clearHiBtn = document.createElement("button");
+      clearHiBtn.type = "button"; clearHiBtn.className = "hilite-sw clear";
+      clearHiBtn.title = "Remove highlight";
+      clearHiBtn.addEventListener("mousedown", e => e.preventDefault());
+      clearHiBtn.addEventListener("click", e => {
+        e.stopPropagation();
+        applyHighlight("transparent");
+        $("hiliteMenu").classList.remove("open");
+      });
+      hiliteSwatches.appendChild(clearHiBtn);
+
+      $("hiliteBtn").addEventListener("mousedown", e => { e.preventDefault(); captureSelection(); });
+      $("hiliteBtn").addEventListener("click", e => {
+        e.stopPropagation();
+        captureSelection();
+        $("hiliteMenu").classList.toggle("open");
+      });
+      $("hiliteMenu").addEventListener("click", e => e.stopPropagation());
+      $("hiliteCustomInput").addEventListener("mousedown", () => captureSelection());
+      $("hiliteCustomInput").addEventListener("input", e => {
+        applyHighlight(hexToRgba(e.target.value, 0.38));
+      });
+      $("hiliteCustomInput").addEventListener("change", () => $("hiliteMenu").classList.remove("open"));
+
       /* ================= RESIZABLE SIDE PANELS ================= */
       function applyPanelWidths() {
         document.documentElement.style.setProperty("--sidebar-w", `${sidebarWidth}px`);
@@ -1126,14 +1628,12 @@
 
       document.querySelectorAll(".panel-resize-handle").forEach(handle => {
         const target = handle.dataset.resize;
-
         handle.addEventListener("pointerdown", e => {
           if (e.button !== 0 || window.innerWidth <= 760) return;
           e.preventDefault();
           const panel = target === "sidebar" ? $("sidebar") : $("customizePanel");
           const startX = e.clientX;
           const startW = target === "sidebar" ? sidebarWidth : customWidth;
-
           handle.setPointerCapture(e.pointerId);
           handle.classList.add("active");
           panel.classList.add("resizing");
@@ -1148,7 +1648,6 @@
             }
             applyPanelWidths();
           };
-
           const onEnd = ev => {
             handle.removeEventListener("pointermove", onMove);
             handle.removeEventListener("pointerup", onEnd);
@@ -1159,12 +1658,10 @@
             document.body.classList.remove("is-resizing");
             savePrefs();
           };
-
           handle.addEventListener("pointermove", onMove);
           handle.addEventListener("pointerup", onEnd);
           handle.addEventListener("pointercancel", onEnd);
         });
-
         handle.addEventListener("dblclick", () => {
           if (target === "sidebar") sidebarWidth = DEFAULT_SIDEBAR_W;
           else customWidth = DEFAULT_CUSTOM_W;
@@ -1225,15 +1722,10 @@
       }
 
       document.querySelectorAll("[data-img-style]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          imgStyleMode = btn.dataset.imgStyle;
-          syncAccentControls(); savePrefs();
-        });
+        btn.addEventListener("click", () => { imgStyleMode = btn.dataset.imgStyle; syncAccentControls(); savePrefs(); });
       });
       $("customAccentColor").addEventListener("input", e => {
-        customAccent = normalizeHex(e.currentTarget.value);
-        imgStyleMode = "color";
-        syncAccentControls();
+        customAccent = normalizeHex(e.currentTarget.value); imgStyleMode = "color"; syncAccentControls();
       });
       $("customAccentColor").addEventListener("change", savePrefs);
 
@@ -1241,8 +1733,7 @@
         if (!dataUrl) {
           document.body.classList.remove("has-custom-background");
           bgLayers.forEach(l => { l.classList.remove("is-active"); l.classList.add("is-exiting"); });
-          syncAccentControls();
-          return;
+          syncAccentControls(); return;
         }
         document.body.classList.add("has-custom-background");
         const nextIdx = activeLayerIdx === 0 ? 1 : 0;
@@ -1268,9 +1759,7 @@
               <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
             </button>`;
           tile.addEventListener("click", () => {
-            activeBgIdx = i;
-            animateBackgroundLayer(bgImages[i]);
-            renderBgGallery(); savePrefs();
+            activeBgIdx = i; animateBackgroundLayer(bgImages[i]); renderBgGallery(); savePrefs();
           });
           tile.querySelector(".bg-tile-del").addEventListener("click", e => {
             e.stopPropagation();
@@ -1298,38 +1787,28 @@
               canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
               resolve(canvas.toDataURL("image/webp", 0.78));
             };
-            img.onerror = reject;
-            img.src = reader.result;
+            img.onerror = reject; img.src = reader.result;
           };
-          reader.onerror = reject;
-          reader.readAsDataURL(file);
+          reader.onerror = reject; reader.readAsDataURL(file);
         });
       }
 
       $("bgFileInput").addEventListener("change", async e => {
-        const files = [...e.target.files];
-        if (!files.length) return;
+        const files = [...e.target.files]; if (!files.length) return;
         for (const f of files) {
           if (!f.type.startsWith("image/")) continue;
-          try {
-            bgImages.push(await compressImage(f));
-            activeBgIdx = bgImages.length - 1;
-          } catch {}
+          try { bgImages.push(await compressImage(f)); activeBgIdx = bgImages.length - 1; } catch {}
         }
         saveBgList();
         if (activeBgIdx >= 0) animateBackgroundLayer(bgImages[activeBgIdx]);
-        renderBgGallery(); savePrefs();
-        e.target.value = "";
+        renderBgGallery(); savePrefs(); e.target.value = "";
       });
-
       $("clearBgBtn").addEventListener("click", () => {
-        bgImages = []; activeBgIdx = -1;
-        localStorage.removeItem(BG_LIST_KEY);
-        animateBackgroundLayer(null);
-        renderBgGallery(); savePrefs();
-        toast("Backgrounds cleared");
+        bgImages = []; activeBgIdx = -1; localStorage.removeItem(BG_LIST_KEY);
+        animateBackgroundLayer(null); renderBgGallery(); savePrefs(); toast("Backgrounds cleared");
       });
 
+      /* ================= NOTE LIST ================= */
       function renderTagOptions() {
         const sel = $("tagFilter"), cur = sel.value, set = new Set();
         notes.forEach(n => (n.tags || []).forEach(t => set.add(t)));
@@ -1358,7 +1837,10 @@
         $("notesCount").textContent = `${filtered.length} ${filtered.length === 1 ? "note" : "notes"}`;
 
         if (!filtered.length) {
-          listEl.innerHTML = `<div class="empty-list"><span>${notes.length ? "No matching notes" : "No notes yet"}</span><span>Click to add</span></div>`;
+          listEl.innerHTML = `<div class="empty-list">
+            <span>${notes.length ? "No matching notes" : "No notes yet"}</span>
+            <span class="empty-list-sub">${notes.length ? "Try a different search or tag" : "Click here to create one"}</span>
+          </div>`;
           return;
         }
 
@@ -1378,8 +1860,8 @@
           arr.forEach(n => {
             const card = document.createElement("div");
             card.className = "note-card" + (n.id === activeId ? " active" : "");
-            const snippet = plainText(n.body).slice(0, 46) || "No additional text";
-            const thumb = firstImage(n.body);
+            const snippet = plainText(n.body).slice(0, 46);
+            const thumb = firstImage(n);
             const dt = new Date(n.updatedAt).toLocaleDateString(undefined, { day: "numeric", month: "short" });
             card.innerHTML = `
               <div class="note-card-main">
@@ -1387,7 +1869,7 @@
                   ${n.pinned ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/></svg>` : ""}
                   <span>${esc(n.title || "Untitled")}</span>
                 </div>
-                <div class="note-card-meta">${dt} · ${esc(snippet)}</div>
+                <div class="note-card-meta">${dt}${snippet ? " · " + esc(snippet) : ""}</div>
                 ${n.tags?.length ? `<div class="note-card-tags">${n.tags.slice(0, 3).map(t => `<span class="tag-chip">#${esc(t)}</span>`).join("")}</div>` : ""}
               </div>
               ${thumb ? `<img class="note-thumb" src="${thumb}" alt="" />` : ""}
@@ -1415,26 +1897,1055 @@
         });
       }
 
+      /* ================= INVISIBLE TEXT BARRIER FOR ARROWS ================= */
+      function getTextBarrierRects(stageRect) {
+        const container = mdMode ? $("mdPreview") : $("editorBody");
+        if (!container || container.hidden) return [];
+        const rects = [];
+        const PAD_X = 8;
+        const PAD_Y = 8;
+
+        const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, null);
+        let node;
+        while ((node = walker.nextNode())) {
+          if (!node.nodeValue || !node.nodeValue.trim()) continue;
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          const clientRects = range.getClientRects();
+          for (let i = 0; i < clientRects.length; i++) {
+            const r = clientRects[i];
+            if (r.width < 1 || r.height < 1) continue;
+            rects.push({
+              left: r.left - stageRect.left - PAD_X,
+              top: r.top - stageRect.top - PAD_Y,
+              right: r.right - stageRect.left + PAD_X,
+              bottom: r.bottom - stageRect.top + PAD_Y
+            });
+          }
+        }
+
+        container.querySelectorAll("img, input[type='checkbox']").forEach(el => {
+          const r = el.getBoundingClientRect();
+          if (r.width < 1 || r.height < 1) return;
+          rects.push({
+            left: r.left - stageRect.left - PAD_X,
+            top: r.top - stageRect.top - PAD_Y,
+            right: r.right - stageRect.left + PAD_X,
+            bottom: r.bottom - stageRect.top + PAD_Y
+          });
+        });
+
+        return rects;
+      }
+
+      function segIntersectsRect(x1, y1, x2, y2, r) {
+        let t0 = 0, t1 = 1;
+        const dx = x2 - x1, dy = y2 - y1;
+        const checks = [
+          [-dx, x1 - r.left],
+          [ dx, r.right - x1],
+          [-dy, y1 - r.top],
+          [ dy, r.bottom - y1]
+        ];
+        for (let i = 0; i < 4; i++) {
+          const p = checks[i][0], q = checks[i][1];
+          if (p === 0) {
+            if (q < 0) return false;
+          } else {
+            const t = q / p;
+            if (p < 0) {
+              if (t > t1) return false;
+              if (t > t0) t0 = t;
+            } else {
+              if (t < t0) return false;
+              if (t < t1) t1 = t;
+            }
+          }
+        }
+        return t0 <= t1;
+      }
+
+      function quadPt(p0, c, p2, t) {
+        const mt = 1 - t;
+        return {
+          x: mt * mt * p0.x + 2 * mt * t * c.x + t * t * p2.x,
+          y: mt * mt * p0.y + 2 * mt * t * c.y + t * t * p2.y
+        };
+      }
+
+      function curveHitsBarrier(p0, c, p2, rects) {
+        if (!rects.length) return false;
+        const steps = 28;
+        let prev = quadPt(p0, c, p2, 0.03);
+        for (let i = 1; i <= steps; i++) {
+          const t = 0.03 + (0.94 * i) / steps;
+          const curr = quadPt(p0, c, p2, t);
+          for (let j = 0; j < rects.length; j++) {
+            if (segIntersectsRect(prev.x, prev.y, curr.x, curr.y, rects[j])) return true;
+          }
+          prev = curr;
+        }
+        return false;
+      }
+
+      function curveMinY(p0, c, p2) {
+        let minY = Math.min(p0.y, p2.y);
+        const denom = p0.y - 2 * c.y + p2.y;
+        if (Math.abs(denom) > 1e-6) {
+          const t = (p0.y - c.y) / denom;
+          if (t > 0 && t < 1) minY = Math.min(minY, quadPt(p0, c, p2, t).y);
+        }
+        return minY;
+      }
+
+      function resolveBarrierControl(p0, desiredC, p2, rects, lastSafeC) {
+        if (!rects.length || !curveHitsBarrier(p0, desiredC, p2, rects)) {
+          return desiredC;
+        }
+
+        // During interactive dragging, slide smoothly along the invisible barrier
+        if (lastSafeC && !curveHitsBarrier(p0, lastSafeC, p2, rects)) {
+          let lo = 0, hi = 1;
+          for (let i = 0; i < 8; i++) {
+            const mid = (lo + hi) / 2;
+            const testC = {
+              x: lastSafeC.x + (desiredC.x - lastSafeC.x) * mid,
+              y: lastSafeC.y + (desiredC.y - lastSafeC.y) * mid
+            };
+            if (curveHitsBarrier(p0, testC, p2, rects)) hi = mid;
+            else lo = mid;
+          }
+          const edgeC = {
+            x: lastSafeC.x + (desiredC.x - lastSafeC.x) * lo,
+            y: lastSafeC.y + (desiredC.y - lastSafeC.y) * lo
+          };
+          const slideX = { x: desiredC.x, y: edgeC.y };
+          if (!curveHitsBarrier(p0, slideX, p2, rects)) return slideX;
+          const slideY = { x: edgeC.x, y: desiredC.y };
+          if (!curveHitsBarrier(p0, slideY, p2, rects)) return slideY;
+          return edgeC;
+        }
+
+        // Compute exact downward and upward clearance candidates (B_x(t) is independent of cy)
+        const samples = 36;
+        let downCy = desiredC.y;
+        let upCy = desiredC.y;
+
+        for (let pass = 0; pass < 4; pass++) {
+          let changed = false;
+          for (let i = 1; i < samples; i++) {
+            const t = 0.03 + (0.94 * i) / samples;
+            const mt = 1 - t;
+            const bx = mt * mt * p0.x + 2 * mt * t * desiredC.x + t * t * p2.x;
+            const baseY = mt * mt * p0.y + t * t * p2.y;
+            const w = 2 * mt * t;
+            const curY = baseY + w * downCy;
+            for (let j = 0; j < rects.length; j++) {
+              const r = rects[j];
+              if (bx >= r.left && bx <= r.right && curY >= r.top && curY <= r.bottom) {
+                const req = (r.bottom + 2 - baseY) / w;
+                if (req > downCy) { downCy = req; changed = true; }
+              }
+            }
+          }
+          if (!changed) break;
+        }
+
+        for (let pass = 0; pass < 4; pass++) {
+          let changed = false;
+          for (let i = 1; i < samples; i++) {
+            const t = 0.03 + (0.94 * i) / samples;
+            const mt = 1 - t;
+            const bx = mt * mt * p0.x + 2 * mt * t * desiredC.x + t * t * p2.x;
+            const baseY = mt * mt * p0.y + t * t * p2.y;
+            const w = 2 * mt * t;
+            const curY = baseY + w * upCy;
+            for (let j = 0; j < rects.length; j++) {
+              const r = rects[j];
+              if (bx >= r.left && bx <= r.right && curY >= r.top && curY <= r.bottom) {
+                const req = (r.top - 2 - baseY) / w;
+                if (req < upCy) { upCy = req; changed = true; }
+              }
+            }
+          }
+          if (!changed) break;
+        }
+
+        const candDown = { x: desiredC.x, y: downCy };
+        const candUp = { x: desiredC.x, y: upCy };
+        const downValid = !curveHitsBarrier(p0, candDown, p2, rects);
+        const upValid = !curveHitsBarrier(p0, candUp, p2, rects) && curveMinY(p0, candUp, p2) >= 6;
+
+        if (downValid && upValid) {
+          return Math.abs(downCy - desiredC.y) <= Math.abs(upCy - desiredC.y) ? candDown : candUp;
+        }
+        if (downValid) return candDown;
+        if (upValid) return candUp;
+
+        // Fallback search around desired control point
+        const yOffsets = [32, 64, 110, 170, 240, 320, -32, -64, -110, -170];
+        const xOffsets = [0, 70, -70, 150, -150];
+        for (const ox of xOffsets) {
+          for (const oy of yOffsets) {
+            const testC = { x: desiredC.x + ox, y: desiredC.y + oy };
+            if (curveMinY(p0, testC, p2) >= 4 && !curveHitsBarrier(p0, testC, p2, rects)) {
+              return testC;
+            }
+          }
+        }
+        return downCy !== desiredC.y ? candDown : desiredC;
+      }
+
+      /* ================= FREEFORM ITEMS & MOVEABLE CONNECTORS ================= */
+      function makeDraggableResizable(el, handle, resizer, item, onUpdate) {
+        handle.addEventListener("pointerdown", e => {
+          if (e.target.closest("button, input, .connect-dot")) return;
+          e.preventDefault();
+          const sx = e.clientX, sy = e.clientY;
+          const ox = item.x, oy = item.y;
+          handle.setPointerCapture(e.pointerId);
+          const onMove = ev => {
+            item.x = Math.max(0, ox + (ev.clientX - sx));
+            item.y = Math.max(0, oy + (ev.clientY - sy));
+            el.style.left = item.x + "px";
+            el.style.top = item.y + "px";
+            if (onUpdate) onUpdate();
+          };
+          const onEnd = () => {
+            handle.removeEventListener("pointermove", onMove);
+            handle.removeEventListener("pointerup", onEnd);
+            scheduleSave();
+          };
+          handle.addEventListener("pointermove", onMove);
+          handle.addEventListener("pointerup", onEnd);
+        });
+
+        resizer.addEventListener("pointerdown", e => {
+          e.preventDefault(); e.stopPropagation();
+          const sx = e.clientX, sy = e.clientY;
+          const ow = el.offsetWidth, oh = el.offsetHeight;
+          resizer.setPointerCapture(e.pointerId);
+          const onMove = ev => {
+            item.w = Math.max(150, ow + (ev.clientX - sx));
+            item.h = Math.max(80, oh + (ev.clientY - sy));
+            el.style.width = item.w + "px";
+            el.style.height = item.h + "px";
+            if (onUpdate) onUpdate();
+          };
+          const onEnd = () => {
+            resizer.removeEventListener("pointermove", onMove);
+            resizer.removeEventListener("pointerup", onEnd);
+            scheduleSave();
+          };
+          resizer.addEventListener("pointermove", onMove);
+          resizer.addEventListener("pointerup", onEnd);
+        });
+      }
+
+      function getConnectorGeom(r1, r2, stageRect) {
+        const p0 = {
+          x: (r1.left - stageRect.left) + r1.width / 2,
+          y: (r1.top - stageRect.top)
+        };
+        const p2 = {
+          x: (r2.left - stageRect.left) + r2.width / 2,
+          y: (r2.top - stageRect.top)
+        };
+        const baseC = {
+          x: (p0.x + p2.x) / 2,
+          y: Math.min(p0.y, p2.y) - Math.max(54, Math.abs(p2.x - p0.x) * 0.32)
+        };
+        return { p0, p2, baseC };
+      }
+
+      function buildQuadPath(p0, c, p2) {
+        return `M ${p0.x} ${p0.y} Q ${c.x} ${c.y} ${p2.x} ${p2.y}`;
+      }
+
+      function getDashArray(lineType, thickness) {
+        const t = Math.max(1, thickness);
+        if (lineType === "dashed") return `${Math.max(7, t * 3.6)} ${Math.max(4, t * 2.2)}`;
+        if (lineType === "dotted") return `0.1 ${Math.max(4.5, t * 2.3)}`;
+        if (lineType === "dashdot") return `${Math.max(7, t * 3.6)} ${Math.max(4, t * 2)} ${Math.max(0.5, t * 0.4)} ${Math.max(4, t * 2)}`;
+        return "";
+      }
+
+      /* ================= CONNECTOR STYLE POPOVER ================= */
+      function closeConnPopover() {
+        selectedLinkIdx = -1;
+        $("connPopover").hidden = true;
+        renderConnectors();
+      }
+
+      function syncConnPopoverUI(lnk) {
+        const op = lnk.opacity ?? 100;
+        const th = lnk.thickness ?? 2;
+        const lt = lnk.lineType || "solid";
+        const dir = lnk.direction || "forward";
+
+        $("connOpacity").value = String(op);
+        $("connOpacityOut").textContent = `${Math.round(op)}%`;
+        $("connThickness").value = String(th);
+        $("connThickOut").textContent = `${th} px`;
+
+        $("connLineTypeGroup").querySelectorAll("[data-ltype]").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.ltype === lt);
+        });
+        $("connDirGroup").querySelectorAll("[data-dir]").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.dir === dir);
+        });
+      }
+
+      function openConnPopover(idx, clientX, clientY) {
+        const n = getActive();
+        if (!n || !n.links[idx]) return;
+        selectedLinkIdx = idx;
+        syncConnPopoverUI(n.links[idx]);
+
+        const pop = $("connPopover");
+        pop.hidden = false;
+        const pw = pop.offsetWidth || 228;
+        const ph = pop.offsetHeight || 220;
+        const x = Math.max(12, Math.min(window.innerWidth - pw - 12, clientX + 12));
+        const y = Math.max(60, Math.min(window.innerHeight - ph - 12, clientY - 24));
+        pop.style.left = `${x}px`;
+        pop.style.top = `${y}px`;
+        renderConnectors();
+      }
+
+      $("connPopover").addEventListener("click", e => e.stopPropagation());
+      $("connPopover").addEventListener("pointerdown", e => e.stopPropagation());
+
+      $("connOpacity").addEventListener("input", e => {
+        const n = getActive();
+        if (!n || selectedLinkIdx < 0 || !n.links[selectedLinkIdx]) return;
+        const val = Number(e.target.value);
+        n.links[selectedLinkIdx].opacity = val;
+        $("connOpacityOut").textContent = `${Math.round(val)}%`;
+        renderConnectors();
+        scheduleSave();
+      });
+
+      $("connThickness").addEventListener("input", e => {
+        const n = getActive();
+        if (!n || selectedLinkIdx < 0 || !n.links[selectedLinkIdx]) return;
+        const val = Number(e.target.value);
+        n.links[selectedLinkIdx].thickness = val;
+        $("connThickOut").textContent = `${val} px`;
+        renderConnectors();
+        scheduleSave();
+      });
+
+      $("connLineTypeGroup").addEventListener("click", e => {
+        const btn = e.target.closest("[data-ltype]");
+        const n = getActive();
+        if (!btn || !n || selectedLinkIdx < 0 || !n.links[selectedLinkIdx]) return;
+        n.links[selectedLinkIdx].lineType = btn.dataset.ltype;
+        syncConnPopoverUI(n.links[selectedLinkIdx]);
+        renderConnectors();
+        scheduleSave();
+      });
+
+      $("connDirGroup").addEventListener("click", e => {
+        const btn = e.target.closest("[data-dir]");
+        const n = getActive();
+        if (!btn || !n || selectedLinkIdx < 0 || !n.links[selectedLinkIdx]) return;
+        n.links[selectedLinkIdx].direction = btn.dataset.dir;
+        syncConnPopoverUI(n.links[selectedLinkIdx]);
+        renderConnectors();
+        scheduleSave();
+      });
+
+      $("connResetCurveBtn").addEventListener("click", () => {
+        const n = getActive();
+        if (!n || selectedLinkIdx < 0 || !n.links[selectedLinkIdx]) return;
+        n.links[selectedLinkIdx].dx = 0;
+        n.links[selectedLinkIdx].dy = 0;
+        renderConnectors();
+        scheduleSave();
+      });
+
+      $("connDeleteBtn").addEventListener("click", () => {
+        const n = getActive();
+        if (!n || selectedLinkIdx < 0 || !n.links[selectedLinkIdx]) return;
+        n.links.splice(selectedLinkIdx, 1);
+        closeConnPopover();
+        scheduleSave();
+        toast("Connection removed");
+      });
+
+      function createArrowMarker(id, size, isStart) {
+        const ns = "http://www.w3.org/2000/svg";
+        const marker = document.createElementNS(ns, "marker");
+        marker.setAttribute("id", id);
+        marker.setAttribute("markerUnits", "userSpaceOnUse");
+        marker.setAttribute("markerWidth", String(size));
+        marker.setAttribute("markerHeight", String(size));
+        marker.setAttribute("refX", String(size * 0.84));
+        marker.setAttribute("refY", String(size / 2));
+        marker.setAttribute("orient", isStart ? "auto-start-reverse" : "auto");
+
+        const path = document.createElementNS(ns, "path");
+        path.setAttribute(
+          "d",
+          `M ${size * 0.08} ${size * 0.12} L ${size * 0.92} ${size * 0.5} L ${size * 0.08} ${size * 0.88} L ${size * 0.28} ${size * 0.5} Z`
+        );
+        path.setAttribute("fill", "var(--accent)");
+        marker.appendChild(path);
+        return marker;
+      }
+
+      function renderConnectors() {
+        const n = getActive();
+        const svg = $("connectorLayer");
+        const ns = "http://www.w3.org/2000/svg";
+        svg.innerHTML = "";
+        const defs = document.createElementNS(ns, "defs");
+        svg.appendChild(defs);
+        if (!n || shortNotesHidden) return;
+
+        const stageRect = $("noteStage").getBoundingClientRect();
+        const barrierRects = getTextBarrierRects(stageRect);
+
+        (n.links || []).forEach((lnk, idx) => {
+          const fromEl = $("floatingLayer").querySelector(`[data-item-id="${lnk.from}"]`);
+          const toEl = $("floatingLayer").querySelector(`[data-item-id="${lnk.to}"]`);
+          if (!fromEl || !toEl) return;
+
+          const geom = getConnectorGeom(fromEl.getBoundingClientRect(), toEl.getBoundingClientRect(), stageRect);
+          const desiredC = { x: geom.baseC.x + (lnk.dx || 0), y: geom.baseC.y + (lnk.dy || 0) };
+          const safeC = resolveBarrierControl(geom.p0, desiredC, geom.p2, barrierRects, null);
+          const d = buildQuadPath(geom.p0, safeC, geom.p2);
+
+          const opacity = (lnk.opacity ?? 100) / 100;
+          const thickness = lnk.thickness ?? 2;
+          const lineType = lnk.lineType || "solid";
+          const direction = lnk.direction || "forward";
+          const isSelected = idx === selectedLinkIdx;
+
+          const markerSize = 8 + thickness * 2.1;
+          const endId = `connEnd-${idx}`;
+          const startId = `connStart-${idx}`;
+          if (direction === "forward" || direction === "both") {
+            defs.appendChild(createArrowMarker(endId, markerSize, false));
+          }
+          if (direction === "reverse" || direction === "both") {
+            defs.appendChild(createArrowMarker(startId, markerSize, true));
+          }
+
+          let halo = null;
+          let zeroGuide = null;
+
+          if (isSelected && opacity === 0) {
+            zeroGuide = document.createElementNS(ns, "path");
+            zeroGuide.setAttribute("d", d);
+            zeroGuide.setAttribute("class", "conn-zero-guide");
+            svg.appendChild(zeroGuide);
+          }
+
+          const group = document.createElementNS(ns, "g");
+          group.setAttribute("class", "conn-group");
+          group.setAttribute("opacity", String(opacity));
+
+          if (isSelected && opacity > 0) {
+            halo = document.createElementNS(ns, "path");
+            halo.setAttribute("d", d);
+            halo.setAttribute("class", "conn-halo");
+            halo.setAttribute("stroke-width", String(thickness + 7));
+            halo.setAttribute("stroke-linecap", "round");
+            group.appendChild(halo);
+          }
+
+          const vis = document.createElementNS(ns, "path");
+          vis.setAttribute("d", d);
+          vis.setAttribute("class", "conn-vis");
+          vis.setAttribute("stroke-width", String(thickness));
+          vis.setAttribute("stroke-linecap", lineType === "dotted" || lineType === "dashdot" ? "round" : "butt");
+          const dash = getDashArray(lineType, thickness);
+          if (dash) vis.setAttribute("stroke-dasharray", dash);
+          if (direction === "forward" || direction === "both") vis.setAttribute("marker-end", `url(#${endId})`);
+          if (direction === "reverse" || direction === "both") vis.setAttribute("marker-start", `url(#${startId})`);
+          group.appendChild(vis);
+          svg.appendChild(group);
+
+          const hit = document.createElementNS(ns, "path");
+          hit.setAttribute("d", d);
+          hit.setAttribute("class", "conn-hit");
+          hit.setAttribute("stroke-width", String(Math.max(18, thickness + 12)));
+          const tip = document.createElementNS(ns, "title");
+          tip.textContent = "Click to style · Drag to bend · Double-click to remove";
+          hit.appendChild(tip);
+
+          let lastSafeDragC = safeC;
+
+          hit.addEventListener("pointerdown", e => {
+            if (e.button !== 0) return;
+            e.preventDefault();
+            e.stopPropagation();
+            const sx = e.clientX, sy = e.clientY;
+            const sr0 = $("noteStage").getBoundingClientRect();
+            const g0 = getConnectorGeom(fromEl.getBoundingClientRect(), toEl.getBoundingClientRect(), sr0);
+            const liveRects = getTextBarrierRects(sr0);
+            const startSafe = resolveBarrierControl(
+              g0.p0,
+              { x: g0.baseC.x + (lnk.dx || 0), y: g0.baseC.y + (lnk.dy || 0) },
+              g0.p2,
+              liveRects,
+              null
+            );
+            lastSafeDragC = startSafe;
+            const origDx = startSafe.x - g0.baseC.x;
+            const origDy = startSafe.y - g0.baseC.y;
+            let moved = false;
+
+            hit.setPointerCapture(e.pointerId);
+
+            const onMove = ev => {
+              if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) >= 5) {
+                moved = true;
+                if (!$("connPopover").hidden) $("connPopover").hidden = true;
+              }
+              if (!moved) return;
+
+              const sr = $("noteStage").getBoundingClientRect();
+              const g = getConnectorGeom(fromEl.getBoundingClientRect(), toEl.getBoundingClientRect(), sr);
+              const wantC = {
+                x: g.baseC.x + origDx + (ev.clientX - sx) * 2,
+                y: g.baseC.y + origDy + (ev.clientY - sy) * 2
+              };
+              const nextSafe = resolveBarrierControl(g.p0, wantC, g.p2, liveRects, lastSafeDragC);
+              lastSafeDragC = nextSafe;
+              lnk.dx = nextSafe.x - g.baseC.x;
+              lnk.dy = nextSafe.y - g.baseC.y;
+
+              const nd = buildQuadPath(g.p0, nextSafe, g.p2);
+              vis.setAttribute("d", nd);
+              hit.setAttribute("d", nd);
+              if (halo) halo.setAttribute("d", nd);
+              if (zeroGuide) zeroGuide.setAttribute("d", nd);
+            };
+
+            const onEnd = ev => {
+              hit.removeEventListener("pointermove", onMove);
+              hit.removeEventListener("pointerup", onEnd);
+              hit.removeEventListener("pointercancel", onEnd);
+              if (hit.hasPointerCapture(ev.pointerId)) hit.releasePointerCapture(ev.pointerId);
+              if (moved) {
+                scheduleSave();
+              } else {
+                openConnPopover(idx, ev.clientX, ev.clientY);
+              }
+            };
+
+            hit.addEventListener("pointermove", onMove);
+            hit.addEventListener("pointerup", onEnd);
+            hit.addEventListener("pointercancel", onEnd);
+          });
+
+          hit.addEventListener("click", e => e.stopPropagation());
+
+          hit.addEventListener("dblclick", e => {
+            e.stopPropagation();
+            n.links.splice(idx, 1);
+            if (selectedLinkIdx === idx) closeConnPopover();
+            else {
+              if (selectedLinkIdx > idx) selectedLinkIdx--;
+              renderConnectors();
+            }
+            scheduleSave();
+            toast("Connection removed");
+          });
+
+          svg.appendChild(hit);
+        });
+      }
+
+      function renderFloatingItems() {
+        const n = getActive();
+        const layer = $("floatingLayer");
+        layer.innerHTML = "";
+        if (!n) { renderConnectors(); return; }
+
+        (n.items || []).forEach(item => {
+          const el = document.createElement("div");
+          el.className = "float-item" + (item.type === "note" ? " mini-note" : "");
+          el.dataset.itemId = item.id;
+          el.style.left = item.x + "px";
+          el.style.top = item.y + "px";
+          el.style.width = item.w + "px";
+          el.style.height = item.h + "px";
+
+          if (item.type === "table") {
+            if (item.headBg) el.style.setProperty("--tbl-head", item.headBg);
+            if (item.borderCol) el.style.setProperty("--tbl-border", item.borderCol);
+            el.innerHTML = `
+              <div class="float-bar">
+                <span class="float-bar-left"></span>
+                <span class="float-bar-actions">
+                  <button class="f-btn" data-act="r+" title="Add row">+R</button>
+                  <button class="f-btn" data-act="r-" title="Remove row">−R</button>
+                  <button class="f-btn" data-act="c+" title="Add column">+C</button>
+                  <button class="f-btn" data-act="c-" title="Remove column">−C</button>
+                  <input type="color" class="f-color tbl-style-ctl" data-act="head" value="${item.headBg || "#2f74ff"}" title="Header color" />
+                  <input type="color" class="f-color tbl-style-ctl" data-act="bdr" value="${item.borderCol || "#64748b"}" title="Border color" />
+                  <button class="f-btn del" data-act="del" title="Remove table">×</button>
+                </span>
+              </div>
+              <div class="ftable-wrap"></div>
+              <div class="float-resize"></div>
+            `;
+            const wrap = el.querySelector(".ftable-wrap");
+            const tbl = document.createElement("table");
+            item.rows = item.rows || [["", "", ""], ["", "", ""], ["", "", ""]];
+            const rebuildTable = () => {
+              tbl.innerHTML = "";
+              item.rows.forEach((row, rIdx) => {
+                const tr = document.createElement("tr");
+                row.forEach((val, cIdx) => {
+                  const cell = document.createElement(rIdx === 0 ? "th" : "td");
+                  cell.contentEditable = "true";
+                  cell.textContent = val;
+                  if (rIdx === 0) {
+                    cell.setAttribute("data-placeholder", `Col ${cIdx + 1}`);
+                    syncElementEmptyState(cell);
+                  }
+                  cell.addEventListener("input", () => {
+                    item.rows[rIdx][cIdx] = cell.textContent;
+                    if (rIdx === 0) syncElementEmptyState(cell);
+                    scheduleSave();
+                  });
+                  tr.appendChild(cell);
+                });
+                tbl.appendChild(tr);
+              });
+            };
+            rebuildTable();
+            wrap.appendChild(tbl);
+
+            el.querySelector('[data-act="r+"]').addEventListener("click", () => {
+              const cols = item.rows[0]?.length || 2;
+              item.rows.push(Array(cols).fill("")); rebuildTable(); scheduleSave();
+            });
+            el.querySelector('[data-act="r-"]').addEventListener("click", () => {
+              if (item.rows.length > 1) { item.rows.pop(); rebuildTable(); scheduleSave(); }
+            });
+            el.querySelector('[data-act="c+"]').addEventListener("click", () => {
+              item.rows.forEach(r => r.push("")); rebuildTable(); scheduleSave();
+            });
+            el.querySelector('[data-act="c-"]').addEventListener("click", () => {
+              if ((item.rows[0]?.length || 1) > 1) { item.rows.forEach(r => r.pop()); rebuildTable(); scheduleSave(); }
+            });
+            el.querySelector('[data-act="head"]').addEventListener("input", e => {
+              item.headBg = e.target.value; el.style.setProperty("--tbl-head", e.target.value); scheduleSave();
+            });
+            el.querySelector('[data-act="bdr"]').addEventListener("input", e => {
+              item.borderCol = e.target.value; el.style.setProperty("--tbl-border", e.target.value); scheduleSave();
+            });
+            el.querySelector('[data-act="del"]').addEventListener("click", () => {
+              n.items = n.items.filter(x => x.id !== item.id);
+              renderFloatingItems(); scheduleSave();
+            });
+            makeDraggableResizable(el, el.querySelector(".float-bar"), el.querySelector(".float-resize"), item, renderConnectors);
+
+          } else if (item.type === "image") {
+            el.innerHTML = `
+              <div class="float-bar">
+                <span class="float-bar-left"></span>
+                <span class="float-bar-actions">
+                  <button class="f-btn del" data-act="del" title="Remove image">×</button>
+                </span>
+              </div>
+              <div class="fimg-wrap"><img src="${item.src}" alt="" /></div>
+              <div class="float-resize"></div>
+            `;
+            el.querySelector('[data-act="del"]').addEventListener("click", () => {
+              n.items = n.items.filter(x => x.id !== item.id);
+              renderFloatingItems(); scheduleSave();
+            });
+            makeDraggableResizable(el, el.querySelector(".float-bar"), el.querySelector(".float-resize"), item, renderConnectors);
+
+          } else if (item.type === "note") {
+            el.innerHTML = `
+              <div class="connect-dot${pendingLinkFrom === item.id ? " linking" : ""}" title="Click to connect to another note"></div>
+              <div class="float-bar">
+                <input class="mini-note-title" type="text" placeholder="Note title…" value="${esc(item.title || "")}" />
+                <span class="float-bar-actions">
+                  <button class="f-btn del" data-act="del" title="Remove note">×</button>
+                </span>
+              </div>
+              <div class="mini-note-body" contenteditable="true" data-placeholder="Write a short note…">${item.html || ""}</div>
+              <div class="float-resize"></div>
+            `;
+            const miniBody = el.querySelector(".mini-note-body");
+            syncElementEmptyState(miniBody);
+
+            const dot = el.querySelector(".connect-dot");
+            dot.addEventListener("click", e => {
+              e.stopPropagation();
+              if (!pendingLinkFrom) {
+                pendingLinkFrom = item.id;
+                dot.classList.add("linking");
+                toast("Click another note's dot to connect");
+              } else if (pendingLinkFrom === item.id) {
+                pendingLinkFrom = null;
+                dot.classList.remove("linking");
+              } else {
+                const exists = (n.links || []).some(l => l.from === pendingLinkFrom && l.to === item.id);
+                if (!exists) {
+                  n.links.push(normalizeLink({ from: pendingLinkFrom, to: item.id, dx: 0, dy: 0 }));
+                }
+                pendingLinkFrom = null;
+                renderFloatingItems();
+                scheduleSave();
+              }
+            });
+            el.querySelector(".mini-note-title").addEventListener("input", e => { item.title = e.target.value; scheduleSave(); });
+            miniBody.addEventListener("input", e => {
+              item.html = e.target.innerHTML;
+              syncElementEmptyState(miniBody);
+              scheduleSave();
+            });
+            el.querySelector('[data-act="del"]').addEventListener("click", () => {
+              n.items = n.items.filter(x => x.id !== item.id);
+              n.links = (n.links || []).filter(l => l.from !== item.id && l.to !== item.id);
+              closeConnPopover();
+              renderFloatingItems(); scheduleSave();
+            });
+            makeDraggableResizable(el, el.querySelector(".float-bar"), el.querySelector(".float-resize"), item, renderConnectors);
+          }
+
+          layer.appendChild(el);
+        });
+
+        renderConnectors();
+      }
+
+      /* ================= VECTOR MOVEABLE MARKUP CANVAS ================= */
+      const inkCanvas = $("inkCanvas");
+      const ictx = inkCanvas.getContext("2d");
+      let activeStroke = null;
+      let draggingStroke = null;
+      let dragStartX = 0, dragStartY = 0;
+
+      const mkSwatches = $("mkSwatches");
+      MK_COLORS.forEach(col => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "mk-swatch" + (col === "#b69b72" ? " active" : "");
+        b.style.background = col;
+        b.addEventListener("click", () => {
+          $("mkColor").value = col;
+          mkSwatches.querySelectorAll(".mk-swatch").forEach(s => s.classList.toggle("active", s === b));
+        });
+        mkSwatches.appendChild(b);
+      });
+
+      $("mkOpacity").addEventListener("input", e => {
+        $("mkOpacityVal").textContent = e.target.value + "%";
+      });
+
+      function syncInkCanvasSize() {
+        const stage = $("noteStage");
+        const w = Math.max(1, stage.scrollWidth);
+        const h = Math.max(1, stage.scrollHeight);
+        if (inkCanvas.width !== w || inkCanvas.height !== h) {
+          inkCanvas.width = w;
+          inkCanvas.height = h;
+        }
+        redrawStrokes();
+      }
+
+      function strokeBounds(s) {
+        const pts = s.brush === "spray" ? (s.dots || []) : (s.points || []);
+        if (!pts.length) return null;
+        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        pts.forEach(p => {
+          if (p.x < minX) minX = p.x;
+          if (p.y < minY) minY = p.y;
+          if (p.x > maxX) maxX = p.x;
+          if (p.y > maxY) maxY = p.y;
+        });
+        const pad = Math.max(8, (s.size || 3) * (s.brush === "marker" ? 2 : 1));
+        return { x: minX - pad, y: minY - pad, w: (maxX - minX) + pad * 2, h: (maxY - minY) + pad * 2 };
+      }
+
+      function distToSeg(px, py, ax, ay, bx, by) {
+        const dx = bx - ax, dy = by - ay;
+        const len2 = dx * dx + dy * dy;
+        let t = len2 ? ((px - ax) * dx + (py - ay) * dy) / len2 : 0;
+        t = Math.max(0, Math.min(1, t));
+        return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+      }
+
+      function hitTestStroke(x, y) {
+        const n = getActive(); if (!n) return null;
+        for (let i = n.strokes.length - 1; i >= 0; i--) {
+          const s = n.strokes[i];
+          const tol = Math.max(12, (s.size || 3) * (s.brush === "marker" ? 2.2 : 1.5));
+          if (s.brush === "spray") {
+            if ((s.dots || []).some(p => Math.hypot(p.x - x, p.y - y) <= tol)) return s;
+          } else {
+            const pts = s.points || [];
+            if (pts.length === 1 && Math.hypot(pts[0].x - x, pts[0].y - y) <= tol) return s;
+            for (let j = 1; j < pts.length; j++) {
+              if (distToSeg(x, y, pts[j - 1].x, pts[j - 1].y, pts[j].x, pts[j].y) <= tol) return s;
+            }
+          }
+        }
+        return null;
+      }
+
+      function redrawStrokes() {
+        ictx.clearRect(0, 0, inkCanvas.width, inkCanvas.height);
+        const n = getActive(); if (!n) return;
+        const list = activeStroke ? [...n.strokes, activeStroke] : n.strokes;
+
+        list.forEach(s => {
+          ictx.save();
+          ictx.globalAlpha = s.opacity ?? 1;
+          ictx.lineCap = "round";
+          ictx.lineJoin = "round";
+
+          if (s.brush === "spray") {
+            ictx.fillStyle = s.color;
+            (s.dots || []).forEach(p => ictx.fillRect(p.x, p.y, 1.8, 1.8));
+          } else {
+            const pts = s.points || [];
+            if (pts.length) {
+              ictx.strokeStyle = s.color;
+              ictx.lineWidth = s.brush === "marker" ? s.size * 3.5 : s.size;
+              if (s.brush === "dashed") ictx.setLineDash([s.size * 2.5, s.size * 2]);
+              ictx.beginPath();
+              ictx.moveTo(pts[0].x, pts[0].y);
+              for (let i = 1; i < pts.length; i++) ictx.lineTo(pts[i].x, pts[i].y);
+              if (pts.length === 1) ictx.lineTo(pts[0].x + 0.1, pts[0].y + 0.1);
+              ictx.stroke();
+            }
+          }
+          ictx.restore();
+
+          if (markupMode && currentBrush === "move" && s.id === selectedStrokeId) {
+            const b = strokeBounds(s);
+            if (b) {
+              ictx.save();
+              ictx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
+              ictx.setLineDash([5, 4]);
+              ictx.lineWidth = 1.2;
+              ictx.strokeRect(b.x, b.y, b.w, b.h);
+              ictx.restore();
+            }
+          }
+        });
+      }
+
+      function pushUndoSnapshot() {
+        const n = getActive(); if (!n) return;
+        strokeUndoStack.push(JSON.parse(JSON.stringify(n.strokes)));
+        if (strokeUndoStack.length > 30) strokeUndoStack.shift();
+      }
+
+      function setMarkupMode(on) {
+        markupMode = on;
+        selectedStrokeId = null;
+        if (on) closeConnPopover();
+        document.body.classList.toggle("markup-mode", on);
+        document.body.classList.toggle("markup-move", on && currentBrush === "move");
+        $("markupBar").classList.toggle("open", on);
+        $("openSketchBtn").classList.toggle("active", on);
+        if (on) syncInkCanvasSize();
+        else redrawStrokes();
+      }
+
+      document.querySelectorAll("[data-brush]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          currentBrush = btn.dataset.brush;
+          document.querySelectorAll("[data-brush]").forEach(b => b.classList.toggle("active", b === btn));
+          document.body.classList.toggle("markup-move", markupMode && currentBrush === "move");
+          if (currentBrush === "marker" && Number($("mkOpacity").value) === 100) {
+            $("mkOpacity").value = "35";
+            $("mkOpacityVal").textContent = "35%";
+          } else if (currentBrush !== "marker" && currentBrush !== "move" && currentBrush !== "eraser" && Number($("mkOpacity").value) === 35) {
+            $("mkOpacity").value = "100";
+            $("mkOpacityVal").textContent = "100%";
+          }
+          if (currentBrush !== "move") selectedStrokeId = null;
+          redrawStrokes();
+        });
+      });
+
+      function canvasPt(e) {
+        const r = inkCanvas.getBoundingClientRect();
+        return { x: e.clientX - r.left, y: e.clientY - r.top };
+      }
+
+      inkCanvas.addEventListener("pointerdown", e => {
+        if (!markupMode) return;
+        const n = getActive(); if (!n) return;
+        e.preventDefault();
+        const pt = canvasPt(e);
+        inkCanvas.setPointerCapture(e.pointerId);
+
+        if (currentBrush === "move") {
+          const hit = hitTestStroke(pt.x, pt.y);
+          selectedStrokeId = hit ? hit.id : null;
+          if (hit) {
+            pushUndoSnapshot();
+            draggingStroke = hit;
+            dragStartX = pt.x; dragStartY = pt.y;
+          }
+          redrawStrokes();
+          return;
+        }
+
+        if (currentBrush === "eraser") {
+          const hit = hitTestStroke(pt.x, pt.y);
+          if (hit) {
+            pushUndoSnapshot();
+            n.strokes = n.strokes.filter(s => s.id !== hit.id);
+            redrawStrokes(); scheduleSave();
+          }
+          draggingStroke = "erasing";
+          return;
+        }
+
+        const sz = Number($("mkSize").value);
+        const op = Number($("mkOpacity").value) / 100;
+        const col = $("mkColor").value;
+
+        activeStroke = {
+          id: uid(),
+          brush: currentBrush,
+          color: col,
+          size: sz,
+          opacity: op,
+          points: currentBrush === "spray" ? [] : [pt],
+          dots: currentBrush === "spray" ? [] : undefined
+        };
+        if (currentBrush === "spray") {
+          for (let i = 0; i < 14; i++) {
+            const a = Math.random() * Math.PI * 2, rad = Math.random() * sz * 2.2;
+            activeStroke.dots.push({ x: pt.x + Math.cos(a) * rad, y: pt.y + Math.sin(a) * rad });
+          }
+        }
+        redrawStrokes();
+      });
+
+      inkCanvas.addEventListener("pointermove", e => {
+        if (!markupMode) return;
+        const n = getActive(); if (!n) return;
+        const pt = canvasPt(e);
+
+        if (currentBrush === "move" && draggingStroke && typeof draggingStroke === "object") {
+          const dx = pt.x - dragStartX, dy = pt.y - dragStartY;
+          dragStartX = pt.x; dragStartY = pt.y;
+          const arr = draggingStroke.brush === "spray" ? draggingStroke.dots : draggingStroke.points;
+          arr.forEach(p => { p.x += dx; p.y += dy; });
+          redrawStrokes();
+          return;
+        }
+
+        if (currentBrush === "eraser" && draggingStroke === "erasing") {
+          const hit = hitTestStroke(pt.x, pt.y);
+          if (hit) {
+            n.strokes = n.strokes.filter(s => s.id !== hit.id);
+            redrawStrokes(); scheduleSave();
+          }
+          return;
+        }
+
+        if (!activeStroke) return;
+        if (activeStroke.brush === "spray") {
+          for (let i = 0; i < 12; i++) {
+            const a = Math.random() * Math.PI * 2, rad = Math.random() * activeStroke.size * 2.2;
+            activeStroke.dots.push({ x: pt.x + Math.cos(a) * rad, y: pt.y + Math.sin(a) * rad });
+          }
+        } else {
+          activeStroke.points.push(pt);
+        }
+        redrawStrokes();
+      });
+
+      const endInk = () => {
+        const n = getActive();
+        if (draggingStroke) {
+          draggingStroke = null;
+          if (n) scheduleSave();
+          return;
+        }
+        if (!activeStroke || !n) return;
+        pushUndoSnapshot();
+        n.strokes.push(activeStroke);
+        activeStroke = null;
+        redrawStrokes();
+        scheduleSave();
+      };
+      inkCanvas.addEventListener("pointerup", endInk);
+      inkCanvas.addEventListener("pointercancel", endInk);
+
+      inkCanvas.addEventListener("dblclick", e => {
+        if (!markupMode || currentBrush !== "move") return;
+        const n = getActive(); if (!n) return;
+        const pt = canvasPt(e);
+        const hit = hitTestStroke(pt.x, pt.y);
+        if (hit) {
+          pushUndoSnapshot();
+          n.strokes = n.strokes.filter(s => s.id !== hit.id);
+          selectedStrokeId = null;
+          redrawStrokes(); scheduleSave(); toast("Mark removed");
+        }
+      });
+
+      $("mkUndoBtn").addEventListener("click", () => {
+        const n = getActive(); if (!n || !strokeUndoStack.length) return;
+        n.strokes = strokeUndoStack.pop();
+        selectedStrokeId = null;
+        redrawStrokes(); scheduleSave();
+      });
+      $("mkClearBtn").addEventListener("click", () => {
+        const n = getActive(); if (!n) return;
+        if (n.strokes.length) pushUndoSnapshot();
+        n.strokes = [];
+        selectedStrokeId = null;
+        redrawStrokes(); scheduleSave();
+      });
+      $("mkDoneBtn").addEventListener("click", () => setMarkupMode(false));
+      $("openSketchBtn").addEventListener("click", () => setMarkupMode(!markupMode));
+
+      if (window.ResizeObserver) {
+        new ResizeObserver(() => { if (getActive()) { syncInkCanvasSize(); renderConnectors(); } }).observe($("noteStage"));
+      }
+
+      /* ================= NOTE SELECTION & SAVING ================= */
       function selectNote(id) {
         activeId = id;
+        pendingLinkFrom = null;
+        selectedStrokeId = null;
+        selectedLinkIdx = -1;
+        $("connPopover").hidden = true;
+        strokeUndoStack = [];
         const n = getActive();
         $("emptyEditor").hidden = Boolean(n);
         $("editorWrap").hidden = !n;
-        if (!n) { renderList(); return; }
+        if (!n) { setMarkupMode(false); renderList(); return; }
         $("noteTitle").value = n.title || "";
         $("noteTags").value = (n.tags || []).join(", ");
         $("editorBody").innerHTML = n.body || "";
+        syncEditorPlaceholder();
         $("noteTimestamp").textContent = formatStamp(n.updatedAt);
         $("pinBtn").classList.toggle("active", Boolean(n.pinned));
         if (mdMode) renderMarkdown();
-        updateStats(); renderList();
+        updateStats();
+        renderFloatingItems();
+        requestAnimationFrame(() => { syncInkCanvasSize(); renderConnectors(); });
+        renderList();
       }
 
       function createNewNote() {
-        const n = { id: uid(), title: "", body: "", tags: [], pinned: false, updatedAt: Date.now() };
+        const n = normalizeNote({ id: uid(), title: "", body: "", tags: [], pinned: false, updatedAt: Date.now() });
         notes.unshift(n); saveNotes();
         mdMode = false; $("editorBody").hidden = false; $("mdPreview").hidden = true; $("mdPreviewBtn").classList.remove("active");
-        selectNote(n.id); $("noteTitle").focus();
+        selectNote(n.id);
+        if (!headerHidden) $("noteTitle").focus();
+        else $("editorBody").focus();
       }
 
       function updateStats() {
@@ -1451,9 +2962,10 @@
         n.body = $("editorBody").innerHTML;
         n.updatedAt = Date.now();
         $("noteTimestamp").textContent = formatStamp(n.updatedAt);
+        syncEditorPlaceholder();
         updateStats();
         clearTimeout(saveTimer);
-        saveTimer = setTimeout(() => { saveNotes(); renderList(); }, 200);
+        saveTimer = setTimeout(() => { saveNotes(); renderList(); }, 220);
       }
 
       function renderMarkdown() {
@@ -1469,15 +2981,20 @@
           .replace(/^- \[x\] (.*)$/gim, "<div>☑ <s>$1</s></div>")
           .replace(/^- \[ \] (.*)$/gim, "<div>☐ $1</div>")
           .replace(/^- (.*)$/gm, "<li>$1</li>")
-          .replace(/\n/g, "<br>") || "<span style='color:var(--text-muted)'>Nothing to preview…</span>";
+          .replace(/\n/g, "<br>");
       }
 
+      /* ================= EXPORT ================= */
       $("exportMenuBtn").addEventListener("click", e => {
         e.stopPropagation();
         if (!getActive()) { toast("Select or create a note first"); return; }
         $("exportMenu").classList.toggle("open");
       });
-      document.addEventListener("click", () => $("exportMenu").classList.remove("open"));
+      document.addEventListener("click", () => {
+        $("exportMenu").classList.remove("open");
+        $("hiliteMenu").classList.remove("open");
+        if (selectedLinkIdx >= 0) closeConnPopover();
+      });
 
       $("exportWordBtn").addEventListener("click", () => {
         const n = getActive(); if (!n) return;
@@ -1509,6 +3026,7 @@
         win.document.close(); win.focus(); setTimeout(() => win.print(), 250);
       });
 
+      /* ================= EDITOR & INSERT ACTIONS ================= */
       $("newNoteBtn").addEventListener("click", createNewNote);
       $("emptyNewNoteBtn").addEventListener("click", e => { e.stopPropagation(); createNewNote(); });
       $("emptyEditor").addEventListener("click", createNewNote);
@@ -1530,6 +3048,7 @@
         $("editorBody").hidden = mdMode; $("mdPreview").hidden = !mdMode;
         $("mdPreviewBtn").classList.toggle("active", mdMode);
         if (mdMode) renderMarkdown();
+        requestAnimationFrame(() => renderConnectors());
       });
       $("noteTitle").addEventListener("input", scheduleSave);
       $("noteTags").addEventListener("input", scheduleSave);
@@ -1537,7 +3056,10 @@
         const n = getActive(); if (!n) return;
         $("noteTags").value = (n.tags || []).join(", ");
       });
-      $("editorBody").addEventListener("input", scheduleSave);
+      $("editorBody").addEventListener("input", () => {
+        scheduleSave();
+        requestAnimationFrame(() => renderConnectors());
+      });
       $("editorBody").addEventListener("change", e => {
         if (e.target.matches('input[type="checkbox"]')) {
           e.target.closest(".checklist-item")?.classList.toggle("checked", e.target.checked);
@@ -1550,70 +3072,185 @@
 
       document.querySelectorAll("[data-cmd]").forEach(btn => {
         btn.addEventListener("mousedown", e => e.preventDefault());
-        btn.addEventListener("click", () => { $("editorBody").focus(); document.execCommand(btn.dataset.cmd, false, null); scheduleSave(); });
+        btn.addEventListener("click", () => {
+          $("editorBody").focus();
+          document.execCommand(btn.dataset.cmd, false, null);
+          scheduleSave();
+          requestAnimationFrame(() => renderConnectors());
+        });
       });
-      $("fontFamilySelect").addEventListener("change", e => { $("editorBody").focus(); document.execCommand("fontName", false, e.target.value); scheduleSave(); });
-      $("fontSizeSelect").addEventListener("change", e => { $("editorBody").focus(); document.execCommand("fontSize", false, e.target.value); scheduleSave(); });
+      $("fontFamilySelect").addEventListener("change", e => { $("editorBody").focus(); document.execCommand("fontName", false, e.target.value); scheduleSave(); requestAnimationFrame(renderConnectors); });
+      $("fontSizeSelect").addEventListener("change", e => { $("editorBody").focus(); document.execCommand("fontSize", false, e.target.value); scheduleSave(); requestAnimationFrame(renderConnectors); });
       $("sizeIncBtn").addEventListener("click", () => {
         const s = $("fontSizeSelect"); s.selectedIndex = Math.min(s.options.length - 1, s.selectedIndex + 1);
-        $("editorBody").focus(); document.execCommand("fontSize", false, s.value); scheduleSave();
+        $("editorBody").focus(); document.execCommand("fontSize", false, s.value); scheduleSave(); requestAnimationFrame(renderConnectors);
       });
       $("sizeDecBtn").addEventListener("click", () => {
         const s = $("fontSizeSelect"); s.selectedIndex = Math.max(0, s.selectedIndex - 1);
-        $("editorBody").focus(); document.execCommand("fontSize", false, s.value); scheduleSave();
+        $("editorBody").focus(); document.execCommand("fontSize", false, s.value); scheduleSave(); requestAnimationFrame(renderConnectors);
       });
       $("foreColorInput").addEventListener("input", e => { $("editorBody").focus(); document.execCommand("foreColor", false, e.target.value); scheduleSave(); });
-      $("hiliteColorInput").addEventListener("input", e => { $("editorBody").focus(); document.execCommand("hiliteColor", false, e.target.value); scheduleSave(); });
-      $("lineHeightSelect").addEventListener("change", e => { $("editorBody").style.lineHeight = e.target.value; });
+      $("lineHeightSelect").addEventListener("change", e => { $("editorBody").style.lineHeight = e.target.value; requestAnimationFrame(renderConnectors); });
       $("sortLinesBtn").addEventListener("click", () => {
         const lines = $("editorBody").innerText.split("\n").filter(Boolean).sort((a, b) => a.localeCompare(b));
         $("editorBody").innerHTML = lines.map(l => `<div>${esc(l)}</div>`).join("");
-        scheduleSave(); toast("Sorted A–Z");
+        scheduleSave(); requestAnimationFrame(renderConnectors); toast("Sorted A–Z");
       });
       $("insertChecklistBtn").addEventListener("click", () => {
         $("editorBody").focus();
-        document.execCommand("insertHTML", false, '<div class="checklist-item"><input type="checkbox" /><span class="cl-text">Item</span></div>');
-        scheduleSave();
+        document.execCommand("insertHTML", false, '<div class="checklist-item"><input type="checkbox" /><span class="cl-text">&#8203;</span></div>');
+        scheduleSave(); requestAnimationFrame(renderConnectors);
       });
       $("insertTableBtn").addEventListener("click", () => {
-        $("editorBody").focus();
-        document.execCommand("insertHTML", false,
-          '<table><thead><tr><th>Column 1</th><th>Column 2</th><th>Column 3</th></tr></thead>' +
-          '<tbody><tr><td>Cell</td><td>Cell</td><td>Cell</td></tr><tr><td>Cell</td><td>Cell</td><td>Cell</td></tr></tbody></table><br>');
-        scheduleSave();
+        const n = getActive(); if (!n) return;
+        const offset = (n.items.length % 5) * 28;
+        n.items.push({
+          id: uid(), type: "table",
+          x: 40 + offset, y: 120 + offset, w: 380, h: 190,
+          rows: [["", "", ""], ["", "", ""], ["", "", ""]]
+        });
+        renderFloatingItems(); scheduleSave();
+      });
+      $("addMiniNoteBtn").addEventListener("click", () => {
+        const n = getActive(); if (!n) return;
+        if (shortNotesHidden) {
+          applyShortNotesVisibility(false, true);
+        }
+        const offset = (n.items.length % 6) * 32;
+        n.items.push({
+          id: uid(), type: "note",
+          x: 60 + offset, y: 140 + offset, w: 220, h: 150,
+          title: "", html: ""
+        });
+        renderFloatingItems(); scheduleSave();
       });
       $("attachFileBtn").addEventListener("click", () => $("attachFileInput").click());
       $("attachFileInput").addEventListener("change", e => {
-        const file = e.target.files[0]; if (!file) return;
+        const file = e.target.files[0]; const n = getActive();
+        if (!file || !n) return;
         const r = new FileReader();
-        r.onload = () => { $("editorBody").focus(); document.execCommand("insertHTML", false, `<img src="${r.result}" alt="attachment" /><br>`); scheduleSave(); };
+        r.onload = () => {
+          n.items.push({ id: uid(), type: "image", x: 80, y: 120, w: 280, h: 210, src: r.result });
+          renderFloatingItems(); scheduleSave();
+        };
         r.readAsDataURL(file); e.target.value = "";
       });
 
-      const skCanvas = $("sketchCanvas"), sctx = skCanvas.getContext("2d");
-      let drawing = false;
-      function skPos(e) {
-        const r = skCanvas.getBoundingClientRect();
-        return [(e.clientX - r.left) * (skCanvas.width / r.width), (e.clientY - r.top) * (skCanvas.height / r.height)];
+      /* ================= TOP PANEL & SHORT NOTES VISIBILITY ================= */
+      function applyShortNotesVisibility(hidden, announce = false) {
+        shortNotesHidden = Boolean(hidden);
+        document.body.classList.toggle("hide-short-notes", shortNotesHidden);
+        const btn = $("toggleShortNotesBtn");
+        btn.classList.toggle("active", shortNotesHidden);
+        btn.title = shortNotesHidden ? "Show Short Notes (Ctrl+Alt+S)" : "Hide Short Notes (Ctrl+Alt+S)";
+        if (shortNotesHidden) {
+          pendingLinkFrom = null;
+          closeConnPopover();
+        } else {
+          requestAnimationFrame(() => renderConnectors());
+        }
+        savePrefs();
+        if (announce) toast(shortNotesHidden ? "Short notes hidden" : "Short notes shown");
       }
-      skCanvas.addEventListener("pointerdown", e => {
-        drawing = true; const [x, y] = skPos(e);
-        sctx.beginPath(); sctx.moveTo(x, y);
-        sctx.strokeStyle = $("sketchColor").value; sctx.lineWidth = Number($("sketchSize").value);
-        sctx.lineCap = "round"; sctx.lineJoin = "round";
-      });
-      skCanvas.addEventListener("pointermove", e => { if (!drawing) return; const [x, y] = skPos(e); sctx.lineTo(x, y); sctx.stroke(); });
-      window.addEventListener("pointerup", () => { drawing = false; });
-      $("openSketchBtn").addEventListener("click", () => $("sketchModal").classList.add("open"));
-      $("sketchCloseBtn").addEventListener("click", () => $("sketchModal").classList.remove("open"));
-      $("sketchClearBtn").addEventListener("click", () => sctx.clearRect(0, 0, skCanvas.width, skCanvas.height));
-      $("sketchInsertBtn").addEventListener("click", () => {
-        $("editorBody").focus();
-        document.execCommand("insertHTML", false, `<img src="${skCanvas.toDataURL("image/png")}" alt="sketch" /><br>`);
-        sctx.clearRect(0, 0, skCanvas.width, skCanvas.height);
-        $("sketchModal").classList.remove("open"); scheduleSave();
+
+      function applyHeaderVisibility(hidden, announce = false) {
+        headerHidden = Boolean(hidden);
+        $("noteHeader").classList.toggle("hidden", headerHidden);
+        const btn = $("toggleHeaderBtn");
+        btn.classList.toggle("active", headerHidden);
+        btn.title = headerHidden ? "Show Note Header Panel (Ctrl+Alt+H)" : "Hide Note Header Panel (Ctrl+Alt+H)";
+        requestAnimationFrame(() => {
+          syncInkCanvasSize();
+          renderConnectors();
+        });
+        savePrefs();
+        if (announce) toast(headerHidden ? "Top panel hidden" : "Top panel shown");
+      }
+
+      $("toggleShortNotesBtn").addEventListener("click", () => {
+        applyShortNotesVisibility(!shortNotesHidden, true);
       });
 
+      $("toggleHeaderBtn").addEventListener("click", () => {
+        applyHeaderVisibility(!headerHidden, true);
+      });
+
+      /* ================= KEYBOARD SHORTCUTS ================= */
+      document.addEventListener("keydown", e => {
+        const inEditable = e.target && (e.target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName));
+
+        if ((e.key === "Delete" || e.key === "Backspace") && selectedLinkIdx >= 0 && !inEditable) {
+          const n = getActive();
+          if (n && n.links[selectedLinkIdx]) {
+            e.preventDefault();
+            n.links.splice(selectedLinkIdx, 1);
+            closeConnPopover();
+            scheduleSave();
+            toast("Connection removed");
+          }
+          return;
+        }
+
+        if ((e.key === "Delete" || e.key === "Backspace") && markupMode && currentBrush === "move" && selectedStrokeId) {
+          const n = getActive();
+          if (n) {
+            e.preventDefault();
+            pushUndoSnapshot();
+            n.strokes = n.strokes.filter(s => s.id !== selectedStrokeId);
+            selectedStrokeId = null;
+            redrawStrokes(); scheduleSave();
+          }
+          return;
+        }
+
+        const mod = e.ctrlKey || e.metaKey;
+        if (!mod) {
+          if (e.key === "Escape") {
+            if (selectedLinkIdx >= 0) closeConnPopover();
+            else if (markupMode) setMarkupMode(false);
+          }
+          return;
+        }
+        const k = e.key.toLowerCase();
+
+        if (e.altKey) {
+          if (k === "m") { e.preventDefault(); createNewNote(); }
+          else if (k === "t") { e.preventDefault(); $("insertTableBtn").click(); }
+          else if (k === "i") { e.preventDefault(); $("attachFileBtn").click(); }
+          else if (k === "d") { e.preventDefault(); setMarkupMode(!markupMode); }
+          else if (k === "n") { e.preventDefault(); $("addMiniNoteBtn").click(); }
+          else if (k === "p") { e.preventDefault(); $("pinBtn").click(); }
+          else if (k === "r") { e.preventDefault(); $("toggleRibbonBtn").click(); }
+          else if (k === "e") { e.preventDefault(); $("exportMenuBtn").click(); }
+          else if (k === "s") { e.preventDefault(); applyShortNotesVisibility(!shortNotesHidden, true); }
+          else if (k === "h") { e.preventDefault(); applyHeaderVisibility(!headerHidden, true); }
+          return;
+        }
+
+        if (e.shiftKey) {
+          if (k === "l") { e.preventDefault(); document.execCommand("justifyLeft", false, null); scheduleSave(); }
+          else if (k === "e") { e.preventDefault(); document.execCommand("justifyCenter", false, null); scheduleSave(); }
+          else if (k === "r") { e.preventDefault(); document.execCommand("justifyRight", false, null); scheduleSave(); }
+          else if (k === "j") { e.preventDefault(); document.execCommand("justifyFull", false, null); scheduleSave(); }
+          else if (k === "x") { e.preventDefault(); document.execCommand("strikeThrough", false, null); scheduleSave(); }
+          else if (k === "h") { e.preventDefault(); captureSelection(); $("hiliteMenu").classList.toggle("open"); }
+          else if (k === "c") { e.preventDefault(); $("insertChecklistBtn").click(); }
+          else if (k === "s") { e.preventDefault(); $("sortLinesBtn").click(); }
+          else if (k === "m") { e.preventDefault(); $("mdPreviewBtn").click(); }
+          else if (k === " ") { e.preventDefault(); document.execCommand("removeFormat", false, null); scheduleSave(); }
+          else if (k === "*" || k === "8") { e.preventDefault(); document.execCommand("insertUnorderedList", false, null); scheduleSave(); }
+          else if (k === "&" || k === "7") { e.preventDefault(); document.execCommand("insertOrderedList", false, null); scheduleSave(); }
+          else if (k === ">" || e.key === ".") { e.preventDefault(); $("sizeIncBtn").click(); }
+          else if (k === "<" || e.key === ",") { e.preventDefault(); $("sizeDecBtn").click(); }
+          return;
+        }
+
+        if (k === ",") { e.preventDefault(); document.execCommand("subscript", false, null); scheduleSave(); }
+        else if (k === ".") { e.preventDefault(); document.execCommand("superscript", false, null); scheduleSave(); }
+        else if (k === "\\") { e.preventDefault(); $("toggleSidebarBtn").click(); }
+      });
+
+      /* ================= PANELS & THEME ================= */
       function setCustomizeOpen(open) {
         $("customizePanel").classList.toggle("collapsed", !open);
         document.body.classList.toggle("custom-open", open);
@@ -1631,8 +3268,7 @@
         $("toggleRibbonBtn").classList.toggle("active", !hidden);
       });
       $("toggleCustomizeBtn").addEventListener("click", () => {
-        const open = $("customizePanel").classList.contains("collapsed");
-        setCustomizeOpen(open);
+        setCustomizeOpen($("customizePanel").classList.contains("collapsed"));
       });
       $("closeCustomizeBtn").addEventListener("click", () => setCustomizeOpen(false));
 
@@ -1656,26 +3292,24 @@
           bgOpacity: $("optBgOpacity").value,
           glow: $("optGlow").value,
           font: $("uiFontSelect").value,
-          activeBgIdx,
-          imgStyleMode,
-          customAccent,
-          sidebarWidth,
-          customWidth
+          activeBgIdx, imgStyleMode, customAccent, sidebarWidth, customWidth,
+          shortNotesHidden, headerHidden
         }));
       }
       function applyPrefs() {
         const op = Number($("optOpacity").value);
         const bgOp = Number($("optBgOpacity").value);
+        const glowVal = Number($("optGlow").value);
         document.body.classList.toggle("liquid-glass", $("optLiquidGlass").checked);
         document.documentElement.style.setProperty("--glass-opacity", (op / 100).toFixed(2));
         document.documentElement.style.setProperty("--glass-blur", $("optBlur").value + "px");
         document.documentElement.style.setProperty("--bg-opacity", (bgOp / 100).toFixed(2));
-        document.documentElement.style.setProperty("--glow-mult", $("optGlow").value);
+        document.documentElement.style.setProperty("--glow-mult", String(glowVal));
         document.documentElement.style.setProperty("--sans", $("uiFontSelect").value);
         $("outOpacity").textContent = op + "%";
         $("outBlur").textContent = $("optBlur").value + " px";
         $("outBgOpacity").textContent = bgOp + "%";
-        $("outGlow").textContent = Number($("optGlow").value).toFixed(1) + "x";
+        $("outGlow").textContent = glowVal.toFixed(1) + "x";
         savePrefs();
       }
       ["optLiquidGlass", "optOpacity", "optBlur", "optBgOpacity", "optGlow", "uiFontSelect"].forEach(id => {
@@ -1693,6 +3327,8 @@
         if (p.font) $("uiFontSelect").value = p.font;
         if (p.imgStyleMode) imgStyleMode = p.imgStyleMode;
         if (p.customAccent) customAccent = normalizeHex(p.customAccent);
+        if (typeof p.shortNotesHidden === "boolean") shortNotesHidden = p.shortNotesHidden;
+        if (typeof p.headerHidden === "boolean") headerHidden = p.headerHidden;
         if (Number.isFinite(p.sidebarWidth)) sidebarWidth = Math.max(210, Math.min(480, p.sidebarWidth));
         if (Number.isFinite(p.customWidth)) customWidth = Math.max(250, Math.min(440, p.customWidth));
         if (Number.isInteger(p.activeBgIdx) && p.activeBgIdx >= 0 && p.activeBgIdx < bgImages.length) {
@@ -1704,6 +3340,8 @@
 
       applyPanelWidths();
       applyPrefs();
+      applyShortNotesVisibility(shortNotesHidden, false);
+      applyHeaderVisibility(headerHidden, false);
       renderBgGallery();
       if (activeBgIdx >= 0 && bgImages[activeBgIdx]) animateBackgroundLayer(bgImages[activeBgIdx]);
       syncAccentControls();
