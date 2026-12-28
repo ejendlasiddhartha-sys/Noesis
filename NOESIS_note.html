@@ -3196,41 +3196,1179 @@
         if (!getActive()) { toast("Select or create a note first"); return; }
         $("exportMenu").classList.toggle("open");
       });
-      document.addEventListener("click", () => {
-        $("exportMenu").classList.remove("open");
-        $("hiliteMenu").classList.remove("open");
-        $("foreColorMenu").classList.remove("open");
-        if (selectedLinkIdx >= 0) closeConnPopover();
-      });
+      /* ================= EXACT-LAYOUT EXPORT HELPERS ================= */
+      function parseRgbaColor(col) {
+        if (!col || col === "transparent") return { r: 0, g: 0, b: 0, a: 0 };
+        const m = String(col).match(/rgba?\(\s*([0-9.]+)\s*,\s*([0-9.]+)\s*,\s*([0-9.]+)(?:\s*,\s*([0-9.]+))?\s*\)/i);
+        if (m) {
+          return {
+            r: Number(m[1]),
+            g: Number(m[2]),
+            b: Number(m[3]),
+            a: m[4] === undefined ? 1 : Number(m[4])
+          };
+        }
+        const h = String(col).trim().match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+        if (h) {
+          let hex = h[1];
+          if (hex.length === 3) hex = hex.split("").map(c => c + c).join("");
+          return {
+            r: parseInt(hex.slice(0, 2), 16),
+            g: parseInt(hex.slice(2, 4), 16),
+            b: parseInt(hex.slice(4, 6), 16),
+            a: 1
+          };
+        }
+        return { r: 0, g: 0, b: 0, a: 1 };
+      }
 
-      $("exportWordBtn").addEventListener("click", () => {
+      function luminanceOf(col) {
+        const c = parseRgbaColor(col);
+        return 0.299 * c.r + 0.587 * c.g + 0.114 * c.b;
+      }
+
+      function readableTextOn(bgCol) {
+        const c = parseRgbaColor(bgCol);
+        if (c.a < 0.25) return "#111827";
+        return luminanceOf(bgCol) < 135 ? "#ffffff" : "#111827";
+      }
+
+      function getExportTheme() {
+        const rootCS = getComputedStyle(document.documentElement);
+        const editorCS = getComputedStyle(mdMode ? $("mdPreview") : $("editorBody"));
+        const themeName = document.documentElement.getAttribute("data-theme") || "premium";
+        const isLight = themeName === "light";
+        const accent = rootCS.getPropertyValue("--accent").trim() || (isLight ? "#2f74ff" : "#b69b72");
+        const accentRgb = rootCS.getPropertyValue("--accent-rgb").trim() || (isLight ? "47, 116, 255" : "182, 155, 114");
+        const bg = rootCS.getPropertyValue("--bg").trim() || (isLight ? "#f5f7fb" : "#0c0b0d");
+        const text = rootCS.getPropertyValue("--text").trim() || (isLight ? "#0f172a" : "#ece7df");
+        const textMuted = rootCS.getPropertyValue("--text-muted").trim() || (isLight ? "#64748b" : "#9a9082");
+        const glassRgb = rootCS.getPropertyValue("--glass-rgb").trim() || (isLight ? "255, 255, 255" : "20, 19, 23");
+        const glassBorder = rootCS.getPropertyValue("--glass-border").trim() || (isLight ? "rgba(15,23,42,0.14)" : "rgba(255,255,255,0.16)");
+        const btnBg = rootCS.getPropertyValue("--btn-bg").trim() || (isLight ? "rgba(15,23,42,0.06)" : "rgba(255,255,255,0.08)");
+        const inputBg = rootCS.getPropertyValue("--input-bg").trim() || (isLight ? "rgba(15,23,42,0.05)" : "rgba(0,0,0,0.28)");
+        const bgScrim = rootCS.getPropertyValue("--bg-scrim").trim() || (isLight ? "rgba(245,247,251,0.54)" : "rgba(4,4,6,0.58)");
+        const bgOpacity = parseFloat(rootCS.getPropertyValue("--bg-opacity"));
+        const glowMult = parseFloat(rootCS.getPropertyValue("--glow-mult"));
+        const bgImage = (activeBgIdx >= 0 && bgImages[activeBgIdx]) ? bgImages[activeBgIdx] : null;
+        const cardBg = isLight ? "rgba(255, 255, 255, 0.94)" : `rgba(${glassRgb}, 0.92)`;
+
+        return {
+          themeName,
+          isLight,
+          accent,
+          accentRgb,
+          bg,
+          text,
+          textMuted,
+          glassRgb,
+          glassBorder,
+          btnBg,
+          inputBg,
+          cardBg,
+          bgScrim,
+          bgOpacity: Number.isFinite(bgOpacity) ? bgOpacity : 0.85,
+          glowMult: Number.isFinite(glowMult) ? glowMult : 0.6,
+          bgImage,
+          fontFamily: editorCS.fontFamily || rootCS.getPropertyValue("--sans").trim() || "Inter, Arial, sans-serif",
+          monoFont: rootCS.getPropertyValue("--mono").trim() || "'JetBrains Mono', monospace",
+          fontSize: editorCS.fontSize || "15px",
+          lineHeight: editorCS.lineHeight || "1.7"
+        };
+      }
+
+      function measureExportLayout(n) {
+        syncInkCanvasSize();
+        renderConnectors();
+
+        const stage = $("noteStage");
+        const stageRect = stage.getBoundingClientRect();
+        const activeEditor = mdMode ? $("mdPreview") : $("editorBody");
+
+        let minX = 0;
+        let minY = 0;
+        let maxX = Math.max(stageRect.width, 320);
+        let maxY = 120;
+
+        const expand = (l, t, r, b) => {
+          if (l < minX) minX = l;
+          if (t < minY) minY = t;
+          if (r > maxX) maxX = r;
+          if (b > maxY) maxY = b;
+        };
+
+        // Main editor text & inline media
+        if (activeEditor && !activeEditor.hidden) {
+          const walker = document.createTreeWalker(activeEditor, NodeFilter.SHOW_TEXT, null);
+          let node;
+          while ((node = walker.nextNode())) {
+            if (!node.nodeValue || !node.nodeValue.replace(/\u200B/g, "").trim()) continue;
+            const range = document.createRange();
+            range.selectNodeContents(node);
+            const rects = range.getClientRects();
+            for (let i = 0; i < rects.length; i++) {
+              const cr = rects[i];
+              if (cr.width < 0.5 || cr.height < 0.5) continue;
+              expand(cr.left - stageRect.left, cr.top - stageRect.top, cr.right - stageRect.left, cr.bottom - stageRect.top);
+            }
+          }
+          activeEditor.querySelectorAll("img, hr, table, blockquote, .checklist-item").forEach(el => {
+            const cr = el.getBoundingClientRect();
+            if (cr.width < 1 || cr.height < 1) return;
+            expand(cr.left - stageRect.left, cr.top - stageRect.top, cr.right - stageRect.left, cr.bottom - stageRect.top);
+          });
+        }
+
+        // Visible floating items
+        $("floatingLayer").querySelectorAll(".float-item").forEach(el => {
+          if (el.classList.contains("mini-note") && shortNotesHidden) return;
+          const cr = el.getBoundingClientRect();
+          if (cr.width < 1 || cr.height < 1) return;
+          expand(cr.left - stageRect.left, cr.top - stageRect.top, cr.right - stageRect.left, cr.bottom - stageRect.top);
+        });
+
+        // Connector curve bounds (prevents clipping arrows arching above y = 0)
+        if (!shortNotesHidden) {
+          $("connectorLayer").querySelectorAll("path.conn-vis").forEach(p => {
+            try {
+              const b = p.getBBox();
+              const pad = (parseFloat(p.getAttribute("stroke-width")) || 2) * 3 + 16;
+              if (b.width > 0 || b.height > 0) {
+                expand(b.x - pad, b.y - pad, b.x + b.width + pad, b.y + b.height + pad);
+              }
+            } catch {}
+          });
+        }
+
+        // Ink strokes
+        (n.strokes || []).forEach(s => {
+          const b = strokeBounds(s);
+          if (b) expand(b.x, b.y, b.x + b.w, b.y + b.h);
+        });
+
+        const padX = 24;
+        const padTop = minY < 0 ? 16 : 12;
+        const padBottom = 24;
+        const offsetX = Math.ceil(padX - minX);
+        const offsetY = Math.ceil(padTop - minY);
+        const width = Math.ceil(maxX - minX + padX * 2);
+        const height = Math.ceil(maxY - minY + padTop + padBottom);
+
+        return { stageRect, activeEditor, minX, minY, maxX, maxY, offsetX, offsetY, width, height };
+      }
+
+      function getCleanInkDataUrl(n) {
+        if (!n.strokes || !n.strokes.length) return "";
+        const prevSel = selectedStrokeId;
+        if (prevSel) {
+          selectedStrokeId = null;
+          redrawStrokes();
+        }
+        const url = $("inkCanvas").toDataURL("image/png");
+        if (prevSel) {
+          selectedStrokeId = prevSel;
+          redrawStrokes();
+        }
+        return url;
+      }
+
+      /* ---------------- PDF EXACT HTML BUILDERS ---------------- */
+      function buildClonedConnectorSvg(layout, theme) {
+        if (shortNotesHidden) return "";
+        const srcSvg = $("connectorLayer");
+        if (!srcSvg.querySelector("path.conn-vis")) return "";
+
+        const svgClone = srcSvg.cloneNode(true);
+        svgClone.removeAttribute("id");
+        svgClone.removeAttribute("class");
+        svgClone.querySelectorAll(".conn-hit, .conn-halo, .conn-zero-guide").forEach(el => el.remove());
+
+        svgClone.querySelectorAll("marker path").forEach(mp => {
+          mp.setAttribute("fill", theme.accent);
+          mp.style.fill = theme.accent;
+        });
+
+        svgClone.querySelectorAll("g.conn-group").forEach(g => {
+          if (theme.themeName === "neon") {
+            g.style.filter = `drop-shadow(0 0 ${(6 * theme.glowMult).toFixed(1)}px rgba(${theme.accentRgb}, 0.95))`;
+          }
+        });
+
+        svgClone.querySelectorAll("path.conn-vis").forEach(vp => {
+          vp.setAttribute("stroke", theme.accent);
+          vp.setAttribute("fill", "none");
+          vp.style.stroke = theme.accent;
+          vp.style.fill = "none";
+        });
+
+        svgClone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+        svgClone.setAttribute("width", String(layout.width));
+        svgClone.setAttribute("height", String(layout.height));
+        svgClone.setAttribute("viewBox", `${-layout.offsetX} ${-layout.offsetY} ${layout.width} ${layout.height}`);
+        svgClone.setAttribute(
+          "style",
+          `position:absolute;left:0;top:0;width:${layout.width}px;height:${layout.height}px;overflow:visible;pointer-events:none;z-index:2;`
+        );
+        return svgClone.outerHTML;
+      }
+
+      function buildExportEditorHtml(layout, theme) {
+        const orig = layout.activeEditor;
+        if (!orig || orig.hidden) return "";
+        const clone = orig.cloneNode(true);
+        clone.removeAttribute("id");
+        clone.removeAttribute("contenteditable");
+        clone.removeAttribute("spellcheck");
+        clone.removeAttribute("data-placeholder");
+        clone.classList.remove("is-empty");
+
+        const origCbs = orig.querySelectorAll('input[type="checkbox"]');
+        const cloneCbs = clone.querySelectorAll('input[type="checkbox"]');
+        origCbs.forEach((cb, i) => {
+          if (!cloneCbs[i]) return;
+          if (cb.checked) cloneCbs[i].setAttribute("checked", "");
+          else cloneCbs[i].removeAttribute("checked");
+        });
+
+        const cs = getComputedStyle(orig);
+        clone.style.cssText = `position:relative;z-index:1;width:${Math.round(layout.stageRect.width)}px;min-height:0;margin:0;padding:0;font-family:${cs.fontFamily};font-size:${cs.fontSize};line-height:${cs.lineHeight};color:${theme.text};`;
+        return clone.outerHTML;
+      }
+
+      function buildExportFloatingHtml(layout, theme) {
+        const sr = layout.stageRect;
+        const borderCol = theme.themeName === "neon"
+          ? `rgba(${theme.accentRgb}, 0.55)`
+          : theme.glassBorder;
+        const shadowCss = theme.themeName === "neon"
+          ? `0 0 ${(14 * theme.glowMult).toFixed(1)}px rgba(${theme.accentRgb}, 0.28)`
+          : (theme.isLight ? "0 6px 18px rgba(15,23,42,0.10)" : "0 8px 24px rgba(0,0,0,0.34)");
+
+        const parts = [];
+        $("floatingLayer").querySelectorAll(".float-item").forEach(el => {
+          const isNote = el.classList.contains("mini-note");
+          if (isNote && shortNotesHidden) return;
+
+          const tableEl = el.querySelector(".ftable-wrap table");
+          const imgWrap = el.querySelector(".fimg-wrap");
+          const imgEl = el.querySelector(".fimg-wrap img");
+          const miniBody = el.querySelector(".mini-note-body");
+
+          if (tableEl) {
+            const tr = tableEl.getBoundingClientRect();
+            if (tr.width < 1 || tr.height < 1) return;
+            const left = Math.round((tr.left - sr.left) * 10) / 10;
+            const top = Math.round((tr.top - sr.top) * 10) / 10;
+            const rowsHtml = [...tableEl.querySelectorAll("tr")].map(row => {
+              const cellsHtml = [...row.querySelectorAll("th, td")].map(cell => {
+                const ccs = getComputedStyle(cell);
+                const tag = cell.tagName.toLowerCase();
+                return `<${tag} style="border:1px solid ${ccs.borderTopColor || theme.glassBorder};background:${ccs.backgroundColor};color:${ccs.color};font-weight:${ccs.fontWeight};font-size:${ccs.fontSize};padding:${ccs.paddingTop} ${ccs.paddingRight} ${ccs.paddingBottom} ${ccs.paddingLeft};vertical-align:top;text-align:left;min-width:56px;">${esc(cell.textContent || "")}</${tag}>`;
+              }).join("");
+              return `<tr>${cellsHtml}</tr>`;
+            }).join("");
+            parts.push(
+              `<div style="position:absolute;left:${left}px;top:${top}px;width:${Math.round(tr.width)}px;border-radius:8px;overflow:hidden;box-shadow:${shadowCss};background:${theme.cardBg};z-index:3;">` +
+                `<table style="width:100%;border-collapse:collapse;margin:0;table-layout:auto;">${rowsHtml}</table>` +
+              `</div>`
+            );
+          } else if (imgWrap && imgEl) {
+            const ir = imgWrap.getBoundingClientRect();
+            if (ir.width < 1 || ir.height < 1) return;
+            const left = Math.round((ir.left - sr.left) * 10) / 10;
+            const top = Math.round((ir.top - sr.top) * 10) / 10;
+            parts.push(
+              `<div style="position:absolute;left:${left}px;top:${top}px;width:${Math.round(ir.width)}px;height:${Math.round(ir.height)}px;z-index:3;display:flex;align-items:center;justify-content:center;">` +
+                `<img src="${imgEl.src}" style="width:100%;height:100%;object-fit:contain;border-radius:8px;display:block;box-shadow:${shadowCss};" alt="" />` +
+              `</div>`
+            );
+          } else if (isNote && miniBody) {
+            const nr = el.getBoundingClientRect();
+            if (nr.width < 1 || nr.height < 1) return;
+            const left = Math.round((nr.left - sr.left) * 10) / 10;
+            const top = Math.round((nr.top - sr.top) * 10) / 10;
+            const titleInput = el.querySelector(".mini-note-title");
+            const noteTitle = titleInput ? titleInput.value.trim() : "";
+            const headerHtml = noteTitle
+              ? `<div style="padding:5px 9px;border-bottom:1px solid ${theme.glassBorder};font:700 12px ${theme.fontFamily};color:${theme.text};">${esc(noteTitle)}</div>`
+              : "";
+            const bcs = getComputedStyle(miniBody);
+            const bodyClone = miniBody.cloneNode(true);
+            bodyClone.removeAttribute("contenteditable");
+            bodyClone.removeAttribute("data-placeholder");
+            bodyClone.classList.remove("is-empty");
+            parts.push(
+              `<div style="position:absolute;left:${left}px;top:${top}px;width:${Math.round(nr.width)}px;height:${Math.round(nr.height)}px;background:${theme.cardBg};border:1px solid ${borderCol};border-radius:10px;box-shadow:${shadowCss};display:flex;flex-direction:column;overflow:hidden;z-index:3;">` +
+                headerHtml +
+                `<div style="flex:1;padding:${bcs.paddingTop} ${bcs.paddingRight} ${bcs.paddingBottom} ${bcs.paddingLeft};font-family:${bcs.fontFamily};font-size:${bcs.fontSize};line-height:${bcs.lineHeight};color:${bcs.color};overflow:hidden;">${bodyClone.innerHTML}</div>` +
+              `</div>`
+            );
+          }
+        });
+        return parts.join("");
+      }
+
+      /* ---------------- 2x-DPI CANVAS RENDERER (FOR WORD) ---------------- */
+      function loadCanvasImage(src) {
+        return new Promise(resolve => {
+          if (!src) { resolve(null); return; }
+          const img = new Image();
+          img.crossOrigin = "anonymous";
+          img.onload = () => resolve(img);
+          img.onerror = () => resolve(null);
+          img.src = src;
+        });
+      }
+
+      function traceRoundRect(ctx, x, y, w, h, r) {
+        const rad = Math.max(0, Math.min(r, w / 2, h / 2));
+        ctx.beginPath();
+        ctx.moveTo(x + rad, y);
+        ctx.arcTo(x + w, y, x + w, y + h, rad);
+        ctx.arcTo(x + w, y + h, x, y + h, rad);
+        ctx.arcTo(x, y + h, x, y, rad);
+        ctx.arcTo(x, y, x + w, y, rad);
+        ctx.closePath();
+      }
+
+      function getContainRect(bx, by, bw, bh, nw, nh) {
+        if (!nw || !nh) return { x: bx, y: by, w: bw, h: bh };
+        const s = Math.min(bw / nw, bh / nh);
+        const w = nw * s;
+        const h = nh * s;
+        return { x: bx + (bw - w) / 2, y: by + (bh - h) / 2, w, h };
+      }
+
+      function drawCoverImage(ctx, img, w, h) {
+        const s = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+        const dw = img.naturalWidth * s;
+        const dh = img.naturalHeight * s;
+        ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+      }
+
+      function isElHidden(el, stopAt) {
+        let cur = el;
+        while (cur && cur !== stopAt) {
+          const cs = getComputedStyle(cur);
+          if (cs.display === "none" || cs.visibility === "hidden" || parseFloat(cs.opacity) === 0) return true;
+          cur = cur.parentElement;
+        }
+        return false;
+      }
+
+      async function drawDomContentOnCanvas(ctx, container, stageRect, theme) {
+        if (!container || container.hidden) return;
+
+        // Blockquote accent bars
+        container.querySelectorAll("blockquote").forEach(bq => {
+          if (isElHidden(bq, container)) return;
+          const r = bq.getBoundingClientRect();
+          if (r.height < 1) return;
+          ctx.fillStyle = theme.accent;
+          ctx.fillRect(r.left - stageRect.left, r.top - stageRect.top, 3, r.height);
+        });
+
+        // Horizontal rules
+        container.querySelectorAll("hr").forEach(hr => {
+          const r = hr.getBoundingClientRect();
+          ctx.strokeStyle = theme.glassBorder;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(r.left - stageRect.left, r.top - stageRect.top + r.height / 2);
+          ctx.lineTo(r.right - stageRect.left, r.top - stageRect.top + r.height / 2);
+          ctx.stroke();
+        });
+
+        // Inline code chips
+        container.querySelectorAll("code").forEach(el => {
+          if (isElHidden(el, container)) return;
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          const rects = range.getClientRects();
+          for (let i = 0; i < rects.length; i++) {
+            const r = rects[i];
+            if (r.width < 1 || r.height < 1) continue;
+            traceRoundRect(ctx, r.left - stageRect.left - 3, r.top - stageRect.top - 1, r.width + 6, r.height + 2, 4);
+            ctx.fillStyle = theme.inputBg;
+            ctx.fill();
+            ctx.strokeStyle = theme.glassBorder;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+        });
+
+        // Checkboxes
+        container.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+          const r = cb.getBoundingClientRect();
+          if (r.width < 1 || r.height < 1) return;
+          const x = r.left - stageRect.left;
+          const y = r.top - stageRect.top;
+          traceRoundRect(ctx, x, y, r.width, r.height, 3);
+          if (cb.checked) {
+            ctx.fillStyle = theme.accent;
+            ctx.fill();
+            ctx.strokeStyle = theme.isLight ? "#ffffff" : "#111113";
+            ctx.lineWidth = 2;
+            ctx.lineCap = "round";
+            ctx.lineJoin = "round";
+            ctx.beginPath();
+            ctx.moveTo(x + r.width * 0.22, y + r.height * 0.52);
+            ctx.lineTo(x + r.width * 0.44, y + r.height * 0.74);
+            ctx.lineTo(x + r.width * 0.78, y + r.height * 0.28);
+            ctx.stroke();
+          } else {
+            ctx.fillStyle = theme.inputBg;
+            ctx.fill();
+            ctx.strokeStyle = theme.textMuted;
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+          }
+        });
+
+        // Inline images inside editor body
+        const inlineImgs = [...container.querySelectorAll("img")];
+        for (const imgEl of inlineImgs) {
+          if (isElHidden(imgEl, container)) continue;
+          const r = imgEl.getBoundingClientRect();
+          if (r.width < 1 || r.height < 1) continue;
+          const loaded = await loadCanvasImage(imgEl.src);
+          if (!loaded) continue;
+          ctx.save();
+          traceRoundRect(ctx, r.left - stageRect.left, r.top - stageRect.top, r.width, r.height, 10);
+          ctx.clip();
+          ctx.drawImage(loaded, r.left - stageRect.left, r.top - stageRect.top, r.width, r.height);
+          ctx.restore();
+        }
+
+        // List bullets / numbers
+        container.querySelectorAll("li").forEach(li => {
+          if (isElHidden(li, container)) return;
+          const parent = li.parentElement;
+          if (!parent) return;
+          const lr = li.getBoundingClientRect();
+          const cs = getComputedStyle(li);
+          const fontSize = parseFloat(cs.fontSize) || 15;
+          const yMid = lr.top - stageRect.top + (parseFloat(cs.lineHeight) || fontSize * 1.6) / 2;
+          ctx.save();
+          ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+          ctx.fillStyle = cs.color;
+          ctx.textBaseline = "middle";
+          ctx.textAlign = "right";
+          if (parent.tagName === "OL") {
+            const siblings = [...parent.children].filter(el => el.tagName === "LI");
+            const num = (parseInt(parent.getAttribute("start"), 10) || 1) + siblings.indexOf(li);
+            ctx.fillText(`${num}.`, lr.left - stageRect.left - 8, yMid);
+          } else if (parent.tagName === "UL") {
+            ctx.beginPath();
+            ctx.arc(lr.left - stageRect.left - 11, yMid, Math.max(2, fontSize * 0.16), 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        });
+
+        // Gather visible text nodes once
+        const textNodes = [];
+        const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, null);
+        let tn;
+        while ((tn = walker.nextNode())) {
+          if (!tn.nodeValue || !tn.nodeValue.replace(/\u200B/g, "")) continue;
+          if (!tn.parentElement || isElHidden(tn.parentElement, container)) continue;
+          textNodes.push(tn);
+        }
+
+        // Pass 1: text highlight backgrounds
+        textNodes.forEach(node => {
+          let cur = node.parentElement;
+          let hlBg = null;
+          while (cur && cur !== container) {
+            if (cur.tagName !== "CODE") {
+              const bg = getComputedStyle(cur).backgroundColor;
+              if (parseRgbaColor(bg).a > 0.01) { hlBg = bg; break; }
+            }
+            cur = cur.parentElement;
+          }
+          if (!hlBg) return;
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          const rects = range.getClientRects();
+          ctx.fillStyle = hlBg;
+          for (let i = 0; i < rects.length; i++) {
+            const r = rects[i];
+            if (r.width < 0.5 || r.height < 0.5) continue;
+            ctx.fillRect(r.left - stageRect.left, r.top - stageRect.top, r.width, r.height);
+          }
+        });
+
+        // Pass 2: glyphs + underline / strikethrough
+        textNodes.forEach(node => {
+          const val = node.nodeValue;
+          const parent = node.parentElement;
+          const cs = getComputedStyle(parent);
+          const fontSize = parseFloat(cs.fontSize) || 15;
+
+          let hasUnderline = false;
+          let hasStrike = false;
+          let cur = parent;
+          while (cur && cur !== container.parentElement) {
+            const td = getComputedStyle(cur).textDecorationLine || "";
+            if (td.includes("underline")) hasUnderline = true;
+            if (td.includes("line-through")) hasStrike = true;
+            cur = cur.parentElement;
+          }
+
+          ctx.save();
+          ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+          ctx.fillStyle = cs.color;
+          ctx.textBaseline = "middle";
+          ctx.textAlign = "left";
+
+          const range = document.createRange();
+          if (hasUnderline || hasStrike) {
+            range.selectNodeContents(node);
+            const rects = range.getClientRects();
+            ctx.strokeStyle = cs.color;
+            ctx.lineWidth = Math.max(1, fontSize * 0.068);
+            for (let i = 0; i < rects.length; i++) {
+              const r = rects[i];
+              if (r.width < 0.5) continue;
+              if (hasUnderline) {
+                const uy = r.bottom - stageRect.top - Math.max(1.2, r.height * 0.12);
+                ctx.beginPath();
+                ctx.moveTo(r.left - stageRect.left, uy);
+                ctx.lineTo(r.right - stageRect.left, uy);
+                ctx.stroke();
+              }
+              if (hasStrike) {
+                const sy = r.top - stageRect.top + r.height * 0.52;
+                ctx.beginPath();
+                ctx.moveTo(r.left - stageRect.left, sy);
+                ctx.lineTo(r.right - stageRect.left, sy);
+                ctx.stroke();
+              }
+            }
+          }
+
+          const wordRe = /\S+/g;
+          let match;
+          while ((match = wordRe.exec(val)) !== null) {
+            const rawWord = match[0];
+            const cleanWord = rawWord.replace(/\u200B/g, "");
+            if (!cleanWord) continue;
+            range.setStart(node, match.index);
+            range.setEnd(node, match.index + rawWord.length);
+            const rects = range.getClientRects();
+            if (!rects.length) continue;
+
+            if (rects.length === 1) {
+              const r = rects[0];
+              ctx.fillText(cleanWord, r.left - stageRect.left, r.top - stageRect.top + r.height / 2);
+            } else {
+              for (let i = 0; i < rawWord.length; i++) {
+                const ch = rawWord[i];
+                if (ch === "\u200B") continue;
+                range.setStart(node, match.index + i);
+                range.setEnd(node, match.index + i + 1);
+                const cr = range.getBoundingClientRect();
+                if (!cr || cr.width === 0) continue;
+                ctx.fillText(ch, cr.left - stageRect.left, cr.top - stageRect.top + cr.height / 2);
+              }
+            }
+          }
+          ctx.restore();
+        });
+      }
+
+      function drawArrowHead(ctx, tipX, tipY, angle, size, color) {
+        ctx.save();
+        ctx.translate(tipX, tipY);
+        ctx.rotate(angle);
+        ctx.translate(-size * 0.84, -size * 0.5);
+        ctx.beginPath();
+        ctx.moveTo(size * 0.08, size * 0.12);
+        ctx.lineTo(size * 0.92, size * 0.5);
+        ctx.lineTo(size * 0.08, size * 0.88);
+        ctx.lineTo(size * 0.28, size * 0.5);
+        ctx.closePath();
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawConnectorsOnCanvas(ctx, theme, scale) {
+        if (shortNotesHidden) return;
+        const numPat = "(-?\\d*\\.?\\d+(?:e[-+]?\\d+)?)";
+        const pathRe = new RegExp(`M\\s*${numPat}[,\\s]+${numPat}\\s*Q\\s*${numPat}[,\\s]+${numPat}\\s+${numPat}[,\\s]+${numPat}`, "i");
+
+        $("connectorLayer").querySelectorAll("g.conn-group").forEach(group => {
+          const vis = group.querySelector("path.conn-vis");
+          if (!vis) return;
+          const d = vis.getAttribute("d") || "";
+          const m = d.match(pathRe);
+          if (!m) return;
+
+          const p0 = { x: parseFloat(m[1]), y: parseFloat(m[2]) };
+          const c = { x: parseFloat(m[3]), y: parseFloat(m[4]) };
+          const p2 = { x: parseFloat(m[5]), y: parseFloat(m[6]) };
+
+          const opacity = parseFloat(group.getAttribute("opacity"));
+          const alpha = Number.isFinite(opacity) ? Math.max(0, Math.min(1, opacity)) : 1;
+          if (alpha <= 0) return;
+
+          const lineWidth = parseFloat(vis.getAttribute("stroke-width")) || 2;
+          const dashAttr = vis.getAttribute("stroke-dasharray") || "";
+          const dash = dashAttr ? dashAttr.split(/[\s,]+/).map(parseFloat).filter(v => Number.isFinite(v) && v >= 0) : [];
+          const lineCap = vis.getAttribute("stroke-linecap") || "butt";
+          const hasEnd = Boolean(vis.getAttribute("marker-end"));
+          const hasStart = Boolean(vis.getAttribute("marker-start"));
+          const markerSize = 8 + lineWidth * 2.1;
+
+          const endDx = p2.x - c.x, endDy = p2.y - c.y;
+          const endAngle = (Math.hypot(endDx, endDy) > 1e-4)
+            ? Math.atan2(endDy, endDx)
+            : Math.atan2(p2.y - p0.y, p2.x - p0.x);
+
+          const startDx = p0.x - c.x, startDy = p0.y - c.y;
+          const startAngle = (Math.hypot(startDx, startDy) > 1e-4)
+            ? Math.atan2(startDy, startDx)
+            : Math.atan2(p0.y - p2.y, p0.x - p2.x);
+
+          const paint = target => {
+            target.save();
+            if (theme.themeName === "neon") {
+              target.shadowColor = `rgba(${theme.accentRgb}, 0.95)`;
+              target.shadowBlur = 6 * theme.glowMult;
+            }
+            target.strokeStyle = theme.accent;
+            target.lineWidth = lineWidth;
+            target.lineCap = lineCap;
+            target.setLineDash(dash);
+            target.beginPath();
+            target.moveTo(p0.x, p0.y);
+            target.quadraticCurveTo(c.x, c.y, p2.x, p2.y);
+            target.stroke();
+            target.setLineDash([]);
+            if (hasEnd) drawArrowHead(target, p2.x, p2.y, endAngle, markerSize, theme.accent);
+            if (hasStart) drawArrowHead(target, p0.x, p0.y, startAngle, markerSize, theme.accent);
+            target.restore();
+          };
+
+          if (alpha < 0.99) {
+            const pad = markerSize + lineWidth * 2 + (theme.themeName === "neon" ? 16 * theme.glowMult : 8);
+            const bx = Math.min(p0.x, c.x, p2.x) - pad;
+            const by = Math.min(p0.y, c.y, p2.y) - pad;
+            const bw = Math.max(1, Math.max(p0.x, c.x, p2.x) + pad - bx);
+            const bh = Math.max(1, Math.max(p0.y, c.y, p2.y) + pad - by);
+            const tc = document.createElement("canvas");
+            tc.width = Math.max(1, Math.ceil(bw * scale));
+            tc.height = Math.max(1, Math.ceil(bh * scale));
+            const tctx = tc.getContext("2d");
+            tctx.scale(scale, scale);
+            tctx.translate(-bx, -by);
+            paint(tctx);
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.drawImage(tc, bx, by, bw, bh);
+            ctx.restore();
+          } else {
+            paint(ctx);
+          }
+        });
+      }
+
+      async function renderStageToCanvas(n, layout, theme) {
+        if (document.fonts && document.fonts.ready) {
+          try { await document.fonts.ready; } catch {}
+        }
+
+        const maxDim = 8000;
+        const scale = Math.min(2, maxDim / Math.max(layout.width, layout.height, 1));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.ceil(layout.width * scale));
+        canvas.height = Math.max(1, Math.ceil(layout.height * scale));
+        const ctx = canvas.getContext("2d");
+        ctx.scale(scale, scale);
+
+        // Background layer matching active theme
+        ctx.fillStyle = theme.bg;
+        ctx.fillRect(0, 0, layout.width, layout.height);
+
+        const grad = ctx.createRadialGradient(
+          layout.width * 0.5, layout.height * 0.35, 0,
+          layout.width * 0.5, layout.height * 0.35, Math.max(layout.width, layout.height) * 0.78
+        );
+        const centerGlow = theme.themeName === "light"
+          ? "#ffffff"
+          : (theme.themeName === "neon" ? "#05131c" : (theme.themeName === "dark" ? "#1a1a1e" : "#161419"));
+        grad.addColorStop(0, centerGlow);
+        grad.addColorStop(1, theme.bg);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, layout.width, layout.height);
+
+        if (theme.bgImage) {
+          const bgImg = await loadCanvasImage(theme.bgImage);
+          if (bgImg) {
+            ctx.save();
+            ctx.globalAlpha = theme.bgOpacity;
+            drawCoverImage(ctx, bgImg, layout.width, layout.height);
+            ctx.restore();
+            ctx.fillStyle = theme.bgScrim;
+            ctx.fillRect(0, 0, layout.width, layout.height);
+          }
+        }
+
+        // Stage coordinate space
+        ctx.save();
+        ctx.translate(layout.offsetX, layout.offsetY);
+        const sr = layout.stageRect;
+
+        // 1. Main editor text & inline media
+        await drawDomContentOnCanvas(ctx, layout.activeEditor, sr, theme);
+
+        // 2. Curved connecting arrows
+        drawConnectorsOnCanvas(ctx, theme, scale);
+
+        // 3. Floating tables, images & short notes in DOM order
+        const borderCol = theme.themeName === "neon" ? `rgba(${theme.accentRgb}, 0.55)` : theme.glassBorder;
+        const floatEls = [...$("floatingLayer").querySelectorAll(".float-item")];
+
+        for (const el of floatEls) {
+          const isNote = el.classList.contains("mini-note");
+          if (isNote && shortNotesHidden) continue;
+
+          const tableEl = el.querySelector(".ftable-wrap table");
+          const imgWrap = el.querySelector(".fimg-wrap");
+          const imgEl = el.querySelector(".fimg-wrap img");
+          const miniBody = el.querySelector(".mini-note-body");
+
+          if (tableEl) {
+            const tr = tableEl.getBoundingClientRect();
+            const tx = tr.left - sr.left;
+            const ty = tr.top - sr.top;
+
+            ctx.save();
+            traceRoundRect(ctx, tx, ty, tr.width, tr.height, 6);
+            ctx.fillStyle = theme.cardBg;
+            ctx.shadowColor = theme.isLight ? "rgba(15,23,42,0.12)" : "rgba(0,0,0,0.35)";
+            ctx.shadowBlur = 12;
+            ctx.shadowOffsetY = 4;
+            ctx.fill();
+            ctx.restore();
+
+            ctx.save();
+            traceRoundRect(ctx, tx, ty, tr.width, tr.height, 6);
+            ctx.clip();
+
+            const cells = [...tableEl.querySelectorAll("th, td")];
+            for (const cell of cells) {
+              const cr = cell.getBoundingClientRect();
+              const cx = cr.left - sr.left;
+              const cy = cr.top - sr.top;
+              const ccs = getComputedStyle(cell);
+              if (parseRgbaColor(ccs.backgroundColor).a > 0.01) {
+                ctx.fillStyle = ccs.backgroundColor;
+                ctx.fillRect(cx, cy, cr.width, cr.height);
+              }
+              ctx.strokeStyle = ccs.borderTopColor || theme.glassBorder;
+              ctx.lineWidth = 1;
+              ctx.strokeRect(Math.round(cx) + 0.5, Math.round(cy) + 0.5, cr.width, cr.height);
+
+              ctx.save();
+              ctx.beginPath();
+              ctx.rect(cx + 1, cy + 1, Math.max(0, cr.width - 2), Math.max(0, cr.height - 2));
+              ctx.clip();
+              await drawDomContentOnCanvas(ctx, cell, sr, theme);
+              ctx.restore();
+            }
+            ctx.restore();
+
+          } else if (imgWrap && imgEl) {
+            const ir = imgWrap.getBoundingClientRect();
+            const loaded = await loadCanvasImage(imgEl.src);
+            if (!loaded) continue;
+            const fit = getContainRect(
+              ir.left - sr.left, ir.top - sr.top, ir.width, ir.height,
+              loaded.naturalWidth, loaded.naturalHeight
+            );
+            ctx.save();
+            traceRoundRect(ctx, fit.x, fit.y, fit.w, fit.h, 8);
+            ctx.fillStyle = "transparent";
+            ctx.shadowColor = theme.isLight ? "rgba(15,23,42,0.16)" : "rgba(0,0,0,0.40)";
+            ctx.shadowBlur = 14;
+            ctx.shadowOffsetY = 5;
+            ctx.fill();
+            ctx.restore();
+
+            ctx.save();
+            traceRoundRect(ctx, fit.x, fit.y, fit.w, fit.h, 8);
+            ctx.clip();
+            ctx.drawImage(loaded, fit.x, fit.y, fit.w, fit.h);
+            ctx.restore();
+
+            ctx.save();
+            traceRoundRect(ctx, fit.x, fit.y, fit.w, fit.h, 8);
+            ctx.strokeStyle = borderCol;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+            ctx.restore();
+
+          } else if (isNote && miniBody) {
+            const nr = el.getBoundingClientRect();
+            const nx = nr.left - sr.left;
+            const ny = nr.top - sr.top;
+
+            ctx.save();
+            traceRoundRect(ctx, nx, ny, nr.width, nr.height, 10);
+            ctx.fillStyle = theme.cardBg;
+            ctx.shadowColor = theme.themeName === "neon"
+              ? `rgba(${theme.accentRgb}, 0.30)`
+              : (theme.isLight ? "rgba(15,23,42,0.12)" : "rgba(0,0,0,0.36)");
+            ctx.shadowBlur = theme.themeName === "neon" ? 16 * theme.glowMult : 14;
+            ctx.shadowOffsetY = theme.themeName === "neon" ? 0 : 5;
+            ctx.fill();
+            ctx.restore();
+
+            ctx.save();
+            traceRoundRect(ctx, nx, ny, nr.width, nr.height, 10);
+            ctx.strokeStyle = borderCol;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+            ctx.clip();
+
+            const titleInput = el.querySelector(".mini-note-title");
+            const noteTitle = titleInput ? titleInput.value.trim() : "";
+            const bar = el.querySelector(".float-bar");
+            const br = bar ? bar.getBoundingClientRect() : null;
+            if (noteTitle && br) {
+              const barBottom = br.bottom - sr.top;
+              ctx.strokeStyle = theme.glassBorder;
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.moveTo(nx, barBottom);
+              ctx.lineTo(nx + nr.width, barBottom);
+              ctx.stroke();
+
+              ctx.save();
+              ctx.font = `700 12px ${theme.fontFamily}`;
+              ctx.fillStyle = theme.text;
+              ctx.textBaseline = "middle";
+              ctx.beginPath();
+              ctx.rect(nx + 8, ny, Math.max(0, nr.width - 16), Math.max(0, barBottom - ny));
+              ctx.clip();
+              ctx.fillText(noteTitle, nx + 9, ny + (barBottom - ny) / 2);
+              ctx.restore();
+            }
+
+            const mr = miniBody.getBoundingClientRect();
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(mr.left - sr.left, mr.top - sr.top, mr.width, mr.height);
+            ctx.clip();
+            await drawDomContentOnCanvas(ctx, miniBody, sr, theme);
+            ctx.restore();
+
+            ctx.restore();
+          }
+        }
+
+        // 4. Ink markup strokes
+        if (n.strokes && n.strokes.length) {
+          const prevSel = selectedStrokeId;
+          if (prevSel) { selectedStrokeId = null; redrawStrokes(); }
+          ctx.drawImage($("inkCanvas"), 0, 0);
+          if (prevSel) { selectedStrokeId = prevSel; redrawStrokes(); }
+        }
+
+        ctx.restore();
+        return canvas.toDataURL("image/png");
+      }
+
+      /* ---------------- WORD EDITABLE APPENDIX (PAGE 2) ---------------- */
+      function makeWordSafeHtml(html, isDarkTheme) {
+        const div = document.createElement("div");
+        div.innerHTML = html || "";
+        if (isDarkTheme) {
+          div.querySelectorAll("[style],[color]").forEach(el => {
+            const rawColor = el.style?.color || el.getAttribute("color");
+            if (rawColor && luminanceOf(rawColor) > 180) {
+              el.style.color = "#1f2937";
+              el.removeAttribute("color");
+            }
+          });
+        }
+        return div.innerHTML;
+      }
+
+      function buildEditableWordSection(n, theme) {
+        const items = [...(n.items || [])].sort((a, b) => (a.y - b.y) || (a.x - b.x));
+        const noteMap = new Map(
+          items.filter(it => it.type === "note").map((it, i) => [it.id, it.title?.trim() || `Short Note ${i + 1}`])
+        );
+        const bodyHtml = makeWordSafeHtml(
+          mdMode ? $("mdPreview").innerHTML : (n.body || ""),
+          !theme.isLight
+        );
+        const accentSafe = luminanceOf(theme.accent) > 205 ? "#334155" : theme.accent;
+
+        const itemsHtml = items.map(item => {
+          if (item.type === "table") {
+            const borderCol = item.borderCol || "#cbd5e1";
+            const headBg = item.headBg || "#f1f5f9";
+            const headText = readableTextOn(headBg);
+            const rowsHtml = (item.rows || []).map((row, rIdx) => {
+              const tag = rIdx === 0 ? "th" : "td";
+              const cellStyle = rIdx === 0
+                ? `border:1px solid ${borderCol};background:${headBg};color:${headText};font-weight:bold;padding:7px 9px;text-align:left;`
+                : `border:1px solid ${borderCol};background:${rIdx % 2 === 0 ? "#f8fafc" : "#ffffff"};color:#111827;padding:7px 9px;text-align:left;vertical-align:top;`;
+              return `<tr>${row.map(v => `<${tag} style="${cellStyle}">${esc(v || "")}</${tag}>`).join("")}</tr>`;
+            }).join("");
+            return `<table style="width:100%;border-collapse:collapse;margin:14px 0;font-size:10.5pt;">${rowsHtml}</table>`;
+          }
+          if (item.type === "image" && item.src) {
+            const w = Math.min(540, Math.round(item.w || 400));
+            return `<p style="margin:12px 0;"><img src="${item.src}" width="${w}" style="width:${w}px;max-width:100%;height:auto;display:block;" alt="" /></p>`;
+          }
+          if (item.type === "note" && !shortNotesHidden) {
+            const label = noteMap.get(item.id);
+            const linkedOut = (n.links || [])
+              .filter(l => l.from === item.id && noteMap.has(l.to))
+              .map(l => `→ ${esc(noteMap.get(l.to))}`);
+            const linkedIn = (n.links || [])
+              .filter(l => l.to === item.id && noteMap.has(l.from))
+              .map(l => `← ${esc(noteMap.get(l.from))}`);
+            const linkMeta = [...linkedOut, ...linkedIn].length
+              ? `<div style="margin-top:6px;font-size:8.5pt;color:#64748b;">Connected: ${[...linkedOut, ...linkedIn].join(" · ")}</div>`
+              : "";
+            return `<table width="100%" style="width:100%;border-collapse:collapse;margin:12px 0;">
+              <tr>
+                <td style="background:#f8fafc;border:1px solid #e2e8f0;border-left:4px solid ${accentSafe};padding:10px 14px;font-size:10pt;color:#111827;">
+                  <div style="font-weight:bold;margin-bottom:4px;font-size:10.5pt;">${esc(label)}</div>
+                  <div>${makeWordSafeHtml(item.html || "", !theme.isLight)}</div>
+                  ${linkMeta}
+                </td>
+              </tr>
+            </table>`;
+          }
+          return "";
+        }).join("");
+
+        return `<br clear="all" style="page-break-before:always;" />
+          <div style="border-bottom:2px solid ${accentSafe};padding-bottom:6px;margin-bottom:14px;">
+            <div style="font-size:8.5pt;letter-spacing:0.12em;text-transform:uppercase;color:#64748b;font-weight:bold;">Editable Text &amp; Tables</div>
+          </div>
+          <div style="font-size:11pt;line-height:1.6;color:#111827;">${bodyHtml}</div>
+          ${itemsHtml}`;
+      }
+
+      /* ---------------- EXPORT TO WORD (.doc) ---------------- */
+      $("exportWordBtn").addEventListener("click", async () => {
         const n = getActive(); if (!n) return;
-        const title = esc(n.title || "Untitled");
-        const docHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${title}</title>
-          <style>body{font-family:Calibri,Arial,sans-serif;line-height:1.6;color:#111;padding:24px;}
-          h1{margin-bottom:4px;} .meta{color:#666;font-size:12px;margin-bottom:18px;}
-          table{border-collapse:collapse;width:100%;} th,td{border:1px solid #aaa;padding:6px 8px;}</style></head>
-          <body><h1>${title}</h1><div class="meta">${formatStamp(n.updatedAt)}${n.tags?.length ? " · " + esc(n.tags.join(", ")) : ""}</div>
-          <div>${n.body || ""}</div></body></html>`;
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(new Blob(["\ufeff", docHtml], { type: "application/msword" }));
-        a.download = `${(n.title || "note").replace(/[^a-z0-9-_]+/gi, "_")}.doc`;
-        a.click(); toast("Exported as Word");
+        $("exportMenu").classList.remove("open");
+        toast("Preparing Word document…");
+
+        try {
+          const theme = getExportTheme();
+          const layout = measureExportLayout(n);
+          const snapshotUrl = await renderStageToCanvas(n, layout, theme);
+          const title = esc(n.title || "Untitled");
+          const tagsStr = n.tags?.length ? " · " + n.tags.map(t => `#${esc(t)}`).join(" ") : "";
+          const accentSafe = luminanceOf(theme.accent) > 205 ? "#334155" : theme.accent;
+
+          const isLandscape = layout.width > layout.height * 1.1 && layout.width > 680;
+          const maxImgW = isLandscape ? 920 : 680;
+          const imgW = Math.min(maxImgW, Math.round(layout.width));
+          const pageRule = isLandscape
+            ? "@page WordSection1 { size: 11in 8.5in; mso-page-orientation: landscape; margin: 0.45in; }"
+            : "@page WordSection1 { size: 8.5in 11in; margin: 0.45in; }";
+
+          // Remove editableSection below if you only want the single-page exact visual layout
+          const editableSection = buildEditableWordSection(n, theme);
+
+          const docHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+            <head><meta charset="utf-8"><title>${title}</title>
+            <style>
+              ${pageRule}
+              div.WordSection1 { page: WordSection1; }
+              body { font-family: Calibri, Arial, sans-serif; color: #111827; margin: 0; padding: 0; }
+              table { border-collapse: collapse; }
+              img { max-width: 100%; height: auto; }
+            </style></head>
+            <body><div class="WordSection1">
+              <table width="100%" style="width:100%;border-bottom:2px solid ${accentSafe};margin-bottom:12px;">
+                <tr><td style="padding:0 0 8px 0;">
+                  <div style="font-size:20pt;font-weight:bold;color:#0f172a;margin:0 0 2px 0;">${title}</div>
+                  <div style="font-size:9pt;color:#64748b;">${formatStamp(n.updatedAt)}${tagsStr}</div>
+                </td></tr>
+              </table>
+              <p style="margin:0;">
+                <img src="${snapshotUrl}" width="${imgW}" style="width:${imgW}px;max-width:100%;height:auto;display:block;border:1px solid #cbd5e1;" alt="${title}" />
+              </p>
+              ${editableSection}
+            </div></body></html>`;
+
+          const url = URL.createObjectURL(new Blob(["\ufeff", docHtml], { type: "application/msword" }));
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `${(n.title || "note").replace(/[^a-z0-9-_]+/gi, "_")}.doc`;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+          toast("Exported as Word");
+        } catch (err) {
+          console.error(err);
+          toast("Word export failed");
+        }
       });
 
+      /* ---------------- EXPORT TO PDF (EXACT PRINT LAYOUT) ---------------- */
       $("exportPdfBtn").addEventListener("click", () => {
         const n = getActive(); if (!n) return;
-        const title = esc(n.title || "Untitled");
+        $("exportMenu").classList.remove("open");
+
+        // Open synchronously to avoid browser popup blockers
         const win = window.open("", "_blank");
         if (!win) { toast("Allow pop-ups to export PDF"); return; }
-        win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${title}</title>
-          <style>body{font-family:Inter,Arial,sans-serif;line-height:1.65;color:#111;max-width:800px;margin:32px auto;padding:0 24px;}
-          h1{margin:0 0 6px;} .meta{color:#666;font-size:12px;margin-bottom:20px;}
-          img{max-width:100%;border-radius:6px;} table{border-collapse:collapse;width:100%;margin:12px 0;}
-          th,td{border:1px solid #bbb;padding:7px 10px;} blockquote{border-left:3px solid #999;padding-left:12px;color:#555;}</style></head>
-          <body><h1>${title}</h1><div class="meta">${formatStamp(n.updatedAt)}${n.tags?.length ? " · " + esc(n.tags.join(", ")) : ""}</div>
-          <div>${n.body || ""}</div></body></html>`);
-        win.document.close(); win.focus(); setTimeout(() => win.print(), 250);
+
+        const theme = getExportTheme();
+        const layout = measureExportLayout(n);
+        const title = esc(n.title || "Untitled");
+        const fontLink = document.querySelector('link[href*="fonts.googleapis.com"]')?.outerHTML || "";
+
+        const connectorSvg = buildClonedConnectorSvg(layout, theme);
+        const editorHtml = buildExportEditorHtml(layout, theme);
+        const floatingHtml = buildExportFloatingHtml(layout, theme);
+        const inkUrl = getCleanInkDataUrl(n);
+        const inkHtml = inkUrl
+          ? `<img src="${inkUrl}" style="position:absolute;left:0;top:0;width:${$("inkCanvas").width}px;height:${$("inkCanvas").height}px;pointer-events:none;z-index:4;" alt="" />`
+          : "";
+
+        const headerHeight = 96;
+        const isLandscape = layout.width > 820 && layout.width > (layout.height + headerHeight) * 0.9;
+        const pageW = isLandscape ? 1123 : 794; // A4 @ 96 DPI
+        const pageH = isLandscape ? 794 : 1123;
+        const fitScale = Math.min(1, pageW / layout.width);
+        const minSheetH = Math.ceil(pageH / fitScale);
+
+        const tagsHtml = (n.tags || []).length
+          ? `<div class="pdf-tags">${n.tags.map(t => `<span class="pdf-tag">#${esc(t)}</span>`).join("")}</div>`
+          : "";
+        const bgLayerHtml = theme.bgImage
+          ? `<div class="pdf-bg-img" style="background-image:url('${theme.bgImage}');opacity:${theme.bgOpacity};"></div><div class="pdf-bg-scrim"></div>`
+          : "";
+
+        const centerGlow = theme.themeName === "light"
+          ? "#ffffff"
+          : (theme.themeName === "neon" ? "#05131c" : (theme.themeName === "dark" ? "#1a1a1e" : "#161419"));
+
+        win.document.write(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${title}</title>
+          ${fontLink}
+          <style>
+            @page { size: A4 ${isLandscape ? "landscape" : "portrait"}; margin: 0; }
+            *, *::before, *::after {
+              box-sizing: border-box;
+              -webkit-print-color-adjust: exact !important;
+              print-color-adjust: exact !important;
+            }
+            html, body {
+              margin: 0; padding: 0;
+              background: ${theme.bg};
+              background-image: radial-gradient(circle at 50% 35%, ${centerGlow} 0%, ${theme.bg} 80%);
+              color: ${theme.text};
+              font-family: ${theme.fontFamily};
+              -webkit-font-smoothing: antialiased;
+            }
+            .pdf-bg-img, .pdf-bg-scrim {
+              position: fixed; inset: 0; pointer-events: none; z-index: 0;
+            }
+            .pdf-bg-img { background-position: center; background-repeat: no-repeat; background-size: cover; }
+            .pdf-bg-scrim { background: ${theme.bgScrim}; }
+            .pdf-sheet {
+              position: relative; z-index: 1;
+              width: ${layout.width}px;
+              min-height: ${minSheetH}px;
+              margin: 0 auto;
+              zoom: ${fitScale.toFixed(4)};
+            }
+            .pdf-header {
+              padding: 24px ${layout.offsetX}px 14px;
+              border-bottom: 1px solid ${theme.glassBorder};
+            }
+            .pdf-title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; }
+            .pdf-title { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.02em; color: ${theme.text}; }
+            .pdf-stamp { font: 11px ${theme.monoFont}; color: ${theme.textMuted}; white-space: nowrap; flex-shrink: 0; }
+            .pdf-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+            .pdf-tag {
+              font: 500 10px ${theme.monoFont}; padding: 2px 7px; border-radius: 5px;
+              background: rgba(${theme.accentRgb}, 0.14); border: 1px solid ${theme.glassBorder}; color: ${theme.accent};
+            }
+            .export-stage {
+              position: relative;
+              width: ${layout.width}px;
+              height: ${layout.height}px;
+              overflow: hidden;
+            }
+            .export-stage-inner {
+              position: absolute;
+              left: ${layout.offsetX}px;
+              top: ${layout.offsetY}px;
+              width: ${Math.round(layout.stageRect.width)}px;
+              height: ${Math.round(layout.stageRect.height)}px;
+            }
+            .editor-body img { max-width: 100%; border-radius: 10px; margin: 10px 0; border: 1px solid ${theme.glassBorder}; }
+            .editor-body code { font-family: ${theme.monoFont}; background: ${theme.inputBg}; border: 1px solid ${theme.glassBorder}; border-radius: 5px; padding: 1px 5px; font-size: 0.9em; }
+            .editor-body blockquote { border-left: 3px solid ${theme.accent}; margin: 10px 0; padding: 4px 12px; color: ${theme.textMuted}; }
+            .checklist-item { display: flex; align-items: flex-start; gap: 8px; margin: 4px 0; }
+            .checklist-item input[type="checkbox"] { margin-top: 5px; width: 15px; height: 15px; accent-color: ${theme.accent}; }
+            .checklist-item.checked .cl-text { text-decoration: line-through; color: ${theme.textMuted}; }
+            @media screen {
+              body { padding: 16px 0; }
+              .pdf-sheet { box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45); border-radius: 6px; overflow: hidden; }
+            }
+          </style></head>
+          <body>
+            ${bgLayerHtml}
+            <div class="pdf-sheet">
+              <div class="pdf-header">
+                <div class="pdf-title-row">
+                  <h1 class="pdf-title">${title}</h1>
+                  <span class="pdf-stamp">${formatStamp(n.updatedAt)}</span>
+                </div>
+                ${tagsHtml}
+              </div>
+              <div class="export-stage">
+                ${connectorSvg}
+                <div class="export-stage-inner">
+                  ${editorHtml}
+                  ${floatingHtml}
+                  ${inkHtml}
+                </div>
+              </div>
+            </div>
+            <script>
+              (function () {
+                var done = false;
+                function go() {
+                  if (done) return;
+                  done = true;
+                  window.focus();
+                  setTimeout(function () { window.print(); }, 180);
+                }
+                var imgs = Array.prototype.slice.call(document.images);
+                var imgWait = imgs.map(function (img) {
+                  return img.complete ? Promise.resolve() : new Promise(function (res) {
+                    img.addEventListener("load", res, { once: true });
+                    img.addEventListener("error", res, { once: true });
+                  });
+                });
+                var fontWait = (document.fonts && document.fonts.ready)
+                  ? document.fonts.ready.catch(function () {})
+                  : Promise.resolve();
+                Promise.race([
+                  Promise.all([fontWait].concat(imgWait)),
+                  new Promise(function (res) { setTimeout(res, 2200); })
+                ]).then(go);
+              })();
+            <\/script>
+          </body></html>`);
+        win.document.close();
       });
 
       /* ================= EDITOR & INSERT ACTIONS ================= */
