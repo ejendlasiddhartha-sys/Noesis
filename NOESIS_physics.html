@@ -3,14 +3,27 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'"
+    />
+  <script src="noesis-bridge.js"></script>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <meta name="theme-color" content="#0c0b0d" />
   <title>NOESIS physics — 3D Modern Physics Lab</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script>
+  <script
+    src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"
+    integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu"
+    crossorigin="anonymous"
+  ></script>
+  <script
+    src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"
+    integrity="sha384-/Mc/2ffICYME94wcPOYwoL99IzpbvFsDTty0/5V5t22x2n26tp8JRSsxKjvgZuZs"
+    crossorigin="anonymous"
+  ></script>
   <style>
     /* =========================================================================
        1. UNIFIED NOESIS SUITE DESIGN TOKENS & 4-THEME SYSTEM
@@ -9459,6 +9472,213 @@
         showToast('Init error: ' + err.message);
       }
     };
+    const ALLOWED_THEMES = new Set(["light", "dark", "premium", "neon"]);
+
+    function setThemeSafe(rawTheme) {
+      const theme = String(rawTheme || "").toLowerCase().trim();
+      if (!ALLOWED_THEMES.has(theme)) return false;
+      const button = document.querySelector(`.theme-btn[data-theme="${theme}"]`);
+      if (!button) return false;
+      button.click();
+      APP.uiDirty = true;
+      return true;
+    }
+
+    function setSimPlaying(shouldPlay) {
+      APP.playing = Boolean(shouldPlay);
+      syncPlay();
+      APP.uiDirty = true;
+      return true;
+    }
+
+        function fuzzyMatchScore(haystack, tokens) {
+          let score = 0;
+          for (const tok of tokens) {
+            if (haystack.includes(tok)) {
+              score += 3;
+              continue;
+            }
+            if (tok.length >= 4) {
+              for (const word of haystack.split(/[^a-z0-9]+/)) {
+                if (!word || Math.abs(word.length - tok.length) > 2) continue;
+                let diff = 0;
+                const len = Math.min(word.length, tok.length);
+                for (let i = 0; i < len; i++) if (word[i] !== tok[i]) diff++;
+                diff += Math.abs(word.length - tok.length);
+                if (diff <= 1) { score += 1; break; }
+              }
+            }
+          }
+          return score;
+        }
+
+        function findExperimentByQuery(rawQuery) {
+          const clean = String(rawQuery || "").toLowerCase().trim();
+          if (!clean) return null;
+          const stop = new Set(["the", "a", "an", "of", "in", "on", "for", "lab", "experiment", "noesis", "physics"]);
+          const tokens = clean.replace(/[^a-z0-9\s-]/g, " ").split(/\s+/).filter(t => t.length > 1 && !stop.has(t));
+          if (!tokens.length) return null;
+
+          let best = null;
+          let bestScore = 0;
+          for (const exp of EXPERIMENTS) {
+            const hay = `${exp.id} ${exp.sno} ${exp.name} ${exp.sub} ${exp.cycle}`.toLowerCase();
+            const score = fuzzyMatchScore(hay, tokens);
+            if (score > bestScore) {
+              bestScore = score;
+              best = exp;
+            }
+          }
+          return bestScore > 0 ? best : null;
+        }
+
+        function findParamDef(exp, rawKey) {
+          if (!exp || !Array.isArray(exp.paramsDef)) return null;
+          const needle = String(rawKey || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+          if (!needle) return null;
+
+          const aliases = {
+            voltage: "voltage", volts: "voltage", v: "voltage", vapp: "vApp", va: "va", vd: "vd", volt: "volt",
+            current: "current", amps: "current", ma: "current",
+            wavelength: "lam", lambda: "lam", nm: "lam",
+            angle: "angle", theta: "angle", elevation: "elev", azimuth: "azim",
+            resistance: "resistance", ohms: "resistance", r: "resistance", rl: "rl", rs: "rs",
+            gravity: "gravity", g: "gravity",
+            mass: "mass", m: "mass", m1: "m1", m2: "m2",
+            speed: "v0", velocity: "v0", v0: "v0",
+            drag: "drag", friction: "muK", muk: "muK", mus: "muS",
+            wind: "windZ", crosswind: "windZ", windz: "windZ",
+            temp: "temp", temperature: "temp", kelvin: "temp",
+            tension: "tension", length: "length", distance: "dist",
+            slit: "slit", spacing: "spacing", frequency: "freq", freq: "freq",
+            restitution: "e", e: "e", impact: "b", b: "b",
+            realdepth: "real", apparentdepth: "apparent",
+            showgraph: "showGraph", graph: "showGraph", fbd: "showFBD", vectors: "showVectors"
+          };
+          const canonical = Object.prototype.hasOwnProperty.call(aliases, needle) ? aliases[needle] : needle;
+
+          return exp.paramsDef.find(d => {
+            const k = d.key.toLowerCase().replace(/[^a-z0-9]/g, "");
+            const lbl = d.label.toLowerCase().replace(/[^a-z0-9]/g, "");
+            return d.key === canonical || k === canonical || lbl.includes(needle);
+          }) || null;
+        }
+
+        function setExperimentQuantity(rawKey, rawValue) {
+          const exp = APP.activeExp;
+          if (!exp) return { ok: false, message: "Open an experiment first." };
+          const def = findParamDef(exp, rawKey);
+          if (!def) return { ok: false, message: `Unknown quantity "${String(rawKey || "").slice(0, 32)}" for ${exp.name}.` };
+
+          let nextVal;
+          if (def.type === "toggle") {
+            if (typeof rawValue === "boolean") nextVal = rawValue;
+            else {
+              const s = String(rawValue).toLowerCase().trim();
+              if (["1", "true", "on", "show", "enable", "yes"].includes(s)) nextVal = true;
+              else if (["0", "false", "off", "hide", "disable", "no"].includes(s)) nextVal = false;
+              else return { ok: false, message: `Invalid toggle value for ${def.label}.` };
+            }
+          } else if (def.type === "select") {
+            const num = Number(rawValue);
+            const matched = def.options.find(o => String(o.val) === String(rawValue) || o.label.toLowerCase().includes(String(rawValue).toLowerCase()));
+            if (matched) nextVal = matched.val;
+            else if (Number.isFinite(num) && def.options.some(o => Number(o.val) === num)) nextVal = num;
+            else return { ok: false, message: `Invalid option for ${def.label}.` };
+          } else {
+            const num = Number(rawValue);
+            if (!Number.isFinite(num)) return { ok: false, message: `Invalid number for ${def.label}.` };
+            const step = Number(def.step) || 0.01;
+            const min = Number(def.min);
+            const max = Number(def.max);
+            const snapped = min + Math.round((num - min) / step) * step;
+            nextVal = Math.max(min, Math.min(max, Number(snapped.toFixed(6))));
+          }
+
+          applyParamChange(exp, def.key, nextVal);
+          const unitStr = def.unit ? ` ${def.unit}` : "";
+          return { ok: true, message: `Set ${def.label} to ${nextVal}${unitStr}.` };
+        }
+
+        function buildExperimentBrief() {
+          const exp = APP.activeExp;
+          if (!exp) return "No experiment is currently open in NOESIS Physics.";
+          const tele = exp.getTelemetry(APP.params)
+            .slice(0, 3)
+            .map(t => `${t.label}: ${t.val}${t.unit ? " " + t.unit : ""}`)
+            .join(", ");
+          return `${exp.name} (${exp.cycle}). Aim: ${exp.study.aim} Live: ${tele}.`;
+        }
+
+        function syncPhysicsContext() {
+          const exp = APP.activeExp;
+          window.NOESISBridge?.reportContext({
+            activeExpId: exp ? exp.id : "",
+            activeExpName: exp ? exp.name : "",
+            playing: Boolean(APP.playing)
+          });
+        }
+
+        const physicsHandlers = {
+          openExp: ({ query }) => {
+            const exp = findExperimentByQuery(query);
+            if (!exp) return false;
+            APP.openCategories.add(exp.cycle);
+            buildSidebar($("expSearch").value);
+            selectExperiment(exp.id);
+            syncPhysicsContext();
+            return true;
+          },
+          setParam: ({ key, value, delta }) => {
+            const exp = APP.activeExp;
+            if (!exp) return false;
+            const def = findParamDef(exp, key);
+            if (!def || def.type === "toggle" || def.type === "select") {
+              return setExperimentQuantity(key, value).ok;
+            }
+            const cur = Number(APP.params[def.key]) || 0;
+            const target = Number.isFinite(Number(delta)) ? cur + Number(delta) : value;
+            return setExperimentQuantity(def.key, target).ok;
+          },
+          info: () => {
+            const brief = buildExperimentBrief();
+            $("topHudText").textContent = brief.slice(0, 96);
+            showToast(brief.slice(0, 110));
+            return true;
+          },
+          zoom: ({ direction = "in", factor = 1.22 }) => {
+            const dir = String(direction).toLowerCase();
+            const safeFactor = Math.max(1.05, Math.min(2.0, Number(factor) || 1.22));
+            if (dir === "fit" || dir === "reset") {
+              $("btnZoomFit")?.click();
+            } else if (dir === "out") {
+              camCtrl.zoom(safeFactor);
+            } else {
+              camCtrl.zoom(1 / safeFactor);
+            }
+            return true;
+          },
+          play: () => {
+            setSimPlaying(true);
+            syncPhysicsContext();
+            return true;
+          },
+          pause: () => {
+            setSimPlaying(false);
+            syncPhysicsContext();
+            return true;
+          },
+          reset: () => {
+            const button = $("btnReset");
+            if (!button) return false;
+            button.click();
+            APP.uiDirty = true;
+            syncPhysicsContext();
+            return true;
+          },
+          theme: ({ theme }) => setThemeSafe(theme),
+        };
+        window.NOESISBridge?.register("physics", physicsHandlers);
   })();
   </script>
 </body>

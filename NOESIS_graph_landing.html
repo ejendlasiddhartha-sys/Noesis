@@ -1,864 +1,996 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NOESIS graph — Simulate Everything</title>
-  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NOESIS graph — Simulate Everything</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
 
-  <style>
-    :root {
-      --bg: #0c0b0d;
-      --bg-grad: radial-gradient(circle at 50% 35%, #161419 0%, #0c0b0d 80%);
-      --surface: rgba(20, 19, 23, 0.72);
-      --gold: #b69b72;
-      --gold-bright: #d4bc94;
-      --gold-dim: rgba(182, 155, 114, 0.22);
-      --gold-glow: rgba(182, 155, 114, 0.14);
-      --soft-chalk: #ece7df;
-      --muted-sand: #9a9082;
-      --border-subtle: rgba(182, 155, 114, 0.14);
-      --border-strong: rgba(182, 155, 114, 0.30);
-      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      --font-mono: 'JetBrains Mono', monospace;
-    }
+    <style>
+      :root {
+        --bg: #0c0b0d;
+        --bg-grad: radial-gradient(circle at 50% 35%, #161419 0%, #0c0b0d 80%);
+        --surface: rgba(20, 19, 23, 0.72);
+        --gold: #b69b72;
+        --gold-bright: #d4bc94;
+        --gold-dim: rgba(182, 155, 114, 0.22);
+        --gold-glow: rgba(182, 155, 114, 0.14);
+        --soft-chalk: #ece7df;
+        --muted-sand: #9a9082;
+        --border-subtle: rgba(182, 155, 114, 0.14);
+        --border-strong: rgba(182, 155, 114, 0.3);
+        --font-sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+        --font-mono: "JetBrains Mono", monospace;
+      }
 
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
 
-    html, body {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background-color: var(--bg);
-      background-image: var(--bg-grad);
-      color: var(--soft-chalk);
-      font-family: var(--font-sans);
-      -webkit-font-smoothing: antialiased;
-    }
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background-color: var(--bg);
+        background-image: var(--bg-grad);
+        color: var(--soft-chalk);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+      }
 
-    /* Continuation fade-in veil from index.html transition */
-    .entry-veil {
-      position: fixed;
-      inset: 0;
-      z-index: 999;
-      pointer-events: none;
-      opacity: 1;
-      background:
-        radial-gradient(ellipse 75% 60% at 50% 45%, rgba(25, 21, 19, 0.52), rgba(12, 11, 13, 0.96));
-      transition: opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.95s cubic-bezier(0.22, 1, 0.36, 1);
-    }
+      /* Continuation fade-in veil from index.html transition */
+      .entry-veil {
+        position: fixed;
+        inset: 0;
+        z-index: 999;
+        pointer-events: none;
+        opacity: 1;
+        background: radial-gradient(
+          ellipse 75% 60% at 50% 45%,
+          rgba(25, 21, 19, 0.52),
+          rgba(12, 11, 13, 0.96)
+        );
+        transition:
+          opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1),
+          visibility 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+      }
 
-    body.entered .entry-veil,
-    body.instant-entry .entry-veil {
-      opacity: 0;
-      visibility: hidden;
-    }
+      body.entered .entry-veil,
+      body.instant-entry .entry-veil {
+        opacity: 0;
+        visibility: hidden;
+      }
 
-    /* Subtle premium golden ambient glow matching NOESIS_graph.html */
-    .ambient-glow {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      background:
-        radial-gradient(ellipse 68% 58% at 50% 45%, rgba(182, 155, 114, 0.085), transparent 64%),
-        radial-gradient(circle at 22% 52%, rgba(182, 155, 114, 0.05), transparent 46%),
-        radial-gradient(circle at 78% 42%, rgba(212, 188, 148, 0.065), transparent 52%);
-      transition: opacity 0.8s ease;
-    }
+      /* Subtle premium golden ambient glow matching NOESIS_graph.html */
+      .ambient-glow {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        background:
+          radial-gradient(
+            ellipse 68% 58% at 50% 45%,
+            rgba(182, 155, 114, 0.085),
+            transparent 64%
+          ),
+          radial-gradient(
+            circle at 22% 52%,
+            rgba(182, 155, 114, 0.05),
+            transparent 46%
+          ),
+          radial-gradient(
+            circle at 78% 42%,
+            rgba(212, 188, 148, 0.065),
+            transparent 52%
+          );
+        transition: opacity 0.8s ease;
+      }
 
-    /* Full-bleed interactive graph canvas (clipped to right pane until transition) */
-    #graphCanvas {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      display: block;
-      z-index: 1;
-      pointer-events: none;
-    }
+      /* Full-bleed interactive graph canvas (clipped to right pane until transition) */
+      #graphCanvas {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
+        display: block;
+        z-index: 1;
+        pointer-events: none;
+      }
 
-    /* Full-screen edge-to-edge layout — zero outer empty space */
-    .app-shell {
-      position: relative;
-      z-index: 2;
-      width: 100vw;
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      opacity: 0.25;
-      transform: scale(1.015);
-      transform-origin: center center;
-      transition: opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1),
-                  transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
-    }
+      /* Full-screen edge-to-edge layout — zero outer empty space */
+      .app-shell {
+        position: relative;
+        z-index: 2;
+        width: 100vw;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        opacity: 0.25;
+        transform: scale(1.015);
+        transform-origin: center center;
+        transition:
+          opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+      }
 
-    body.entered .app-shell,
-    body.instant-entry .app-shell {
-      opacity: 1;
-      transform: scale(1);
-    }
+      body.entered .app-shell,
+      body.instant-entry .app-shell {
+        opacity: 1;
+        transform: scale(1);
+      }
 
-    body.instant-entry .app-shell {
-      transition: none;
-    }
+      body.instant-entry .app-shell {
+        transition: none;
+      }
 
-    /* Top Navigation Bar */
-    .top-nav {
-      height: 76px;
-      padding: 0 44px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid var(--border-subtle);
-      background: rgba(12, 11, 13, 0.45);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      flex-shrink: 0;
-      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-                  transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .brand {
-      font-size: 20px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      color: var(--soft-chalk);
-      display: inline-flex;
-      align-items: baseline;
-      gap: 5px;
-      text-shadow: 0 0 22px rgba(182, 155, 114, 0.22);
-    }
-
-    .brand .accent-word {
-      color: var(--gold);
-      font-weight: 700;
-    }
-
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 30px;
-    }
-
-    .nav-link {
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--muted-sand);
-      text-decoration: none;
-      transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .nav-link:hover {
-      color: var(--soft-chalk);
-    }
-
-    .nav-link.console {
-      padding: 7px 15px;
-      border-radius: 7px;
-      border: 1px solid var(--border-strong);
-      background: rgba(182, 155, 114, 0.06);
-      color: var(--soft-chalk);
-    }
-
-    .nav-link.console:hover {
-      border-color: var(--gold);
-      background: rgba(182, 155, 114, 0.14);
-      box-shadow: 0 0 18px rgba(182, 155, 114, 0.18);
-    }
-
-    /* Main Split Content */
-    .main-content {
-      flex: 1;
-      min-height: 0;
-      display: grid;
-      grid-template-columns: 1fr 1.12fr;
-      position: relative;
-    }
-
-    /* Left Hero Column */
-    .hero-section {
-      padding: 48px 48px 48px 56px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: flex-start;
-      position: relative;
-      z-index: 3;
-      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-                  transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .hero-title {
-      font-size: clamp(32px, 3.6vw, 48px);
-      font-weight: 800;
-      line-height: 1.14;
-      letter-spacing: -0.02em;
-      text-transform: uppercase;
-      color: var(--soft-chalk);
-      margin-bottom: 22px;
-      text-shadow: 0 0 36px rgba(182, 155, 114, 0.12);
-    }
-
-    .hero-description {
-      font-size: 15.5px;
-      line-height: 1.65;
-      color: var(--muted-sand);
-      max-width: 455px;
-      margin-bottom: 38px;
-    }
-
-    .btn-start {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      gap: 11px;
-      padding: 14px 26px;
-      border-radius: 8px;
-      border: 1px solid rgba(182, 155, 114, 0.55);
-      background: linear-gradient(135deg, rgba(182, 155, 114, 0.14) 0%, rgba(182, 155, 114, 0.04) 100%);
-      color: var(--soft-chalk);
-      font-family: var(--font-sans);
-      font-size: 14px;
-      font-weight: 600;
-      letter-spacing: 0.01em;
-      text-decoration: none;
-      cursor: pointer;
-      box-shadow: 0 0 24px rgba(182, 155, 114, 0.12), inset 0 1px 0 rgba(236, 231, 223, 0.08);
-      transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, transform 0.22s ease;
-    }
-
-    .btn-start:hover {
-      border-color: var(--gold-bright);
-      background: linear-gradient(135deg, rgba(182, 155, 114, 0.24) 0%, rgba(182, 155, 114, 0.08) 100%);
-      box-shadow: 0 0 32px rgba(182, 155, 114, 0.26), inset 0 1px 0 rgba(236, 231, 223, 0.14);
-      transform: translateY(-1px);
-    }
-
-    .btn-start:active {
-      transform: translateY(1px);
-    }
-
-    .btn-arrow {
-      color: var(--gold-bright);
-      transition: transform 0.22s ease;
-    }
-
-    .btn-start:hover .btn-arrow {
-      transform: translateX(3px);
-    }
-
-    .platform-tag {
-      margin-top: 56px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: rgba(154, 144, 130, 0.62);
-    }
-
-    /* Right Interactive Graph Area */
-    .graph-section {
-      position: relative;
-      border-left: 1px solid var(--border-subtle);
-      cursor: crosshair;
-      transition: border-color 0.5s ease;
-    }
-
-    /* Control Panel Repositioned to Bottom-Right Corner of the Graph */
-    .control-panel {
-      position: absolute;
-      right: 26px;
-      bottom: 26px;
-      width: 204px;
-      padding: 15px 18px;
-      border-radius: 12px;
-      border: 1px solid var(--gold-dim);
-      background: rgba(20, 19, 23, 0.68);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      box-shadow: 0 0 28px rgba(182, 155, 114, 0.08);
-      font-family: var(--font-mono);
-      font-size: 11px;
-      display: flex;
-      flex-direction: column;
-      gap: 13px;
-      z-index: 10;
-      user-select: none;
-      cursor: default;
-      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-                  transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-                  border-color 0.25s ease;
-    }
-
-    .control-panel:hover {
-      border-color: rgba(182, 155, 114, 0.38);
-    }
-
-    .control-row {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .control-label {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      color: var(--muted-sand);
-    }
-
-    .control-val {
-      color: var(--gold-bright);
-      font-weight: 600;
-    }
-
-    .control-slider {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 100%;
-      height: 3px;
-      border-radius: 99px;
-      background: rgba(182, 155, 114, 0.18);
-      outline: none;
-      cursor: pointer;
-    }
-
-    .control-slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      background: var(--gold);
-      border: 2px solid var(--bg);
-      box-shadow: 0 0 10px rgba(182, 155, 114, 0.45);
-      cursor: pointer;
-      transition: transform 0.15s ease, background 0.15s ease;
-    }
-
-    .control-slider::-webkit-slider-thumb:hover {
-      transform: scale(1.18);
-      background: var(--gold-bright);
-    }
-
-    .control-slider::-moz-range-thumb {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      background: var(--gold);
-      border: 2px solid var(--bg);
-      box-shadow: 0 0 10px rgba(182, 155, 114, 0.45);
-      cursor: pointer;
-    }
-
-    .time-stamp {
-      color: rgba(154, 144, 130, 0.72);
-      padding-top: 2px;
-      border-top: 1px solid rgba(182, 155, 114, 0.12);
-    }
-
-    /* Transition Out State — Syncs Directly Into NOESIS_graph.html */
-    body.transitioning .top-nav {
-      opacity: 0;
-      transform: translateY(-18px);
-      pointer-events: none;
-    }
-
-    body.transitioning .hero-section {
-      opacity: 0;
-      transform: translateX(-28px);
-      pointer-events: none;
-    }
-
-    body.transitioning .control-panel {
-      opacity: 0;
-      transform: translateY(18px) scale(0.97);
-      pointer-events: none;
-    }
-
-    body.transitioning .graph-section {
-      border-left-color: transparent;
-      cursor: default;
-    }
-
-    @media (max-width: 900px) {
+      /* Top Navigation Bar */
       .top-nav {
-        padding: 0 22px;
-        height: 64px;
+        height: 76px;
+        padding: 0 44px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--border-subtle);
+        background: rgba(12, 11, 13, 0.45);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        flex-shrink: 0;
+        transition:
+          opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
       }
+
+      .brand {
+        font-size: 20px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: var(--soft-chalk);
+        display: inline-flex;
+        align-items: baseline;
+        gap: 5px;
+        text-shadow: 0 0 22px rgba(182, 155, 114, 0.22);
+      }
+
+      .brand .accent-word {
+        color: var(--gold);
+        font-weight: 700;
+      }
+
       .nav-links {
-        gap: 16px;
+        display: flex;
+        align-items: center;
+        gap: 30px;
       }
-      .nav-link:not(.console) {
-        display: none;
+
+      .nav-link {
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--muted-sand);
+        text-decoration: none;
+        transition:
+          color 0.2s ease,
+          border-color 0.2s ease,
+          background-color 0.2s ease,
+          box-shadow 0.2s ease;
       }
+
+      .nav-link:hover {
+        color: var(--soft-chalk);
+      }
+
+      .nav-link.console {
+        padding: 7px 15px;
+        border-radius: 7px;
+        border: 1px solid var(--border-strong);
+        background: rgba(182, 155, 114, 0.06);
+        color: var(--soft-chalk);
+      }
+
+      .nav-link.console:hover {
+        border-color: var(--gold);
+        background: rgba(182, 155, 114, 0.14);
+        box-shadow: 0 0 18px rgba(182, 155, 114, 0.18);
+      }
+
+      /* Main Split Content */
       .main-content {
-        grid-template-columns: 1fr;
-        grid-template-rows: auto 1fr;
+        flex: 1;
+        min-height: 0;
+        display: grid;
+        grid-template-columns: 1fr 1.12fr;
+        position: relative;
       }
+
+      /* Left Hero Column */
       .hero-section {
-        padding: 32px 24px 24px;
+        padding: 48px 48px 48px 56px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: flex-start;
+        position: relative;
+        z-index: 3;
+        transition:
+          opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
       }
+
+      .hero-title {
+        font-size: clamp(32px, 3.6vw, 48px);
+        font-weight: 800;
+        line-height: 1.14;
+        letter-spacing: -0.02em;
+        text-transform: uppercase;
+        color: var(--soft-chalk);
+        margin-bottom: 22px;
+        text-shadow: 0 0 36px rgba(182, 155, 114, 0.12);
+      }
+
+      .hero-description {
+        font-size: 15.5px;
+        line-height: 1.65;
+        color: var(--muted-sand);
+        max-width: 455px;
+        margin-bottom: 38px;
+      }
+
+      .btn-start {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 11px;
+        padding: 14px 26px;
+        border-radius: 8px;
+        border: 1px solid rgba(182, 155, 114, 0.55);
+        background: linear-gradient(
+          135deg,
+          rgba(182, 155, 114, 0.14) 0%,
+          rgba(182, 155, 114, 0.04) 100%
+        );
+        color: var(--soft-chalk);
+        font-family: var(--font-sans);
+        font-size: 14px;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+        text-decoration: none;
+        cursor: pointer;
+        box-shadow:
+          0 0 24px rgba(182, 155, 114, 0.12),
+          inset 0 1px 0 rgba(236, 231, 223, 0.08);
+        transition:
+          background 0.25s ease,
+          border-color 0.25s ease,
+          box-shadow 0.25s ease,
+          transform 0.22s ease;
+      }
+
+      .btn-start:hover {
+        border-color: var(--gold-bright);
+        background: linear-gradient(
+          135deg,
+          rgba(182, 155, 114, 0.24) 0%,
+          rgba(182, 155, 114, 0.08) 100%
+        );
+        box-shadow:
+          0 0 32px rgba(182, 155, 114, 0.26),
+          inset 0 1px 0 rgba(236, 231, 223, 0.14);
+        transform: translateY(-1px);
+      }
+
+      .btn-start:active {
+        transform: translateY(1px);
+      }
+
+      .btn-arrow {
+        color: var(--gold-bright);
+        transition: transform 0.22s ease;
+      }
+
+      .btn-start:hover .btn-arrow {
+        transform: translateX(3px);
+      }
+
       .platform-tag {
-        margin-top: 24px;
+        margin-top: 56px;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: rgba(154, 144, 130, 0.62);
       }
+
+      /* Right Interactive Graph Area */
       .graph-section {
-        border-left: none;
-        border-top: 1px solid var(--border-subtle);
+        position: relative;
+        border-left: 1px solid var(--border-subtle);
+        cursor: crosshair;
+        transition: border-color 0.5s ease;
       }
+
+      /* Control Panel Repositioned to Bottom-Right Corner of the Graph */
       .control-panel {
-        right: 16px;
-        bottom: 16px;
-        width: 186px;
+        position: absolute;
+        right: 26px;
+        bottom: 26px;
+        width: 204px;
+        padding: 15px 18px;
+        border-radius: 12px;
+        border: 1px solid var(--gold-dim);
+        background: rgba(20, 19, 23, 0.68);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        box-shadow: 0 0 28px rgba(182, 155, 114, 0.08);
+        font-family: var(--font-mono);
+        font-size: 11px;
+        display: flex;
+        flex-direction: column;
+        gap: 13px;
+        z-index: 10;
+        user-select: none;
+        cursor: default;
+        transition:
+          opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+          border-color 0.25s ease;
       }
-    }
-  </style>
-</head>
-<body>
 
-  <div class="entry-veil" id="entryVeil" aria-hidden="true"></div>
-  <div class="ambient-glow"></div>
-  <canvas id="graphCanvas"></canvas>
+      .control-panel:hover {
+        border-color: rgba(182, 155, 114, 0.38);
+      }
 
-  <div class="app-shell">
-    <header class="top-nav">
-      <div class="brand">
-        <span>NOESIS</span><span class="accent-word">graph</span>
-      </div>
-      <nav class="nav-links">
-        <a href="NOESIS_graph.html" class="nav-link launch-trigger">Simulations</a>
-        <a href="NOESIS_graph.html" class="nav-link launch-trigger">Graphs</a>
-        <a href="NOESIS_graph.html" class="nav-link launch-trigger">Workspace</a>
-        <a href="NOESIS_graph.html" class="nav-link launch-trigger">Docs</a>
-        <a href="NOESIS_graph.html" class="nav-link console launch-trigger">Console</a>
-      </nav>
-    </header>
+      .control-row {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
 
-    <main class="main-content">
-      <section class="hero-section">
-        <h1 class="hero-title">
-          Simulate Everything.<br />
-          Just What You Need.
-        </h1>
-        <p class="hero-description">
-          A curated mathematical simulation and analytical graphing engine designed with quiet restraint and uncompromising precision.
-        </p>
-        <a href="NOESIS_graph.html" class="btn-start launch-trigger" id="startBtn">
-          <span>Initialize Simulation</span>
-          <span class="btn-arrow">&rarr;</span>
-        </a>
-        <div class="platform-tag">
-          NOESIS. Simulation &amp; Graphing Platform
-        </div>
-      </section>
+      .control-label {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: var(--muted-sand);
+      }
 
-      <section class="graph-section" id="graphSection">
-        <div class="control-panel" id="controlPanel">
-          <div class="control-row">
-            <div class="control-label">
-              <span>Frequency</span>
-              <span class="control-val" id="freqVal">1.2x</span>
-            </div>
-            <input type="range" class="control-slider" id="freqSlider" min="0.2" max="3.0" step="0.05" value="1.2" />
-          </div>
-          <div class="control-row">
-            <div class="control-label">
-              <span>Damping</span>
-              <span class="control-val" id="dampVal">0.15</span>
-            </div>
-            <input type="range" class="control-slider" id="dampSlider" min="0.0" max="0.8" step="0.02" value="0.15" />
-          </div>
-          <div class="time-stamp" id="timeCounter">t = 0.0s</div>
-        </div>
-      </section>
-    </main>
-  </div>
+      .control-val {
+        color: var(--gold-bright);
+        font-weight: 600;
+      }
 
-  <script>
-    (() => {
-      'use strict';
+      .control-slider {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 100%;
+        height: 3px;
+        border-radius: 99px;
+        background: rgba(182, 155, 114, 0.18);
+        outline: none;
+        cursor: pointer;
+      }
 
-      const navEntry = performance.getEntriesByType?.('navigation')?.[0];
-      const isBackForward = navEntry?.type === 'back_forward';
+      .control-slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--gold);
+        border: 2px solid var(--bg);
+        box-shadow: 0 0 10px rgba(182, 155, 114, 0.45);
+        cursor: pointer;
+        transition:
+          transform 0.15s ease,
+          background 0.15s ease;
+      }
 
-      function triggerEntryFade() {
-        if (isBackForward) {
-          document.body.classList.add('instant-entry');
-          return;
+      .control-slider::-webkit-slider-thumb:hover {
+        transform: scale(1.18);
+        background: var(--gold-bright);
+      }
+
+      .control-slider::-moz-range-thumb {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--gold);
+        border: 2px solid var(--bg);
+        box-shadow: 0 0 10px rgba(182, 155, 114, 0.45);
+        cursor: pointer;
+      }
+
+      .time-stamp {
+        color: rgba(154, 144, 130, 0.72);
+        padding-top: 2px;
+        border-top: 1px solid rgba(182, 155, 114, 0.12);
+      }
+
+      /* Transition Out State — Syncs Directly Into NOESIS_graph.html */
+      body.transitioning .top-nav {
+        opacity: 0;
+        transform: translateY(-18px);
+        pointer-events: none;
+      }
+
+      body.transitioning .hero-section {
+        opacity: 0;
+        transform: translateX(-28px);
+        pointer-events: none;
+      }
+
+      body.transitioning .control-panel {
+        opacity: 0;
+        transform: translateY(18px) scale(0.97);
+        pointer-events: none;
+      }
+
+      body.transitioning .graph-section {
+        border-left-color: transparent;
+        cursor: default;
+      }
+
+      @media (max-width: 900px) {
+        .top-nav {
+          padding: 0 22px;
+          height: 64px;
         }
-        requestAnimationFrame(() => {
+        .nav-links {
+          gap: 16px;
+        }
+        .nav-link:not(.console) {
+          display: none;
+        }
+        .main-content {
+          grid-template-columns: 1fr;
+          grid-template-rows: auto 1fr;
+        }
+        .hero-section {
+          padding: 32px 24px 24px;
+        }
+        .platform-tag {
+          margin-top: 24px;
+        }
+        .graph-section {
+          border-left: none;
+          border-top: 1px solid var(--border-subtle);
+        }
+        .control-panel {
+          right: 16px;
+          bottom: 16px;
+          width: 186px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="entry-veil" id="entryVeil" aria-hidden="true"></div>
+    <div class="ambient-glow"></div>
+    <canvas id="graphCanvas"></canvas>
+
+    <div class="app-shell">
+      <header class="top-nav">
+        <div class="brand">
+          <span>NOESIS</span><span class="accent-word">graph</span>
+        </div>
+        <nav class="nav-links">
+          <a href="NOESIS_graph.html" class="nav-link launch-trigger"
+            >Simulations</a
+          >
+          <a href="NOESIS_graph.html" class="nav-link launch-trigger">Graphs</a>
+          <a href="NOESIS_graph.html" class="nav-link launch-trigger"
+            >Workspace</a
+          >
+          <a href="NOESIS_graph.html" class="nav-link launch-trigger">Docs</a>
+          <a href="NOESIS_graph.html" class="nav-link console launch-trigger"
+            >Console</a
+          >
+        </nav>
+      </header>
+
+      <main class="main-content">
+        <section class="hero-section">
+          <h1 class="hero-title">
+            Simulate Everything.<br />
+            Just What You Need.
+          </h1>
+          <p class="hero-description">
+            A curated mathematical simulation and analytical graphing engine
+            designed with quiet restraint and uncompromising precision.
+          </p>
+          <a
+            href="NOESIS_graph.html"
+            class="btn-start launch-trigger"
+            id="startBtn"
+          >
+            <span>Initialize Simulation</span>
+            <span class="btn-arrow">&rarr;</span>
+          </a>
+          <div class="platform-tag">
+            NOESIS. Simulation &amp; Graphing Platform
+          </div>
+        </section>
+
+        <section class="graph-section" id="graphSection">
+          <div class="control-panel" id="controlPanel">
+            <div class="control-row">
+              <div class="control-label">
+                <span>Frequency</span>
+                <span class="control-val" id="freqVal">1.2x</span>
+              </div>
+              <input
+                type="range"
+                class="control-slider"
+                id="freqSlider"
+                min="0.2"
+                max="3.0"
+                step="0.05"
+                value="1.2"
+              />
+            </div>
+            <div class="control-row">
+              <div class="control-label">
+                <span>Damping</span>
+                <span class="control-val" id="dampVal">0.15</span>
+              </div>
+              <input
+                type="range"
+                class="control-slider"
+                id="dampSlider"
+                min="0.0"
+                max="0.8"
+                step="0.02"
+                value="0.15"
+              />
+            </div>
+            <div class="time-stamp" id="timeCounter">t = 0.0s</div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      (() => {
+        "use strict";
+
+        const navEntry = performance.getEntriesByType?.("navigation")?.[0];
+        const isBackForward = navEntry?.type === "back_forward";
+
+        function triggerEntryFade() {
+          if (isBackForward) {
+            document.body.classList.add("instant-entry");
+            return;
+          }
           requestAnimationFrame(() => {
-            document.body.classList.add('entered');
+            requestAnimationFrame(() => {
+              document.body.classList.add("entered");
+            });
           });
+        }
+
+        window.addEventListener("pageshow", (event) => {
+          if (event.persisted || isBackForward) {
+            document.body.classList.add("instant-entry");
+          }
         });
-      }
 
-      window.addEventListener('pageshow', (event) => {
-        if (event.persisted || isBackForward) {
-          document.body.classList.add('instant-entry');
+        triggerEntryFade();
+
+        const canvas = document.getElementById("graphCanvas");
+        const ctx = canvas.getContext("2d");
+        const graphSection = document.getElementById("graphSection");
+        const controlPanel = document.getElementById("controlPanel");
+        const freqSlider = document.getElementById("freqSlider");
+        const dampSlider = document.getElementById("dampSlider");
+        const freqVal = document.getElementById("freqVal");
+        const dampVal = document.getElementById("dampVal");
+        const timeCounter = document.getElementById("timeCounter");
+        const launchTriggers = document.querySelectorAll(".launch-trigger");
+
+        let vw = window.innerWidth;
+        let vh = window.innerHeight;
+        let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        let frequency = parseFloat(freqSlider.value);
+        let damping = parseFloat(dampSlider.value);
+        let elapsedTime = 0;
+        let lastFrameTime = performance.now();
+        let previewResizePaused = false;
+        let renderFrameId = 0;
+
+        let hoverX = null;
+        let hoverY = null;
+        let isHoveringGraph = false;
+
+        let isTransitioning = false;
+        let transitionStart = 0;
+        const TRANSITION_DURATION = 1150;
+        let transitionStartRect = null;
+
+        function updateSliderFill(slider) {
+          const min = parseFloat(slider.min);
+          const max = parseFloat(slider.max);
+          const val = parseFloat(slider.value);
+          const pct = ((val - min) / (max - min)) * 100;
+          slider.style.background = `linear-gradient(90deg, #b69b72 ${pct}%, rgba(182, 155, 114, 0.18) ${pct}%)`;
         }
-      });
 
-      triggerEntryFade();
-
-      const canvas = document.getElementById('graphCanvas');
-      const ctx = canvas.getContext('2d');
-      const graphSection = document.getElementById('graphSection');
-      const controlPanel = document.getElementById('controlPanel');
-      const freqSlider = document.getElementById('freqSlider');
-      const dampSlider = document.getElementById('dampSlider');
-      const freqVal = document.getElementById('freqVal');
-      const dampVal = document.getElementById('dampVal');
-      const timeCounter = document.getElementById('timeCounter');
-      const launchTriggers = document.querySelectorAll('.launch-trigger');
-
-      let vw = window.innerWidth;
-      let vh = window.innerHeight;
-      let dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-      let frequency = parseFloat(freqSlider.value);
-      let damping = parseFloat(dampSlider.value);
-      let elapsedTime = 0;
-      let lastFrameTime = performance.now();
-      let previewResizePaused = false;
-      let renderFrameId = 0;
-
-      let hoverX = null;
-      let hoverY = null;
-      let isHoveringGraph = false;
-
-      let isTransitioning = false;
-      let transitionStart = 0;
-      const TRANSITION_DURATION = 1150;
-      let transitionStartRect = null;
-
-      function updateSliderFill(slider) {
-        const min = parseFloat(slider.min);
-        const max = parseFloat(slider.max);
-        const val = parseFloat(slider.value);
-        const pct = ((val - min) / (max - min)) * 100;
-        slider.style.background = `linear-gradient(90deg, #b69b72 ${pct}%, rgba(182, 155, 114, 0.18) ${pct}%)`;
-      }
-
-      updateSliderFill(freqSlider);
-      updateSliderFill(dampSlider);
-
-      freqSlider.addEventListener('input', () => {
-        frequency = parseFloat(freqSlider.value);
-        freqVal.textContent = frequency.toFixed(1) + 'x';
         updateSliderFill(freqSlider);
-      });
-
-      dampSlider.addEventListener('input', () => {
-        damping = parseFloat(dampSlider.value);
-        dampVal.textContent = damping.toFixed(2);
         updateSliderFill(dampSlider);
-      });
 
-      function resizeCanvas() {
-        vw = window.innerWidth;
-        vh = window.innerHeight;
-        dpr = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.width = Math.floor(vw * dpr);
-        canvas.height = Math.floor(vh * dpr);
-        canvas.style.width = vw + 'px';
-        canvas.style.height = vh + 'px';
-      }
+        freqSlider.addEventListener("input", () => {
+          frequency = parseFloat(freqSlider.value);
+          freqVal.textContent = frequency.toFixed(1) + "x";
+          updateSliderFill(freqSlider);
+        });
 
-      window.addEventListener('resize', resizeCanvas);
-      resizeCanvas();
+        dampSlider.addEventListener("input", () => {
+          damping = parseFloat(dampSlider.value);
+          dampVal.textContent = damping.toFixed(2);
+          updateSliderFill(dampSlider);
+        });
 
-      graphSection.addEventListener('mousemove', (e) => {
-        if (isTransitioning || controlPanel.contains(e.target)) {
+        function resizeCanvas() {
+          vw = window.innerWidth;
+          vh = window.innerHeight;
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.floor(vw * dpr);
+          canvas.height = Math.floor(vh * dpr);
+          canvas.style.width = vw + "px";
+          canvas.style.height = vh + "px";
+        }
+
+        window.addEventListener("resize", resizeCanvas);
+        resizeCanvas();
+
+        graphSection.addEventListener("mousemove", (e) => {
+          if (isTransitioning || controlPanel.contains(e.target)) {
+            isHoveringGraph = false;
+            return;
+          }
+          hoverX = e.clientX;
+          hoverY = e.clientY;
+          isHoveringGraph = true;
+        });
+
+        graphSection.addEventListener("mouseleave", () => {
           isHoveringGraph = false;
-          return;
+        });
+
+        controlPanel.addEventListener("mouseenter", () => {
+          isHoveringGraph = false;
+        });
+
+        function lerp(a, b, t) {
+          return a + (b - a) * t;
         }
-        hoverX = e.clientX;
-        hoverY = e.clientY;
-        isHoveringGraph = true;
-      });
-
-      graphSection.addEventListener('mouseleave', () => {
-        isHoveringGraph = false;
-      });
-
-      controlPanel.addEventListener('mouseenter', () => {
-        isHoveringGraph = false;
-      });
-
-      function lerp(a, b, t) { return a + (b - a) * t; }
-      function easeInOutCubic(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
-      function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
-
-      function formatCoord(n) {
-        if (Math.abs(n) < 1e-4) return '0';
-        const r = Math.round(n * 100) / 100;
-        return Number.isInteger(r) ? String(r) : r.toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
-      }
-
-      function evalWave1(localX, regionW, regionH, t) {
-        const normX = (localX / regionW) * 3.4 * Math.PI - 1.15 * Math.PI;
-        const amp = (regionH * 0.17) * Math.exp(-damping * Math.max(0, normX + 1.0));
-        const wave = Math.sin(normX * frequency - t * 0.68) * amp;
-        const modulation = Math.sin(normX * 0.35 + t * 0.14) * (regionH * 0.028);
-        return wave + modulation;
-      }
-
-      function evalWave2(localX, regionW, regionH, t) {
-        const normX = (localX / regionW) * 3.1 * Math.PI - 0.95 * Math.PI;
-        const amp = (regionH * 0.13) * Math.exp(-damping * 0.5 * Math.max(0, normX + 0.5));
-        const wave = Math.cos(normX * frequency * 1.15 - t * 0.46 + 1.2) * amp;
-        const modulation = Math.cos(normX * 0.5 + t * 0.2) * (regionH * 0.022);
-        return wave + modulation;
-      }
-
-      function render(now) {
-        const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
-        lastFrameTime = now;
-
-        elapsedTime += dt * 0.85;
-        if (!isTransitioning) {
-          timeCounter.textContent = `t = ${elapsedTime.toFixed(1)}s`;
+        function easeInOutCubic(t) {
+          return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        }
+        function easeOutCubic(t) {
+          return 1 - Math.pow(1 - t, 3);
         }
 
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.clearRect(0, 0, vw, vh);
-
-        const baseRect = isTransitioning ? transitionStartRect : graphSection.getBoundingClientRect();
-
-        let rawP = 0;
-        let easeP = 0;
-        if (isTransitioning) {
-          rawP = Math.min(1, (now - transitionStart) / TRANSITION_DURATION);
-          easeP = easeInOutCubic(rawP);
+        function formatCoord(n) {
+          if (Math.abs(n) < 1e-4) return "0";
+          const r = Math.round(n * 100) / 100;
+          return Number.isInteger(r)
+            ? String(r)
+            : r.toFixed(2).replace(/0+$/, "").replace(/\.$/, "");
         }
 
-        const clipLeft   = lerp(baseRect.left, 0, easeP);
-        const clipTop    = lerp(baseRect.top, 0, easeP);
-        const clipRight  = lerp(baseRect.right, vw, easeP);
-        const clipBottom = lerp(baseRect.bottom, vh, easeP);
-        const clipW = Math.max(1, clipRight - clipLeft);
-        const clipH = Math.max(1, clipBottom - clipTop);
-
-        const startOriginX = baseRect.left + baseRect.width * 0.46;
-        const startOriginY = baseRect.top + baseRect.height * 0.47;
-        const ox = lerp(startOriginX, vw * 0.5, easeP);
-        const oy = lerp(startOriginY, vh * 0.5, easeP);
-
-        const zoom = lerp(48, 56, easeP);
-        const majorStep = 2;
-        const minorStep = majorStep / 5;
-        const majorPx = majorStep * zoom;
-        const minorPx = minorStep * zoom;
-
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(clipLeft, clipTop, clipW, clipH);
-        ctx.clip();
-
-        const glowGrad = ctx.createRadialGradient(ox, oy, 10, ox, oy, Math.max(clipW, clipH) * 0.62);
-        glowGrad.addColorStop(0, `rgba(182, 155, 114, ${lerp(0.065, 0.04, easeP)})`);
-        glowGrad.addColorStop(1, 'rgba(182, 155, 114, 0)');
-        ctx.fillStyle = glowGrad;
-        ctx.fillRect(clipLeft, clipTop, clipW, clipH);
-
-        const minorAlpha = lerp(0.025, 0.045, easeP);
-        ctx.lineWidth = 1;
-        ctx.strokeStyle = `rgba(182, 155, 114, ${minorAlpha})`;
-        ctx.beginPath();
-        const startMinX = Math.floor((clipLeft - ox) / minorPx) * minorPx + ox;
-        for (let x = startMinX; x <= clipRight; x += minorPx) {
-          const sx = Math.round(x) + 0.5;
-          ctx.moveTo(sx, clipTop);
-          ctx.lineTo(sx, clipBottom);
+        function evalWave1(localX, regionW, regionH, t) {
+          const normX = (localX / regionW) * 3.4 * Math.PI - 1.15 * Math.PI;
+          const amp =
+            regionH * 0.17 * Math.exp(-damping * Math.max(0, normX + 1.0));
+          const wave = Math.sin(normX * frequency - t * 0.68) * amp;
+          const modulation =
+            Math.sin(normX * 0.35 + t * 0.14) * (regionH * 0.028);
+          return wave + modulation;
         }
-        const startMinY = Math.floor((clipTop - oy) / minorPx) * minorPx + oy;
-        for (let y = startMinY; y <= clipBottom; y += minorPx) {
-          const sy = Math.round(y) + 0.5;
-          ctx.moveTo(clipLeft, sy);
-          ctx.lineTo(clipRight, sy);
+
+        function evalWave2(localX, regionW, regionH, t) {
+          const normX = (localX / regionW) * 3.1 * Math.PI - 0.95 * Math.PI;
+          const amp =
+            regionH *
+            0.13 *
+            Math.exp(-damping * 0.5 * Math.max(0, normX + 0.5));
+          const wave =
+            Math.cos(normX * frequency * 1.15 - t * 0.46 + 1.2) * amp;
+          const modulation =
+            Math.cos(normX * 0.5 + t * 0.2) * (regionH * 0.022);
+          return wave + modulation;
         }
-        ctx.stroke();
 
-        const majorAlpha = lerp(0.075, 0.105, easeP);
-        ctx.strokeStyle = `rgba(182, 155, 114, ${majorAlpha})`;
-        ctx.beginPath();
-        const startMajX = Math.floor((clipLeft - ox) / majorPx) * majorPx + ox;
-        for (let x = startMajX; x <= clipRight; x += majorPx) {
-          const sx = Math.round(x) + 0.5;
-          ctx.moveTo(sx, clipTop);
-          ctx.lineTo(sx, clipBottom);
-        }
-        const startMajY = Math.floor((clipTop - oy) / majorPx) * majorPx + oy;
-        for (let y = startMajY; y <= clipBottom; y += majorPx) {
-          const sy = Math.round(y) + 0.5;
-          ctx.moveTo(clipLeft, sy);
-          ctx.lineTo(clipRight, sy);
-        }
-        ctx.stroke();
+        function render(now) {
+          const dt = Math.min(
+            0.05,
+            Math.max(0.001, (now - lastFrameTime) / 1000),
+          );
+          lastFrameTime = now;
 
-        const axisAlpha = lerp(0.20, 0.42, easeP);
-        ctx.strokeStyle = `rgba(198, 175, 138, ${axisAlpha})`;
-        ctx.lineWidth = lerp(1.0, 1.25, easeP);
-        ctx.beginPath();
-        ctx.moveTo(clipLeft, oy);
-        ctx.lineTo(clipRight, oy);
-        ctx.moveTo(ox, clipTop);
-        ctx.lineTo(ox, clipBottom);
-        ctx.stroke();
-
-        if (easeP > 0.2) {
-          const tickOpacity = Math.min(1, (easeP - 0.2) / 0.72) * 0.72;
-          ctx.save();
-          ctx.font = '500 10.5px "JetBrains Mono", monospace';
-          ctx.fillStyle = `rgba(176, 156, 126, ${tickOpacity})`;
-
-          const xMinWorld = (clipLeft - ox) / zoom;
-          const xMaxWorld = (clipRight - ox) / zoom;
-          const yMinWorld = -(clipBottom - oy) / zoom;
-          const yMaxWorld = -(clipTop - oy) / zoom;
-
-          const labelY = Math.min(Math.max(oy + 14, 72), vh - 12);
-          const labelX = Math.min(Math.max(ox - 8, 28), vw - 16);
-
-          ctx.textAlign = 'center';
-          for (let wx = Math.floor(xMinWorld / majorStep) * majorStep; wx <= xMaxWorld; wx += majorStep) {
-            if (Math.abs(wx) < 1e-4) continue;
-            const sx = ox + wx * zoom;
-            if (sx > 14 && sx < vw - 14) ctx.fillText(String(Math.round(wx)), sx, labelY);
+          elapsedTime += dt * 0.85;
+          if (!isTransitioning) {
+            timeCounter.textContent = `t = ${elapsedTime.toFixed(1)}s`;
           }
 
-          ctx.textAlign = 'right';
-          for (let wy = Math.floor(yMinWorld / majorStep) * majorStep; wy <= yMaxWorld; wy += majorStep) {
-            if (Math.abs(wy) < 1e-4) continue;
-            const sy = oy - wy * zoom;
-            if (sy > 70 && sy < vh - 14) ctx.fillText(String(Math.round(wy)), labelX, sy + 3.5);
-          }
-          ctx.restore();
-        }
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, vw, vh);
 
-        const waveFade = isTransitioning ? Math.max(0, 1 - easeOutCubic(Math.min(1, rawP * 1.18))) : 1;
-        if (waveFade > 0.002) {
-          ctx.save();
-          ctx.beginPath();
-          ctx.strokeStyle = `rgba(182, 155, 114, ${0.44 * waveFade})`;
-          ctx.lineWidth = 1.6;
-          ctx.shadowColor = `rgba(182, 155, 114, ${0.45 * waveFade})`;
-          ctx.shadowBlur = 10;
-          for (let lx = 0; lx <= clipW; lx += 2) {
-            const x = clipLeft + lx;
-            const y = oy + 16 + evalWave2(lx, clipW, clipH, elapsedTime);
-            if (lx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          const baseRect = isTransitioning
+            ? transitionStartRect
+            : graphSection.getBoundingClientRect();
+
+          let rawP = 0;
+          let easeP = 0;
+          if (isTransitioning) {
+            rawP = Math.min(1, (now - transitionStart) / TRANSITION_DURATION);
+            easeP = easeInOutCubic(rawP);
           }
-          ctx.stroke();
-          ctx.restore();
+
+          const clipLeft = lerp(baseRect.left, 0, easeP);
+          const clipTop = lerp(baseRect.top, 0, easeP);
+          const clipRight = lerp(baseRect.right, vw, easeP);
+          const clipBottom = lerp(baseRect.bottom, vh, easeP);
+          const clipW = Math.max(1, clipRight - clipLeft);
+          const clipH = Math.max(1, clipBottom - clipTop);
+
+          const startOriginX = baseRect.left + baseRect.width * 0.46;
+          const startOriginY = baseRect.top + baseRect.height * 0.47;
+          const ox = lerp(startOriginX, vw * 0.5, easeP);
+          const oy = lerp(startOriginY, vh * 0.5, easeP);
+
+          const zoom = lerp(48, 56, easeP);
+          const majorStep = 2;
+          const minorStep = majorStep / 5;
+          const majorPx = majorStep * zoom;
+          const minorPx = minorStep * zoom;
 
           ctx.save();
           ctx.beginPath();
-          ctx.strokeStyle = `rgba(236, 231, 223, ${0.88 * waveFade})`;
-          ctx.lineWidth = 2.1;
-          ctx.shadowColor = `rgba(198, 175, 138, ${0.58 * waveFade})`;
-          ctx.shadowBlur = 14;
-          for (let lx = 0; lx <= clipW; lx += 2) {
-            const x = clipLeft + lx;
-            const y = oy - 6 + evalWave1(lx, clipW, clipH, elapsedTime);
-            if (lx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          ctx.rect(clipLeft, clipTop, clipW, clipH);
+          ctx.clip();
+
+          const glowGrad = ctx.createRadialGradient(
+            ox,
+            oy,
+            10,
+            ox,
+            oy,
+            Math.max(clipW, clipH) * 0.62,
+          );
+          glowGrad.addColorStop(
+            0,
+            `rgba(182, 155, 114, ${lerp(0.065, 0.04, easeP)})`,
+          );
+          glowGrad.addColorStop(1, "rgba(182, 155, 114, 0)");
+          ctx.fillStyle = glowGrad;
+          ctx.fillRect(clipLeft, clipTop, clipW, clipH);
+
+          const minorAlpha = lerp(0.025, 0.045, easeP);
+          ctx.lineWidth = 1;
+          ctx.strokeStyle = `rgba(182, 155, 114, ${minorAlpha})`;
+          ctx.beginPath();
+          const startMinX =
+            Math.floor((clipLeft - ox) / minorPx) * minorPx + ox;
+          for (let x = startMinX; x <= clipRight; x += minorPx) {
+            const sx = Math.round(x) + 0.5;
+            ctx.moveTo(sx, clipTop);
+            ctx.lineTo(sx, clipBottom);
+          }
+          const startMinY = Math.floor((clipTop - oy) / minorPx) * minorPx + oy;
+          for (let y = startMinY; y <= clipBottom; y += minorPx) {
+            const sy = Math.round(y) + 0.5;
+            ctx.moveTo(clipLeft, sy);
+            ctx.lineTo(clipRight, sy);
           }
           ctx.stroke();
-          ctx.restore();
-        }
 
-        if (isHoveringGraph && !isTransitioning && hoverX !== null) {
-          const localX = hoverX - clipLeft;
-          if (localX >= 0 && localX <= clipW) {
-            const curveY = oy - 6 + evalWave1(localX, clipW, clipH, elapsedTime);
+          const majorAlpha = lerp(0.075, 0.105, easeP);
+          ctx.strokeStyle = `rgba(182, 155, 114, ${majorAlpha})`;
+          ctx.beginPath();
+          const startMajX =
+            Math.floor((clipLeft - ox) / majorPx) * majorPx + ox;
+          for (let x = startMajX; x <= clipRight; x += majorPx) {
+            const sx = Math.round(x) + 0.5;
+            ctx.moveTo(sx, clipTop);
+            ctx.lineTo(sx, clipBottom);
+          }
+          const startMajY = Math.floor((clipTop - oy) / majorPx) * majorPx + oy;
+          for (let y = startMajY; y <= clipBottom; y += majorPx) {
+            const sy = Math.round(y) + 0.5;
+            ctx.moveTo(clipLeft, sy);
+            ctx.lineTo(clipRight, sy);
+          }
+          ctx.stroke();
+
+          const axisAlpha = lerp(0.2, 0.42, easeP);
+          ctx.strokeStyle = `rgba(198, 175, 138, ${axisAlpha})`;
+          ctx.lineWidth = lerp(1.0, 1.25, easeP);
+          ctx.beginPath();
+          ctx.moveTo(clipLeft, oy);
+          ctx.lineTo(clipRight, oy);
+          ctx.moveTo(ox, clipTop);
+          ctx.lineTo(ox, clipBottom);
+          ctx.stroke();
+
+          if (easeP > 0.2) {
+            const tickOpacity = Math.min(1, (easeP - 0.2) / 0.72) * 0.72;
             ctx.save();
-            ctx.strokeStyle = 'rgba(182, 155, 114, 0.14)';
-            ctx.lineWidth = 1;
-            ctx.setLineDash([4, 4]);
+            ctx.font = '500 10.5px "JetBrains Mono", monospace';
+            ctx.fillStyle = `rgba(176, 156, 126, ${tickOpacity})`;
+
+            const xMinWorld = (clipLeft - ox) / zoom;
+            const xMaxWorld = (clipRight - ox) / zoom;
+            const yMinWorld = -(clipBottom - oy) / zoom;
+            const yMaxWorld = -(clipTop - oy) / zoom;
+
+            const labelY = Math.min(Math.max(oy + 14, 72), vh - 12);
+            const labelX = Math.min(Math.max(ox - 8, 28), vw - 16);
+
+            ctx.textAlign = "center";
+            for (
+              let wx = Math.floor(xMinWorld / majorStep) * majorStep;
+              wx <= xMaxWorld;
+              wx += majorStep
+            ) {
+              if (Math.abs(wx) < 1e-4) continue;
+              const sx = ox + wx * zoom;
+              if (sx > 14 && sx < vw - 14)
+                ctx.fillText(String(Math.round(wx)), sx, labelY);
+            }
+
+            ctx.textAlign = "right";
+            for (
+              let wy = Math.floor(yMinWorld / majorStep) * majorStep;
+              wy <= yMaxWorld;
+              wy += majorStep
+            ) {
+              if (Math.abs(wy) < 1e-4) continue;
+              const sy = oy - wy * zoom;
+              if (sy > 70 && sy < vh - 14)
+                ctx.fillText(String(Math.round(wy)), labelX, sy + 3.5);
+            }
+            ctx.restore();
+          }
+
+          const waveFade = isTransitioning
+            ? Math.max(0, 1 - easeOutCubic(Math.min(1, rawP * 1.18)))
+            : 1;
+          if (waveFade > 0.002) {
+            ctx.save();
             ctx.beginPath();
-            ctx.moveTo(hoverX, clipTop);
-            ctx.lineTo(hoverX, clipBottom);
-            ctx.moveTo(clipLeft, curveY);
-            ctx.lineTo(clipRight, curveY);
+            ctx.strokeStyle = `rgba(182, 155, 114, ${0.44 * waveFade})`;
+            ctx.lineWidth = 1.6;
+            ctx.shadowColor = `rgba(182, 155, 114, ${0.45 * waveFade})`;
+            ctx.shadowBlur = 10;
+            for (let lx = 0; lx <= clipW; lx += 2) {
+              const x = clipLeft + lx;
+              const y = oy + 16 + evalWave2(lx, clipW, clipH, elapsedTime);
+              if (lx === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            }
             ctx.stroke();
             ctx.restore();
 
             ctx.save();
-            ctx.shadowColor = '#b69b72';
-            ctx.shadowBlur = 12;
-            ctx.fillStyle = '#ece7df';
-            ctx.strokeStyle = '#b69b72';
-            ctx.lineWidth = 2;
             ctx.beginPath();
-            ctx.arc(hoverX, curveY, 4.5, 0, Math.PI * 2);
-            ctx.fill();
+            ctx.strokeStyle = `rgba(236, 231, 223, ${0.88 * waveFade})`;
+            ctx.lineWidth = 2.1;
+            ctx.shadowColor = `rgba(198, 175, 138, ${0.58 * waveFade})`;
+            ctx.shadowBlur = 14;
+            for (let lx = 0; lx <= clipW; lx += 2) {
+              const x = clipLeft + lx;
+              const y = oy - 6 + evalWave1(lx, clipW, clipH, elapsedTime);
+              if (lx === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            }
             ctx.stroke();
             ctx.restore();
-
-            const mathX = (hoverX - ox) / zoom;
-            const mathY = -(curveY - oy) / zoom;
-            const label = `(${formatCoord(mathX)}, ${formatCoord(mathY)})`;
-
-            ctx.save();
-            ctx.font = '500 11px "JetBrains Mono", monospace';
-            ctx.textBaseline = 'bottom';
-            const textW = ctx.measureText(label).width;
-            const labelXPos = (hoverX + 12 + textW > clipRight - 14) ? hoverX - textW - 12 : hoverX + 12;
-            const labelYPos = Math.max(clipTop + 22, curveY - 10);
-            ctx.fillStyle = '#ece7df';
-            ctx.shadowColor = 'rgba(12, 11, 13, 0.9)';
-            ctx.shadowBlur = 6;
-            ctx.fillText(label, labelXPos, labelYPos);
-            ctx.restore();
           }
+
+          if (isHoveringGraph && !isTransitioning && hoverX !== null) {
+            const localX = hoverX - clipLeft;
+            if (localX >= 0 && localX <= clipW) {
+              const curveY =
+                oy - 6 + evalWave1(localX, clipW, clipH, elapsedTime);
+              ctx.save();
+              ctx.strokeStyle = "rgba(182, 155, 114, 0.14)";
+              ctx.lineWidth = 1;
+              ctx.setLineDash([4, 4]);
+              ctx.beginPath();
+              ctx.moveTo(hoverX, clipTop);
+              ctx.lineTo(hoverX, clipBottom);
+              ctx.moveTo(clipLeft, curveY);
+              ctx.lineTo(clipRight, curveY);
+              ctx.stroke();
+              ctx.restore();
+
+              ctx.save();
+              ctx.shadowColor = "#b69b72";
+              ctx.shadowBlur = 12;
+              ctx.fillStyle = "#ece7df";
+              ctx.strokeStyle = "#b69b72";
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.arc(hoverX, curveY, 4.5, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+              ctx.restore();
+
+              const mathX = (hoverX - ox) / zoom;
+              const mathY = -(curveY - oy) / zoom;
+              const label = `(${formatCoord(mathX)}, ${formatCoord(mathY)})`;
+
+              ctx.save();
+              ctx.font = '500 11px "JetBrains Mono", monospace';
+              ctx.textBaseline = "bottom";
+              const textW = ctx.measureText(label).width;
+              const labelXPos =
+                hoverX + 12 + textW > clipRight - 14
+                  ? hoverX - textW - 12
+                  : hoverX + 12;
+              const labelYPos = Math.max(clipTop + 22, curveY - 10);
+              ctx.fillStyle = "#ece7df";
+              ctx.shadowColor = "rgba(12, 11, 13, 0.9)";
+              ctx.shadowBlur = 6;
+              ctx.fillText(label, labelXPos, labelYPos);
+              ctx.restore();
+            }
+          }
+
+          ctx.restore();
+          if (!previewResizePaused)
+            renderFrameId = requestAnimationFrame(render);
         }
 
-        ctx.restore();
-        if (!previewResizePaused) renderFrameId = requestAnimationFrame(render);
-      }
+        window.addEventListener("message", (event) => {
+          if (
+            event.source !== window.parent ||
+            event.data?.type !== "just-preview-resize"
+          )
+            return;
+          const shouldPause = event.data.resizing === true;
+          if (shouldPause === previewResizePaused) return;
+          previewResizePaused = shouldPause;
+          if (shouldPause) {
+            cancelAnimationFrame(renderFrameId);
+          } else {
+            lastFrameTime = performance.now();
+            renderFrameId = requestAnimationFrame(render);
+          }
+        });
 
-      window.addEventListener('message', (event) => {
-        if (event.source !== window.parent || event.data?.type !== 'just-preview-resize') return;
-        const shouldPause = event.data.resizing === true;
-        if (shouldPause === previewResizePaused) return;
-        previewResizePaused = shouldPause;
-        if (shouldPause) {
-          cancelAnimationFrame(renderFrameId);
-        } else {
-          lastFrameTime = performance.now();
-          renderFrameId = requestAnimationFrame(render);
+        renderFrameId = requestAnimationFrame(render);
+
+        function startTransition(e) {
+          e.preventDefault();
+          if (isTransitioning) return;
+
+          transitionStartRect = graphSection.getBoundingClientRect();
+          isHoveringGraph = false;
+          isTransitioning = true;
+          transitionStart = performance.now();
+          document.body.classList.add("transitioning");
+
+          setTimeout(() => {
+            window.location.href = "NOESIS_graph.html";
+          }, TRANSITION_DURATION + 90);
         }
-      });
 
-      renderFrameId = requestAnimationFrame(render);
-
-      function startTransition(e) {
-        e.preventDefault();
-        if (isTransitioning) return;
-
-        transitionStartRect = graphSection.getBoundingClientRect();
-        isHoveringGraph = false;
-        isTransitioning = true;
-        transitionStart = performance.now();
-        document.body.classList.add('transitioning');
-
-        setTimeout(() => {
-          window.location.href = 'NOESIS_graph.html';
-        }, TRANSITION_DURATION + 90);
-      }
-
-      launchTriggers.forEach(el => el.addEventListener('click', startTransition));
-    })();
-  </script>
-</body>
+        launchTriggers.forEach((el) =>
+          el.addEventListener("click", startTransition),
+        );
+      })();
+    </script>
+  </body>
 </html>

@@ -1,1039 +1,1321 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en" data-theme="premium">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NOESIS compile</title>
-  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NOESIS compile</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
 
-  <style>
-    :root {
-      --bg: #0c0b0d;
-      --bg-grad: radial-gradient(ellipse 74% 62% at 52% 46%, #1b1714 0%, #121012 52%, #0c0b0d 88%);
-      --surface: rgba(20, 19, 23, 0.72);
-      --gold: #b69b72;
-      --gold-bright: #d4bc94;
-      --gold-dim: rgba(182, 155, 114, 0.22);
-      --soft-chalk: #ece7df;
-      --muted-sand: #9a9082;
-      --text-muted: rgba(154, 144, 130, 0.62);
-      --border-subtle: rgba(182, 155, 114, 0.14);
-      --border-strong: rgba(182, 155, 114, 0.30);
-      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
-      --font-mono: 'JetBrains Mono', "SF Mono", ui-monospace, monospace;
-      --ease-silk: cubic-bezier(0.22, 1, 0.36, 1);
-      --exit-transition-duration: 0.65s;
-    }
+    <style>
+      :root {
+        --bg: #0c0b0d;
+        --bg-grad: radial-gradient(
+          ellipse 74% 62% at 52% 46%,
+          #1b1714 0%,
+          #121012 52%,
+          #0c0b0d 88%
+        );
+        --surface: rgba(20, 19, 23, 0.72);
+        --gold: #b69b72;
+        --gold-bright: #d4bc94;
+        --gold-dim: rgba(182, 155, 114, 0.22);
+        --soft-chalk: #ece7df;
+        --muted-sand: #9a9082;
+        --text-muted: rgba(154, 144, 130, 0.62);
+        --border-subtle: rgba(182, 155, 114, 0.14);
+        --border-strong: rgba(182, 155, 114, 0.3);
+        --font-sans:
+          "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display",
+          sans-serif;
+        --font-mono: "JetBrains Mono", "SF Mono", ui-monospace, monospace;
+        --ease-silk: cubic-bezier(0.22, 1, 0.36, 1);
+        --exit-transition-duration: 0.65s;
+      }
 
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
 
-    html, body {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background-color: var(--bg);
-      background-image: var(--bg-grad);
-      color: var(--soft-chalk);
-      font-family: var(--font-sans);
-      -webkit-font-smoothing: antialiased;
-    }
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background-color: var(--bg);
+        background-image: var(--bg-grad);
+        color: var(--soft-chalk);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+      }
 
-    /* Blacking-in / Blacking-out veil for entering and exiting the website */
-    .entry-veil {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      pointer-events: none;
-      opacity: 1;
-      background: #000000;
-      transition: opacity 0.95s var(--ease-silk), visibility 0.95s var(--ease-silk);
-    }
+      /* Blacking-in / Blacking-out veil for entering and exiting the website */
+      .entry-veil {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        pointer-events: none;
+        opacity: 1;
+        background: #000000;
+        transition:
+          opacity 0.95s var(--ease-silk),
+          visibility 0.95s var(--ease-silk);
+      }
 
-    body.entered .entry-veil,
-    body.instant-entry .entry-veil {
-      opacity: 0;
-      visibility: hidden;
-    }
+      body.entered .entry-veil,
+      body.instant-entry .entry-veil {
+        opacity: 0;
+        visibility: hidden;
+      }
 
-    body.transitioning .entry-veil {
-      opacity: 1;
-      visibility: visible;
-      pointer-events: all;
-      transition: opacity var(--exit-transition-duration) var(--ease-silk),
-                  visibility var(--exit-transition-duration) var(--ease-silk);
-    }
+      body.transitioning .entry-veil {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: all;
+        transition:
+          opacity var(--exit-transition-duration) var(--ease-silk),
+          visibility var(--exit-transition-duration) var(--ease-silk);
+      }
 
-    /* Warm center glow */
-    .ambient-glow {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      opacity: 1;
-      background:
-        radial-gradient(ellipse 70% 60% at 54% 48%, rgba(182, 155, 114, 0.14), transparent 68%),
-        radial-gradient(circle at 66% 48%, rgba(212, 188, 148, 0.095), transparent 56%),
-        radial-gradient(circle at 24% 52%, rgba(182, 155, 114, 0.04), transparent 50%);
-      animation: glowEnterFade 2.6s var(--ease-silk) forwards;
-      transition: opacity 1.15s var(--ease-silk);
-    }
+      /* Warm center glow */
+      .ambient-glow {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        opacity: 1;
+        background:
+          radial-gradient(
+            ellipse 70% 60% at 54% 48%,
+            rgba(182, 155, 114, 0.14),
+            transparent 68%
+          ),
+          radial-gradient(
+            circle at 66% 48%,
+            rgba(212, 188, 148, 0.095),
+            transparent 56%
+          ),
+          radial-gradient(
+            circle at 24% 52%,
+            rgba(182, 155, 114, 0.04),
+            transparent 50%
+          );
+        animation: glowEnterFade 2.6s var(--ease-silk) forwards;
+        transition: opacity 1.15s var(--ease-silk);
+      }
 
-    /* Noticeable dotted drafting backdrop */
-    .bg-detail {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      background-image:
-        radial-gradient(circle, rgba(182, 155, 114, 0.16) 1.1px, transparent 1.1px),
-        radial-gradient(circle, rgba(212, 188, 148, 0.085) 0.9px, transparent 0.9px);
-      background-size: 100px 100px, 20px 20px;
-      background-position: 0 0, 0 0;
-      -webkit-mask-image: radial-gradient(ellipse 78% 72% at 56% 50%, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.42) 64%, transparent 96%);
-      mask-image: radial-gradient(ellipse 78% 72% at 56% 50%, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.42) 64%, transparent 96%);
-      transition: opacity 1.15s var(--ease-silk);
-    }
+      /* Noticeable dotted drafting backdrop */
+      .bg-detail {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        background-image:
+          radial-gradient(
+            circle,
+            rgba(182, 155, 114, 0.16) 1.1px,
+            transparent 1.1px
+          ),
+          radial-gradient(
+            circle,
+            rgba(212, 188, 148, 0.085) 0.9px,
+            transparent 0.9px
+          );
+        background-size:
+          100px 100px,
+          20px 20px;
+        background-position:
+          0 0,
+          0 0;
+        -webkit-mask-image: radial-gradient(
+          ellipse 78% 72% at 56% 50%,
+          rgba(0, 0, 0, 0.85) 0%,
+          rgba(0, 0, 0, 0.42) 64%,
+          transparent 96%
+        );
+        mask-image: radial-gradient(
+          ellipse 78% 72% at 56% 50%,
+          rgba(0, 0, 0, 0.85) 0%,
+          rgba(0, 0, 0, 0.42) 64%,
+          transparent 96%
+        );
+        transition: opacity 1.15s var(--ease-silk);
+      }
 
-    @keyframes glowEnterFade {
-      0% { opacity: 1; transform: scale(1.04); }
-      100% { opacity: 0.52; transform: scale(1); }
-    }
+      @keyframes glowEnterFade {
+        0% {
+          opacity: 1;
+          transform: scale(1.04);
+        }
+        100% {
+          opacity: 0.52;
+          transform: scale(1);
+        }
+      }
 
-    body.transitioning .ambient-glow,
-    body.transitioning .bg-detail {
-      animation: none;
-      opacity: 0;
-      transition-duration: var(--exit-transition-duration);
-    }
+      body.transitioning .ambient-glow,
+      body.transitioning .bg-detail {
+        animation: none;
+        opacity: 0;
+        transition-duration: var(--exit-transition-duration);
+      }
 
-    #pipelineCanvas {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      display: block;
-      z-index: 1;
-      pointer-events: none;
-    }
+      #pipelineCanvas {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
+        display: block;
+        z-index: 1;
+        pointer-events: none;
+      }
 
-    .app-shell {
-      position: relative;
-      z-index: 2;
-      width: 100vw;
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      opacity: 0;
-      transform: scale(1.015);
-      transform-origin: center center;
-      transition: opacity 0.95s var(--ease-silk),
-                  transform 0.95s var(--ease-silk);
-    }
+      .app-shell {
+        position: relative;
+        z-index: 2;
+        width: 100vw;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        opacity: 0;
+        transform: scale(1.015);
+        transform-origin: center center;
+        transition:
+          opacity 0.95s var(--ease-silk),
+          transform 0.95s var(--ease-silk);
+      }
 
-    body.entered .app-shell,
-    body.instant-entry .app-shell {
-      opacity: 1;
-      transform: scale(1);
-    }
+      body.entered .app-shell,
+      body.instant-entry .app-shell {
+        opacity: 1;
+        transform: scale(1);
+      }
 
-    body.instant-entry .app-shell {
-      transition: none;
-    }
+      body.instant-entry .app-shell {
+        transition: none;
+      }
 
-    /* Top Navigation Bar */
-    .top-nav {
-      height: 76px;
-      padding: 0 44px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid var(--border-subtle);
-      background: rgba(12, 11, 13, 0.45);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      flex-shrink: 0;
-      transition: opacity 0.55s var(--ease-silk), transform 0.55s var(--ease-silk);
-    }
-
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 20px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      color: var(--soft-chalk);
-    }
-
-    .brand-word {
-      display: inline-flex;
-      align-items: baseline;
-      gap: 5px;
-    }
-
-    .brand .accent-word {
-      color: var(--gold);
-      font-weight: 700;
-    }
-
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 30px;
-    }
-
-    .nav-link {
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--muted-sand);
-      text-decoration: none;
-      transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .nav-link:hover {
-      color: var(--soft-chalk);
-    }
-
-    .nav-link.console {
-      padding: 7px 15px;
-      border-radius: 7px;
-      border: 1px solid var(--border-strong);
-      background: rgba(182, 155, 114, 0.06);
-      color: var(--soft-chalk);
-    }
-
-    .nav-link.console:hover {
-      border-color: var(--gold);
-      background: rgba(182, 155, 114, 0.12);
-      box-shadow: 0 0 10px rgba(182, 155, 114, 0.08);
-    }
-
-    /* Main Split Content */
-    .main-content {
-      flex: 1;
-      min-height: 0;
-      display: grid;
-      grid-template-columns: 1fr 1.12fr;
-      position: relative;
-    }
-
-    /* Left Hero Column */
-    .hero-section {
-      padding: 48px 48px 48px 56px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: flex-start;
-      position: relative;
-      z-index: 3;
-      transition: opacity 0.55s var(--ease-silk), transform 0.55s var(--ease-silk);
-    }
-
-    .hero-title {
-      font-size: clamp(32px, 3.6vw, 48px);
-      font-weight: 800;
-      line-height: 1.14;
-      letter-spacing: -0.02em;
-      text-transform: uppercase;
-      color: var(--soft-chalk);
-      margin-bottom: 22px;
-    }
-
-    .hero-description {
-      font-size: 15.5px;
-      line-height: 1.65;
-      color: var(--muted-sand);
-      max-width: 460px;
-      margin-bottom: 38px;
-    }
-
-    .btn-start {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      gap: 11px;
-      padding: 14px 26px;
-      border-radius: 8px;
-      border: 1px solid rgba(182, 155, 114, 0.44);
-      background: linear-gradient(135deg, rgba(182, 155, 114, 0.12) 0%, rgba(182, 155, 114, 0.03) 100%);
-      color: var(--soft-chalk);
-      font-family: var(--font-sans);
-      font-size: 14px;
-      font-weight: 600;
-      letter-spacing: 0.01em;
-      text-decoration: none;
-      cursor: pointer;
-      box-shadow: 0 0 10px rgba(182, 155, 114, 0.05), inset 0 1px 0 rgba(236, 231, 223, 0.07);
-      transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, transform 0.22s ease;
-    }
-
-    .btn-start:hover {
-      border-color: var(--gold-bright);
-      background: linear-gradient(135deg, rgba(182, 155, 114, 0.20) 0%, rgba(182, 155, 114, 0.06) 100%);
-      box-shadow: 0 0 16px rgba(182, 155, 114, 0.10), inset 0 1px 0 rgba(236, 231, 223, 0.12);
-      transform: translateY(-1px);
-    }
-
-    .btn-start:active {
-      transform: translateY(1px);
-    }
-
-    .btn-arrow {
-      color: var(--gold-bright);
-      transition: transform 0.22s ease;
-    }
-
-    .btn-start:hover .btn-arrow {
-      transform: translateX(3px);
-    }
-
-    .platform-tag {
-      margin-top: 56px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-    }
-
-    /* Right Interactive Pipeline Area */
-    .pipeline-section {
-      position: relative;
-      border-left: 1px solid var(--border-subtle);
-      cursor: crosshair;
-      transition: border-color 0.5s ease;
-    }
-
-    .pipeline-section.pointer-hover {
-      cursor: pointer;
-    }
-
-    .pipeline-hud {
-      position: absolute;
-      top: 18px;
-      left: 20px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      pointer-events: none;
-      user-select: none;
-      transition: opacity 0.45s var(--ease-silk), transform 0.45s var(--ease-silk);
-    }
-
-    .hud-pill {
-      display: inline-flex;
-      align-items: center;
-      height: 26px;
-      padding: 0 10px;
-      border-radius: 7px;
-      border: 1px solid var(--gold-dim);
-      background: rgba(20, 19, 23, 0.64);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      font-family: var(--font-mono);
-      font-size: 10px;
-      font-weight: 600;
-      letter-spacing: 0.05em;
-      color: var(--muted-sand);
-    }
-
-    .hud-pill.ok {
-      color: var(--gold-bright);
-      border-color: var(--border-strong);
-    }
-
-    /* Control Panel in Bottom-Right Corner */
-    .control-panel {
-      position: absolute;
-      right: 26px;
-      bottom: 26px;
-      width: 232px;
-      padding: 15px 18px;
-      border-radius: 12px;
-      border: 1px solid var(--gold-dim);
-      background: rgba(20, 19, 23, 0.68);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36);
-      font-family: var(--font-mono);
-      font-size: 11px;
-      display: flex;
-      flex-direction: column;
-      gap: 13px;
-      z-index: 10;
-      user-select: none;
-      cursor: default;
-      transition: opacity 0.45s var(--ease-silk),
-                  transform 0.45s var(--ease-silk),
-                  border-color 0.25s ease;
-    }
-
-    .control-panel:hover {
-      border-color: rgba(182, 155, 114, 0.36);
-    }
-
-    .panel-title {
-      font-size: 9.5px;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      color: rgba(154, 144, 130, 0.68);
-      text-transform: uppercase;
-    }
-
-    .switch-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .opt-btn {
-      height: 30px;
-      border-radius: 7px;
-      border: 1px solid var(--gold-dim);
-      background: rgba(182, 155, 114, 0.05);
-      color: var(--muted-sand);
-      font-family: var(--font-mono);
-      font-size: 10.5px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .opt-btn:hover {
-      border-color: var(--gold);
-      color: var(--soft-chalk);
-    }
-
-    .opt-btn.active {
-      background: rgba(182, 155, 114, 0.14);
-      border-color: rgba(212, 188, 148, 0.52);
-      color: var(--gold-bright);
-    }
-
-    .control-row {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .control-label {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      color: var(--muted-sand);
-    }
-
-    .control-val {
-      color: var(--gold-bright);
-      font-weight: 600;
-    }
-
-    .control-slider {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 100%;
-      height: 3px;
-      border-radius: 99px;
-      background: rgba(182, 155, 114, 0.18);
-      outline: none;
-      cursor: pointer;
-    }
-
-    .control-slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      background: var(--gold);
-      border: 2px solid var(--bg);
-      box-shadow: 0 0 6px rgba(182, 155, 114, 0.22);
-      cursor: pointer;
-      transition: transform 0.15s ease, background 0.15s ease;
-    }
-
-    .control-slider::-webkit-slider-thumb:hover {
-      transform: scale(1.16);
-      background: var(--gold-bright);
-    }
-
-    .control-slider::-moz-range-thumb {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      background: var(--gold);
-      border: 2px solid var(--bg);
-      cursor: pointer;
-    }
-
-    .telemetry-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-top: 9px;
-      border-top: 1px solid rgba(182, 155, 114, 0.12);
-      font-size: 10.5px;
-      color: rgba(154, 144, 130, 0.78);
-    }
-
-    .telemetry-row strong {
-      color: var(--gold-bright);
-    }
-
-    /* Transition Out State */
-    body.transitioning .top-nav {
-      opacity: 0;
-      transform: translateY(-18px);
-      pointer-events: none;
-    }
-
-    body.transitioning .hero-section {
-      opacity: 0;
-      transform: translateX(-28px);
-      pointer-events: none;
-    }
-
-    body.transitioning .control-panel,
-    body.transitioning .pipeline-hud {
-      opacity: 0;
-      transform: translateY(16px) scale(0.97);
-      pointer-events: none;
-    }
-
-    body.transitioning .pipeline-section {
-      border-left-color: transparent;
-      cursor: default;
-    }
-
-    @media (max-width: 900px) {
+      /* Top Navigation Bar */
       .top-nav {
-        padding: 0 22px;
-        height: 64px;
+        height: 76px;
+        padding: 0 44px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--border-subtle);
+        background: rgba(12, 11, 13, 0.45);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        flex-shrink: 0;
+        transition:
+          opacity 0.55s var(--ease-silk),
+          transform 0.55s var(--ease-silk);
       }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 20px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: var(--soft-chalk);
+      }
+
+      .brand-word {
+        display: inline-flex;
+        align-items: baseline;
+        gap: 5px;
+      }
+
+      .brand .accent-word {
+        color: var(--gold);
+        font-weight: 700;
+      }
+
       .nav-links {
-        gap: 16px;
+        display: flex;
+        align-items: center;
+        gap: 30px;
       }
-      .nav-link:not(.console) {
-        display: none;
+
+      .nav-link {
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--muted-sand);
+        text-decoration: none;
+        transition:
+          color 0.2s ease,
+          border-color 0.2s ease,
+          background-color 0.2s ease,
+          box-shadow 0.2s ease;
       }
+
+      .nav-link:hover {
+        color: var(--soft-chalk);
+      }
+
+      .nav-link.console {
+        padding: 7px 15px;
+        border-radius: 7px;
+        border: 1px solid var(--border-strong);
+        background: rgba(182, 155, 114, 0.06);
+        color: var(--soft-chalk);
+      }
+
+      .nav-link.console:hover {
+        border-color: var(--gold);
+        background: rgba(182, 155, 114, 0.12);
+        box-shadow: 0 0 10px rgba(182, 155, 114, 0.08);
+      }
+
+      /* Main Split Content */
       .main-content {
-        grid-template-columns: 1fr;
-        grid-template-rows: auto 1fr;
+        flex: 1;
+        min-height: 0;
+        display: grid;
+        grid-template-columns: 1fr 1.12fr;
+        position: relative;
       }
+
+      /* Left Hero Column */
       .hero-section {
-        padding: 32px 24px 24px;
+        padding: 48px 48px 48px 56px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: flex-start;
+        position: relative;
+        z-index: 3;
+        transition:
+          opacity 0.55s var(--ease-silk),
+          transform 0.55s var(--ease-silk);
       }
+
+      .hero-title {
+        font-size: clamp(32px, 3.6vw, 48px);
+        font-weight: 800;
+        line-height: 1.14;
+        letter-spacing: -0.02em;
+        text-transform: uppercase;
+        color: var(--soft-chalk);
+        margin-bottom: 22px;
+      }
+
+      .hero-description {
+        font-size: 15.5px;
+        line-height: 1.65;
+        color: var(--muted-sand);
+        max-width: 460px;
+        margin-bottom: 38px;
+      }
+
+      .btn-start {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 11px;
+        padding: 14px 26px;
+        border-radius: 8px;
+        border: 1px solid rgba(182, 155, 114, 0.44);
+        background: linear-gradient(
+          135deg,
+          rgba(182, 155, 114, 0.12) 0%,
+          rgba(182, 155, 114, 0.03) 100%
+        );
+        color: var(--soft-chalk);
+        font-family: var(--font-sans);
+        font-size: 14px;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+        text-decoration: none;
+        cursor: pointer;
+        box-shadow:
+          0 0 10px rgba(182, 155, 114, 0.05),
+          inset 0 1px 0 rgba(236, 231, 223, 0.07);
+        transition:
+          background 0.25s ease,
+          border-color 0.25s ease,
+          box-shadow 0.25s ease,
+          transform 0.22s ease;
+      }
+
+      .btn-start:hover {
+        border-color: var(--gold-bright);
+        background: linear-gradient(
+          135deg,
+          rgba(182, 155, 114, 0.2) 0%,
+          rgba(182, 155, 114, 0.06) 100%
+        );
+        box-shadow:
+          0 0 16px rgba(182, 155, 114, 0.1),
+          inset 0 1px 0 rgba(236, 231, 223, 0.12);
+        transform: translateY(-1px);
+      }
+
+      .btn-start:active {
+        transform: translateY(1px);
+      }
+
+      .btn-arrow {
+        color: var(--gold-bright);
+        transition: transform 0.22s ease;
+      }
+
+      .btn-start:hover .btn-arrow {
+        transform: translateX(3px);
+      }
+
       .platform-tag {
-        margin-top: 24px;
+        margin-top: 56px;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--text-muted);
       }
+
+      /* Right Interactive Pipeline Area */
       .pipeline-section {
-        border-left: none;
-        border-top: 1px solid var(--border-subtle);
+        position: relative;
+        border-left: 1px solid var(--border-subtle);
+        cursor: crosshair;
+        transition: border-color 0.5s ease;
       }
+
+      .pipeline-section.pointer-hover {
+        cursor: pointer;
+      }
+
+      .pipeline-hud {
+        position: absolute;
+        top: 18px;
+        left: 20px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        pointer-events: none;
+        user-select: none;
+        transition:
+          opacity 0.45s var(--ease-silk),
+          transform 0.45s var(--ease-silk);
+      }
+
+      .hud-pill {
+        display: inline-flex;
+        align-items: center;
+        height: 26px;
+        padding: 0 10px;
+        border-radius: 7px;
+        border: 1px solid var(--gold-dim);
+        background: rgba(20, 19, 23, 0.64);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        font-family: var(--font-mono);
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        color: var(--muted-sand);
+      }
+
+      .hud-pill.ok {
+        color: var(--gold-bright);
+        border-color: var(--border-strong);
+      }
+
+      /* Control Panel in Bottom-Right Corner */
       .control-panel {
-        right: 16px;
-        bottom: 16px;
-        width: 212px;
+        position: absolute;
+        right: 26px;
+        bottom: 26px;
+        width: 232px;
+        padding: 15px 18px;
+        border-radius: 12px;
+        border: 1px solid var(--gold-dim);
+        background: rgba(20, 19, 23, 0.68);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36);
+        font-family: var(--font-mono);
+        font-size: 11px;
+        display: flex;
+        flex-direction: column;
+        gap: 13px;
+        z-index: 10;
+        user-select: none;
+        cursor: default;
+        transition:
+          opacity 0.45s var(--ease-silk),
+          transform 0.45s var(--ease-silk),
+          border-color 0.25s ease;
       }
-    }
-  </style>
-</head>
-<body>
 
-  <div class="entry-veil" id="entryVeil" aria-hidden="true"></div>
-  <div class="ambient-glow"></div>
-  <div class="bg-detail"></div>
-  <canvas id="pipelineCanvas"></canvas>
+      .control-panel:hover {
+        border-color: rgba(182, 155, 114, 0.36);
+      }
 
-  <div class="app-shell">
-    <header class="top-nav">
-      <div class="brand">
-        <div class="brand-word">
-          <span>NOESIS</span><span class="accent-word">compile</span>
-        </div>
-      </div>
-      <nav class="nav-links">
-        <a href="NOESIS_compile.html" class="nav-link launch-trigger">Lexer</a>
-        <a href="NOESIS_compile.html" class="nav-link launch-trigger">AST</a>
-        <a href="NOESIS_compile.html" class="nav-link launch-trigger">IR / Opt</a>
-        <a href="NOESIS_compile.html" class="nav-link launch-trigger">Workspace</a>
-        <a href="NOESIS_compile.html" class="nav-link console launch-trigger">Launch Studio</a>
-      </nav>
-    </header>
+      .panel-title {
+        font-size: 9.5px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        color: rgba(154, 144, 130, 0.68);
+        text-transform: uppercase;
+      }
 
-    <main class="main-content">
-      <section class="hero-section">
-        <h1 class="hero-title">
-          Compile Everything.<br />
-          Just What You Need.
-        </h1>
-        <p class="hero-description">
-          A curated compiler &amp; execution studio with live lexical analysis, interactive AST inspection, optimization passes, and WebAssembly target output.
-        </p>
-        <a href="NOESIS_compile.html" class="btn-start launch-trigger" id="startBtn">
-          <span>Initialize Compiler</span>
-          <span class="btn-arrow">&rarr;</span>
-        </a>
-        <div class="platform-tag">
-          NOESIS. Compiler Studio &amp; Execution Engine
-        </div>
-      </section>
+      .switch-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
 
-      <section class="pipeline-section" id="pipelineSection">
-        <div class="pipeline-hud">
-          <div class="hud-pill">LIVE PIPELINE</div>
-          <div class="hud-pill ok" id="hudStatus">0 ERRORS</div>
-        </div>
+      .opt-btn {
+        height: 30px;
+        border-radius: 7px;
+        border: 1px solid var(--gold-dim);
+        background: rgba(182, 155, 114, 0.05);
+        color: var(--muted-sand);
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
 
-        <div class="control-panel" id="controlPanel">
-          <div class="panel-title">Compiler Flags</div>
-          <div class="switch-row">
-            <button type="button" class="opt-btn" id="btnO0">-O0 DEBUG</button>
-            <button type="button" class="opt-btn active" id="btnO2">-O2 FAST</button>
+      .opt-btn:hover {
+        border-color: var(--gold);
+        color: var(--soft-chalk);
+      }
+
+      .opt-btn.active {
+        background: rgba(182, 155, 114, 0.14);
+        border-color: rgba(212, 188, 148, 0.52);
+        color: var(--gold-bright);
+      }
+
+      .control-row {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .control-label {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: var(--muted-sand);
+      }
+
+      .control-val {
+        color: var(--gold-bright);
+        font-weight: 600;
+      }
+
+      .control-slider {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 100%;
+        height: 3px;
+        border-radius: 99px;
+        background: rgba(182, 155, 114, 0.18);
+        outline: none;
+        cursor: pointer;
+      }
+
+      .control-slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--gold);
+        border: 2px solid var(--bg);
+        box-shadow: 0 0 6px rgba(182, 155, 114, 0.22);
+        cursor: pointer;
+        transition:
+          transform 0.15s ease,
+          background 0.15s ease;
+      }
+
+      .control-slider::-webkit-slider-thumb:hover {
+        transform: scale(1.16);
+        background: var(--gold-bright);
+      }
+
+      .control-slider::-moz-range-thumb {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--gold);
+        border: 2px solid var(--bg);
+        cursor: pointer;
+      }
+
+      .telemetry-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 9px;
+        border-top: 1px solid rgba(182, 155, 114, 0.12);
+        font-size: 10.5px;
+        color: rgba(154, 144, 130, 0.78);
+      }
+
+      .telemetry-row strong {
+        color: var(--gold-bright);
+      }
+
+      /* Transition Out State */
+      body.transitioning .top-nav {
+        opacity: 0;
+        transform: translateY(-18px);
+        pointer-events: none;
+      }
+
+      body.transitioning .hero-section {
+        opacity: 0;
+        transform: translateX(-28px);
+        pointer-events: none;
+      }
+
+      body.transitioning .control-panel,
+      body.transitioning .pipeline-hud {
+        opacity: 0;
+        transform: translateY(16px) scale(0.97);
+        pointer-events: none;
+      }
+
+      body.transitioning .pipeline-section {
+        border-left-color: transparent;
+        cursor: default;
+      }
+
+      @media (max-width: 900px) {
+        .top-nav {
+          padding: 0 22px;
+          height: 64px;
+        }
+        .nav-links {
+          gap: 16px;
+        }
+        .nav-link:not(.console) {
+          display: none;
+        }
+        .main-content {
+          grid-template-columns: 1fr;
+          grid-template-rows: auto 1fr;
+        }
+        .hero-section {
+          padding: 32px 24px 24px;
+        }
+        .platform-tag {
+          margin-top: 24px;
+        }
+        .pipeline-section {
+          border-left: none;
+          border-top: 1px solid var(--border-subtle);
+        }
+        .control-panel {
+          right: 16px;
+          bottom: 16px;
+          width: 212px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="entry-veil" id="entryVeil" aria-hidden="true"></div>
+    <div class="ambient-glow"></div>
+    <div class="bg-detail"></div>
+    <canvas id="pipelineCanvas"></canvas>
+
+    <div class="app-shell">
+      <header class="top-nav">
+        <div class="brand">
+          <div class="brand-word">
+            <span>NOESIS</span><span class="accent-word">compile</span>
           </div>
-          <div class="control-row">
-            <div class="control-label">
-              <span>Pass Speed</span>
-              <span class="control-val" id="speedVal">1.2x</span>
+        </div>
+        <nav class="nav-links">
+          <a href="NOESIS_compile.html" class="nav-link launch-trigger"
+            >Lexer</a
+          >
+          <a href="NOESIS_compile.html" class="nav-link launch-trigger">AST</a>
+          <a href="NOESIS_compile.html" class="nav-link launch-trigger"
+            >IR / Opt</a
+          >
+          <a href="NOESIS_compile.html" class="nav-link launch-trigger"
+            >Workspace</a
+          >
+          <a href="NOESIS_compile.html" class="nav-link console launch-trigger"
+            >Launch Studio</a
+          >
+        </nav>
+      </header>
+
+      <main class="main-content">
+        <section class="hero-section">
+          <h1 class="hero-title">
+            Compile Everything.<br />
+            Just What You Need.
+          </h1>
+          <p class="hero-description">
+            A curated compiler &amp; execution studio with live lexical
+            analysis, interactive AST inspection, optimization passes, and
+            WebAssembly target output.
+          </p>
+          <a
+            href="NOESIS_compile.html"
+            class="btn-start launch-trigger"
+            id="startBtn"
+          >
+            <span>Initialize Compiler</span>
+            <span class="btn-arrow">&rarr;</span>
+          </a>
+          <div class="platform-tag">
+            NOESIS. Compiler Studio &amp; Execution Engine
+          </div>
+        </section>
+
+        <section class="pipeline-section" id="pipelineSection">
+          <div class="pipeline-hud">
+            <div class="hud-pill">LIVE PIPELINE</div>
+            <div class="hud-pill ok" id="hudStatus">0 ERRORS</div>
+          </div>
+
+          <div class="control-panel" id="controlPanel">
+            <div class="panel-title">Compiler Flags</div>
+            <div class="switch-row">
+              <button type="button" class="opt-btn" id="btnO0">
+                -O0 DEBUG
+              </button>
+              <button type="button" class="opt-btn active" id="btnO2">
+                -O2 FAST
+              </button>
             </div>
-            <input type="range" class="control-slider" id="speedSlider" min="0.4" max="3.0" step="0.1" value="1.2" />
+            <div class="control-row">
+              <div class="control-label">
+                <span>Pass Speed</span>
+                <span class="control-val" id="speedVal">1.2x</span>
+              </div>
+              <input
+                type="range"
+                class="control-slider"
+                id="speedSlider"
+                min="0.4"
+                max="3.0"
+                step="0.1"
+                value="1.2"
+              />
+            </div>
+            <div class="telemetry-row">
+              <span>IR: <strong id="irReadout">18 ops</strong></span>
+              <span>BIN: <strong id="binReadout">1.4 KB</strong></span>
+            </div>
           </div>
-          <div class="telemetry-row">
-            <span>IR: <strong id="irReadout">18 ops</strong></span>
-            <span>BIN: <strong id="binReadout">1.4 KB</strong></span>
-          </div>
-        </div>
-      </section>
-    </main>
-  </div>
+        </section>
+      </main>
+    </div>
 
-  <script>
-    (() => {
-      'use strict';
+    <script>
+      (() => {
+        "use strict";
 
-      const navEntry = performance.getEntriesByType?.('navigation')?.[0];
-      const isBackForward = navEntry?.type === 'back_forward';
+        const navEntry = performance.getEntriesByType?.("navigation")?.[0];
+        const isBackForward = navEntry?.type === "back_forward";
 
-      function triggerEntryFade() {
-        if (isBackForward) {
-          document.body.classList.add('instant-entry');
-          return;
-        }
-        requestAnimationFrame(() => {
+        function triggerEntryFade() {
+          if (isBackForward) {
+            document.body.classList.add("instant-entry");
+            return;
+          }
           requestAnimationFrame(() => {
-            document.body.classList.add('entered');
+            requestAnimationFrame(() => {
+              document.body.classList.add("entered");
+            });
           });
+        }
+
+        window.addEventListener("pageshow", (event) => {
+          if (event.persisted || isBackForward) {
+            document.body.classList.remove("transitioning");
+            document.body.classList.add("instant-entry");
+          }
         });
-      }
 
-      window.addEventListener('pageshow', (event) => {
-        if (event.persisted || isBackForward) {
-          document.body.classList.remove('transitioning');
-          document.body.classList.add('instant-entry');
+        triggerEntryFade();
+
+        const canvas = document.getElementById("pipelineCanvas");
+        const ctx = canvas.getContext("2d");
+        const pipelineSection = document.getElementById("pipelineSection");
+        const controlPanel = document.getElementById("controlPanel");
+        const btnO0 = document.getElementById("btnO0");
+        const btnO2 = document.getElementById("btnO2");
+        const speedSlider = document.getElementById("speedSlider");
+        const speedVal = document.getElementById("speedVal");
+        const irReadout = document.getElementById("irReadout");
+        const binReadout = document.getElementById("binReadout");
+        const launchTriggers = document.querySelectorAll(".launch-trigger");
+
+        const THEME = {
+          dotGrid: "rgba(182, 155, 114, 0.15)",
+          gridMajor: "rgba(212, 188, 148, 0.24)",
+          accent: "#b69b72",
+          wireHigh: "#d4bc94",
+          wireLow: "rgba(154, 144, 130, 0.28)",
+          compFill: "rgba(20, 19, 23, 0.96)",
+          compStroke: "rgba(182, 155, 114, 0.42)",
+          compStrokeActive: "#ece7df",
+          compText: "#ece7df",
+          compSub: "#9a9082",
+          pinFill: "#121114",
+          pinStroke: "rgba(182, 155, 114, 0.52)",
+        };
+
+        let vw = window.innerWidth;
+        let vh = window.innerHeight;
+        let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        let optLevel = 2;
+        let passSpeed = parseFloat(speedSlider.value);
+
+        const mountTime = performance.now();
+        let lastFrameTime = mountTime;
+        let previewResizePaused = false;
+        let renderFrameId = 0;
+        let simTime = 0;
+
+        let mouseX = -9999;
+        let mouseY = -9999;
+        let hoveredItem = null;
+        let hitboxes = [];
+
+        let isTransitioning = false;
+        let transitionStart = 0;
+        const TRANSITION_DURATION = 650;
+        let transitionStartRect = null;
+
+        function updateSliderFill(slider) {
+          const min = parseFloat(slider.min);
+          const max = parseFloat(slider.max);
+          const val = parseFloat(slider.value);
+          const pct = ((val - min) / (max - min)) * 100;
+          slider.style.background = `linear-gradient(90deg, #b69b72 ${pct}%, rgba(182, 155, 114, 0.18) ${pct}%)`;
         }
-      });
 
-      triggerEntryFade();
-
-      const canvas = document.getElementById('pipelineCanvas');
-      const ctx = canvas.getContext('2d');
-      const pipelineSection = document.getElementById('pipelineSection');
-      const controlPanel = document.getElementById('controlPanel');
-      const btnO0 = document.getElementById('btnO0');
-      const btnO2 = document.getElementById('btnO2');
-      const speedSlider = document.getElementById('speedSlider');
-      const speedVal = document.getElementById('speedVal');
-      const irReadout = document.getElementById('irReadout');
-      const binReadout = document.getElementById('binReadout');
-      const launchTriggers = document.querySelectorAll('.launch-trigger');
-
-      const THEME = {
-        dotGrid: 'rgba(182, 155, 114, 0.15)',
-        gridMajor: 'rgba(212, 188, 148, 0.24)',
-        accent: '#b69b72',
-        wireHigh: '#d4bc94',
-        wireLow: 'rgba(154, 144, 130, 0.28)',
-        compFill: 'rgba(20, 19, 23, 0.96)',
-        compStroke: 'rgba(182, 155, 114, 0.42)',
-        compStrokeActive: '#ece7df',
-        compText: '#ece7df',
-        compSub: '#9a9082',
-        pinFill: '#121114',
-        pinStroke: 'rgba(182, 155, 114, 0.52)'
-      };
-
-      let vw = window.innerWidth;
-      let vh = window.innerHeight;
-      let dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-      let optLevel = 2;
-      let passSpeed = parseFloat(speedSlider.value);
-
-      const mountTime = performance.now();
-      let lastFrameTime = mountTime;
-      let previewResizePaused = false;
-      let renderFrameId = 0;
-      let simTime = 0;
-
-      let mouseX = -9999;
-      let mouseY = -9999;
-      let hoveredItem = null;
-      let hitboxes = [];
-
-      let isTransitioning = false;
-      let transitionStart = 0;
-      const TRANSITION_DURATION = 650;
-      let transitionStartRect = null;
-
-      function updateSliderFill(slider) {
-        const min = parseFloat(slider.min);
-        const max = parseFloat(slider.max);
-        const val = parseFloat(slider.value);
-        const pct = ((val - min) / (max - min)) * 100;
-        slider.style.background = `linear-gradient(90deg, #b69b72 ${pct}%, rgba(182, 155, 114, 0.18) ${pct}%)`;
-      }
-
-      function syncOptControls() {
-        btnO0.classList.toggle('active', optLevel === 0);
-        btnO2.classList.toggle('active', optLevel === 2);
-        if (optLevel === 0) {
-          irReadout.textContent = '42 ops';
-          binReadout.textContent = '3.1 KB';
-        } else {
-          irReadout.textContent = '18 ops';
-          binReadout.textContent = '1.4 KB';
+        function syncOptControls() {
+          btnO0.classList.toggle("active", optLevel === 0);
+          btnO2.classList.toggle("active", optLevel === 2);
+          if (optLevel === 0) {
+            irReadout.textContent = "42 ops";
+            binReadout.textContent = "3.1 KB";
+          } else {
+            irReadout.textContent = "18 ops";
+            binReadout.textContent = "1.4 KB";
+          }
         }
-      }
 
-      updateSliderFill(speedSlider);
-      syncOptControls();
-
-      btnO0.addEventListener('click', (e) => {
-        e.stopPropagation();
-        optLevel = 0;
-        syncOptControls();
-      });
-
-      btnO2.addEventListener('click', (e) => {
-        e.stopPropagation();
-        optLevel = 2;
-        syncOptControls();
-      });
-
-      speedSlider.addEventListener('input', () => {
-        passSpeed = parseFloat(speedSlider.value);
-        speedVal.textContent = passSpeed.toFixed(1) + 'x';
         updateSliderFill(speedSlider);
-      });
+        syncOptControls();
 
-      function resizeCanvas() {
-        vw = window.innerWidth;
-        vh = window.innerHeight;
-        dpr = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.width = Math.floor(vw * dpr);
-        canvas.height = Math.floor(vh * dpr);
-        canvas.style.width = vw + 'px';
-        canvas.style.height = vh + 'px';
-      }
+        btnO0.addEventListener("click", (e) => {
+          e.stopPropagation();
+          optLevel = 0;
+          syncOptControls();
+        });
 
-      window.addEventListener('resize', resizeCanvas);
-      resizeCanvas();
+        btnO2.addEventListener("click", (e) => {
+          e.stopPropagation();
+          optLevel = 2;
+          syncOptControls();
+        });
 
-      pipelineSection.addEventListener('mousemove', (e) => {
-        if (isTransitioning || controlPanel.contains(e.target)) {
+        speedSlider.addEventListener("input", () => {
+          passSpeed = parseFloat(speedSlider.value);
+          speedVal.textContent = passSpeed.toFixed(1) + "x";
+          updateSliderFill(speedSlider);
+        });
+
+        function resizeCanvas() {
+          vw = window.innerWidth;
+          vh = window.innerHeight;
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.floor(vw * dpr);
+          canvas.height = Math.floor(vh * dpr);
+          canvas.style.width = vw + "px";
+          canvas.style.height = vh + "px";
+        }
+
+        window.addEventListener("resize", resizeCanvas);
+        resizeCanvas();
+
+        pipelineSection.addEventListener("mousemove", (e) => {
+          if (isTransitioning || controlPanel.contains(e.target)) {
+            mouseX = -9999;
+            mouseY = -9999;
+            hoveredItem = null;
+            pipelineSection.classList.remove("pointer-hover");
+            return;
+          }
+          mouseX = e.clientX;
+          mouseY = e.clientY;
+        });
+
+        pipelineSection.addEventListener("mouseleave", () => {
           mouseX = -9999;
           mouseY = -9999;
           hoveredItem = null;
-          pipelineSection.classList.remove('pointer-hover');
-          return;
+          pipelineSection.classList.remove("pointer-hover");
+        });
+
+        function lerp(a, b, t) {
+          return a + (b - a) * t;
         }
-        mouseX = e.clientX;
-        mouseY = e.clientY;
-      });
-
-      pipelineSection.addEventListener('mouseleave', () => {
-        mouseX = -9999;
-        mouseY = -9999;
-        hoveredItem = null;
-        pipelineSection.classList.remove('pointer-hover');
-      });
-
-      function lerp(a, b, t) { return a + (b - a) * t; }
-      function easeInOutCubic(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
-      function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
-
-      function drawFlowWire(pts, active, fade, now, phaseOffset = 0) {
-        if (pts.length < 2) return;
-        ctx.save();
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        ctx.beginPath();
-        ctx.moveTo(pts[0].x, pts[0].y);
-        for (let i = 1; i < pts.length; i++) {
-          ctx.lineTo(pts[i].x, pts[i].y);
+        function easeInOutCubic(t) {
+          return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
         }
-        ctx.globalAlpha = fade;
-        ctx.strokeStyle = active ? THEME.wireHigh : THEME.wireLow;
-        ctx.lineWidth = active ? 1.65 : 1.2;
-        ctx.stroke();
-
-        if (active) {
-          ctx.globalAlpha = 0.34 * fade;
-          ctx.strokeStyle = THEME.compText;
-          ctx.lineWidth = 1.6;
-          ctx.setLineDash([2, 10]);
-          ctx.lineDashOffset = -(now * 0.032 * passSpeed + phaseOffset);
-          ctx.stroke();
-          ctx.setLineDash([]);
-        }
-        ctx.restore();
-      }
-
-      function drawPin(x, y, active, fade) {
-        ctx.save();
-        ctx.globalAlpha = fade;
-        ctx.beginPath();
-        ctx.arc(x, y, 2.6, 0, Math.PI * 2);
-        ctx.fillStyle = active ? THEME.wireHigh : THEME.pinFill;
-        ctx.strokeStyle = active ? THEME.wireHigh : THEME.pinStroke;
-        ctx.lineWidth = 1.15;
-        ctx.fill();
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      function drawStageNode(cx, cy, w, h, title, subtitle, active, isHover, fade) {
-        ctx.save();
-        ctx.globalAlpha = fade;
-        ctx.translate(cx, cy);
-
-        ctx.beginPath();
-        ctx.roundRect(-w / 2, -h / 2, w, h, 8);
-        ctx.fillStyle = THEME.compFill;
-        ctx.strokeStyle = isHover ? THEME.compStrokeActive : (active ? THEME.wireHigh : THEME.compStroke);
-        ctx.lineWidth = isHover ? 1.75 : 1.3;
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = active ? THEME.compText : THEME.compSub;
-        ctx.font = '700 10.5px "JetBrains Mono", monospace';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(title, 0, -6);
-
-        ctx.fillStyle = active ? THEME.accent : 'rgba(154, 144, 130, 0.72)';
-        ctx.font = '500 9px "JetBrains Mono", monospace';
-        ctx.fillText(subtitle, 0, 9);
-
-        ctx.restore();
-      }
-
-      function drawTooltip(hb, fade) {
-        ctx.save();
-        ctx.globalAlpha = fade;
-        ctx.font = '500 10.5px "JetBrains Mono", monospace';
-        const text = hb.label;
-        const padX = 10;
-        const tw = ctx.measureText(text).width + padX * 2;
-        const th = 26;
-        const tx = Math.min(Math.max(hb.x - tw / 2, 16), vw - tw - 16);
-        const ty = hb.y - hb.hh - 34;
-
-        ctx.beginPath();
-        ctx.roundRect(tx, ty, tw, th, 6);
-        ctx.fillStyle = 'rgba(16, 15, 19, 0.92)';
-        ctx.strokeStyle = 'rgba(182, 155, 114, 0.45)';
-        ctx.lineWidth = 1;
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = '#ece7df';
-        ctx.textAlign = 'left';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(text, tx + padX, ty + th / 2 + 0.5);
-        ctx.restore();
-      }
-
-      function render(now) {
-        const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
-        lastFrameTime = now;
-        simTime += dt * 1000;
-
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.clearRect(0, 0, vw, vh);
-
-        const baseRect = isTransitioning ? transitionStartRect : pipelineSection.getBoundingClientRect();
-
-        let rawP = 0;
-        let easeP = 0;
-        if (isTransitioning) {
-          rawP = Math.min(1, (now - transitionStart) / TRANSITION_DURATION);
-          easeP = easeInOutCubic(rawP);
+        function easeOutCubic(t) {
+          return 1 - Math.pow(1 - t, 3);
         }
 
-        const clipLeft   = lerp(baseRect.left, 0, easeP);
-        const clipTop    = lerp(baseRect.top, 0, easeP);
-        const clipRight  = lerp(baseRect.right, vw, easeP);
-        const clipBottom = lerp(baseRect.bottom, vh, easeP);
-        const clipW = Math.max(1, clipRight - clipLeft);
-        const clipH = Math.max(1, clipBottom - clipTop);
-
-        const ox = lerp(baseRect.left + baseRect.width * 0.5, vw * 0.5, easeP);
-        const oy = lerp(baseRect.top + baseRect.height * 0.46, vh * 0.5, easeP);
-
-        const minorPx = 10;
-        const majorPx = 100;
-        const dotDissolve = isTransitioning ? Math.max(0, 1 - easeInOutCubic(rawP)) : 1;
-
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(clipLeft, clipTop, clipW, clipH);
-        ctx.clip();
-
-        if (dotDissolve > 0.002) {
+        function drawFlowWire(pts, active, fade, now, phaseOffset = 0) {
+          if (pts.length < 2) return;
           ctx.save();
-          ctx.globalAlpha = dotDissolve;
-
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
           ctx.beginPath();
-          const minIx = Math.floor((clipLeft - ox) / minorPx);
-          const maxIx = Math.ceil((clipRight - ox) / minorPx);
-          const minIy = Math.floor((clipTop - oy) / minorPx);
-          const maxIy = Math.ceil((clipBottom - oy) / minorPx);
-          for (let ix = minIx; ix <= maxIx; ix++) {
-            const x = ox + ix * minorPx;
-            for (let iy = minIy; iy <= maxIy; iy++) {
-              if (ix % 10 === 0 && iy % 10 === 0) continue;
-              const y = oy + iy * minorPx;
-              ctx.moveTo(x + 1.05, y);
-              ctx.arc(x, y, 1.05, 0, Math.PI * 2);
-            }
+          ctx.moveTo(pts[0].x, pts[0].y);
+          for (let i = 1; i < pts.length; i++) {
+            ctx.lineTo(pts[i].x, pts[i].y);
           }
-          ctx.fillStyle = THEME.dotGrid;
-          ctx.fill();
+          ctx.globalAlpha = fade;
+          ctx.strokeStyle = active ? THEME.wireHigh : THEME.wireLow;
+          ctx.lineWidth = active ? 1.65 : 1.2;
+          ctx.stroke();
 
-          ctx.beginPath();
-          const startMajX = Math.floor((clipLeft - ox) / majorPx) * majorPx + ox;
-          const startMajY = Math.floor((clipTop - oy) / majorPx) * majorPx + oy;
-          for (let x = startMajX; x <= clipRight; x += majorPx) {
-            for (let y = startMajY; y <= clipBottom; y += majorPx) {
-              ctx.moveTo(x + 1.75, y);
-              ctx.arc(x, y, 1.75, 0, Math.PI * 2);
-            }
+          if (active) {
+            ctx.globalAlpha = 0.34 * fade;
+            ctx.strokeStyle = THEME.compText;
+            ctx.lineWidth = 1.6;
+            ctx.setLineDash([2, 10]);
+            ctx.lineDashOffset = -(now * 0.032 * passSpeed + phaseOffset);
+            ctx.stroke();
+            ctx.setLineDash([]);
           }
-          ctx.fillStyle = THEME.gridMajor;
-          ctx.fill();
           ctx.restore();
         }
 
-        const stageFade = isTransitioning ? Math.max(0, 1 - easeOutCubic(Math.min(1, rawP * 1.4))) : 1;
-        if (stageFade > 0.002) {
-          const nw = 88;
-          const nh = 46;
-          const colGap = Math.min(clipW * 0.24, 148);
-          const rowGap = Math.min(clipH * 0.19, 82);
+        function drawPin(x, y, active, fade) {
+          ctx.save();
+          ctx.globalAlpha = fade;
+          ctx.beginPath();
+          ctx.arc(x, y, 2.6, 0, Math.PI * 2);
+          ctx.fillStyle = active ? THEME.wireHigh : THEME.pinFill;
+          ctx.strokeStyle = active ? THEME.wireHigh : THEME.pinStroke;
+          ctx.lineWidth = 1.15;
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
 
-          const nSrc = { x: ox - colGap, y: oy - rowGap * 0.6 };
-          const nLex = { x: ox,          y: oy - rowGap * 0.6 };
-          const nAst = { x: ox + colGap, y: oy - rowGap * 0.6 };
-          const nOpt = { x: ox - colGap * 0.5, y: oy + rowGap * 0.85 };
-          const nOut = { x: ox + colGap * 0.5, y: oy + rowGap * 0.85 };
+        function drawStageNode(
+          cx,
+          cy,
+          w,
+          h,
+          title,
+          subtitle,
+          active,
+          isHover,
+          fade,
+        ) {
+          ctx.save();
+          ctx.globalAlpha = fade;
+          ctx.translate(cx, cy);
 
-          const isFast = optLevel === 2;
+          ctx.beginPath();
+          ctx.roundRect(-w / 2, -h / 2, w, h, 8);
+          ctx.fillStyle = THEME.compFill;
+          ctx.strokeStyle = isHover
+            ? THEME.compStrokeActive
+            : active
+              ? THEME.wireHigh
+              : THEME.compStroke;
+          ctx.lineWidth = isHover ? 1.75 : 1.3;
+          ctx.fill();
+          ctx.stroke();
 
-          hitboxes = [
-            { id: 'SRC', x: nSrc.x, y: nSrc.y, hw: nw / 2, hh: nh / 2, label: 'SOURCE · main.jc (142 lines)' },
-            { id: 'LEX', x: nLex.x, y: nLex.y, hw: nw / 2, hh: nh / 2, label: 'LEXER · 318 tokens emitted' },
-            { id: 'AST', x: nAst.x, y: nAst.y, hw: nw / 2, hh: nh / 2, label: 'AST · 0 syntax errors' },
-            { id: 'OPT', x: nOpt.x, y: nOpt.y, hw: nw / 2, hh: nh / 2, label: isFast ? 'IR / OPT · -O2 (18 ops)' : 'IR / OPT · -O0 (42 ops)' },
-            { id: 'OUT', x: nOut.x, y: nOut.y, hw: nw / 2, hh: nh / 2, label: isFast ? 'WASM / BIN · 1.4 KB ready' : 'WASM / BIN · 3.1 KB debug' }
-          ];
+          ctx.fillStyle = active ? THEME.compText : THEME.compSub;
+          ctx.font = '700 10.5px "JetBrains Mono", monospace';
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(title, 0, -6);
 
-          hoveredItem = null;
-          if (!isTransitioning) {
-            for (const hb of hitboxes) {
-              if (Math.abs(mouseX - hb.x) <= hb.hw && Math.abs(mouseY - hb.y) <= hb.hh) {
-                hoveredItem = hb;
-                break;
+          ctx.fillStyle = active ? THEME.accent : "rgba(154, 144, 130, 0.72)";
+          ctx.font = '500 9px "JetBrains Mono", monospace';
+          ctx.fillText(subtitle, 0, 9);
+
+          ctx.restore();
+        }
+
+        function drawTooltip(hb, fade) {
+          ctx.save();
+          ctx.globalAlpha = fade;
+          ctx.font = '500 10.5px "JetBrains Mono", monospace';
+          const text = hb.label;
+          const padX = 10;
+          const tw = ctx.measureText(text).width + padX * 2;
+          const th = 26;
+          const tx = Math.min(Math.max(hb.x - tw / 2, 16), vw - tw - 16);
+          const ty = hb.y - hb.hh - 34;
+
+          ctx.beginPath();
+          ctx.roundRect(tx, ty, tw, th, 6);
+          ctx.fillStyle = "rgba(16, 15, 19, 0.92)";
+          ctx.strokeStyle = "rgba(182, 155, 114, 0.45)";
+          ctx.lineWidth = 1;
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = "#ece7df";
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          ctx.fillText(text, tx + padX, ty + th / 2 + 0.5);
+          ctx.restore();
+        }
+
+        function render(now) {
+          const dt = Math.min(
+            0.05,
+            Math.max(0.001, (now - lastFrameTime) / 1000),
+          );
+          lastFrameTime = now;
+          simTime += dt * 1000;
+
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, vw, vh);
+
+          const baseRect = isTransitioning
+            ? transitionStartRect
+            : pipelineSection.getBoundingClientRect();
+
+          let rawP = 0;
+          let easeP = 0;
+          if (isTransitioning) {
+            rawP = Math.min(1, (now - transitionStart) / TRANSITION_DURATION);
+            easeP = easeInOutCubic(rawP);
+          }
+
+          const clipLeft = lerp(baseRect.left, 0, easeP);
+          const clipTop = lerp(baseRect.top, 0, easeP);
+          const clipRight = lerp(baseRect.right, vw, easeP);
+          const clipBottom = lerp(baseRect.bottom, vh, easeP);
+          const clipW = Math.max(1, clipRight - clipLeft);
+          const clipH = Math.max(1, clipBottom - clipTop);
+
+          const ox = lerp(
+            baseRect.left + baseRect.width * 0.5,
+            vw * 0.5,
+            easeP,
+          );
+          const oy = lerp(
+            baseRect.top + baseRect.height * 0.46,
+            vh * 0.5,
+            easeP,
+          );
+
+          const minorPx = 10;
+          const majorPx = 100;
+          const dotDissolve = isTransitioning
+            ? Math.max(0, 1 - easeInOutCubic(rawP))
+            : 1;
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(clipLeft, clipTop, clipW, clipH);
+          ctx.clip();
+
+          if (dotDissolve > 0.002) {
+            ctx.save();
+            ctx.globalAlpha = dotDissolve;
+
+            ctx.beginPath();
+            const minIx = Math.floor((clipLeft - ox) / minorPx);
+            const maxIx = Math.ceil((clipRight - ox) / minorPx);
+            const minIy = Math.floor((clipTop - oy) / minorPx);
+            const maxIy = Math.ceil((clipBottom - oy) / minorPx);
+            for (let ix = minIx; ix <= maxIx; ix++) {
+              const x = ox + ix * minorPx;
+              for (let iy = minIy; iy <= maxIy; iy++) {
+                if (ix % 10 === 0 && iy % 10 === 0) continue;
+                const y = oy + iy * minorPx;
+                ctx.moveTo(x + 1.05, y);
+                ctx.arc(x, y, 1.05, 0, Math.PI * 2);
               }
             }
+            ctx.fillStyle = THEME.dotGrid;
+            ctx.fill();
+
+            ctx.beginPath();
+            const startMajX =
+              Math.floor((clipLeft - ox) / majorPx) * majorPx + ox;
+            const startMajY =
+              Math.floor((clipTop - oy) / majorPx) * majorPx + oy;
+            for (let x = startMajX; x <= clipRight; x += majorPx) {
+              for (let y = startMajY; y <= clipBottom; y += majorPx) {
+                ctx.moveTo(x + 1.75, y);
+                ctx.arc(x, y, 1.75, 0, Math.PI * 2);
+              }
+            }
+            ctx.fillStyle = THEME.gridMajor;
+            ctx.fill();
+            ctx.restore();
           }
-          pipelineSection.classList.toggle('pointer-hover', !!hoveredItem);
 
-          const midY = oy + rowGap * 0.12;
-          drawFlowWire([{ x: nSrc.x + nw / 2, y: nSrc.y }, { x: nLex.x - nw / 2, y: nLex.y }], true, stageFade, simTime, 0);
-          drawFlowWire([{ x: nLex.x + nw / 2, y: nLex.y }, { x: nAst.x - nw / 2, y: nAst.y }], true, stageFade, simTime, 10);
-          drawFlowWire([
-            { x: nAst.x, y: nAst.y + nh / 2 },
-            { x: nAst.x, y: midY },
-            { x: nOpt.x, y: midY },
-            { x: nOpt.x, y: nOpt.y - nh / 2 }
-          ], true, stageFade, simTime, 20);
-          drawFlowWire([{ x: nOpt.x + nw / 2, y: nOpt.y }, { x: nOut.x - nw / 2, y: nOut.y }], isFast, stageFade, simTime, 30);
+          const stageFade = isTransitioning
+            ? Math.max(0, 1 - easeOutCubic(Math.min(1, rawP * 1.4)))
+            : 1;
+          if (stageFade > 0.002) {
+            const nw = 88;
+            const nh = 46;
+            const colGap = Math.min(clipW * 0.24, 148);
+            const rowGap = Math.min(clipH * 0.19, 82);
 
-          drawPin(nSrc.x + nw / 2, nSrc.y, true, stageFade);
-          drawPin(nLex.x - nw / 2, nLex.y, true, stageFade);
-          drawPin(nLex.x + nw / 2, nLex.y, true, stageFade);
-          drawPin(nAst.x - nw / 2, nAst.y, true, stageFade);
-          drawPin(nAst.x, nAst.y + nh / 2, true, stageFade);
-          drawPin(nOpt.x, nOpt.y - nh / 2, true, stageFade);
-          drawPin(nOpt.x + nw / 2, nOpt.y, isFast, stageFade);
-          drawPin(nOut.x - nw / 2, nOut.y, isFast, stageFade);
+            const nSrc = { x: ox - colGap, y: oy - rowGap * 0.6 };
+            const nLex = { x: ox, y: oy - rowGap * 0.6 };
+            const nAst = { x: ox + colGap, y: oy - rowGap * 0.6 };
+            const nOpt = { x: ox - colGap * 0.5, y: oy + rowGap * 0.85 };
+            const nOut = { x: ox + colGap * 0.5, y: oy + rowGap * 0.85 };
 
-          drawStageNode(nSrc.x, nSrc.y, nw, nh, 'SOURCE', 'main.jc', true, hoveredItem?.id === 'SRC', stageFade);
-          drawStageNode(nLex.x, nLex.y, nw, nh, 'LEXER', '318 tok', true, hoveredItem?.id === 'LEX', stageFade);
-          drawStageNode(nAst.x, nAst.y, nw, nh, 'AST', 'verified', true, hoveredItem?.id === 'AST', stageFade);
-          drawStageNode(nOpt.x, nOpt.y, nw, nh, 'IR / OPT', isFast ? '18 ops' : '42 ops', isFast, hoveredItem?.id === 'OPT', stageFade);
-          drawStageNode(nOut.x, nOut.y, nw, nh, 'WASM', isFast ? '1.4 KB' : '3.1 KB', isFast, hoveredItem?.id === 'OUT', stageFade);
+            const isFast = optLevel === 2;
 
-          if (hoveredItem && !isTransitioning) {
-            drawTooltip(hoveredItem, stageFade);
+            hitboxes = [
+              {
+                id: "SRC",
+                x: nSrc.x,
+                y: nSrc.y,
+                hw: nw / 2,
+                hh: nh / 2,
+                label: "SOURCE · main.jc (142 lines)",
+              },
+              {
+                id: "LEX",
+                x: nLex.x,
+                y: nLex.y,
+                hw: nw / 2,
+                hh: nh / 2,
+                label: "LEXER · 318 tokens emitted",
+              },
+              {
+                id: "AST",
+                x: nAst.x,
+                y: nAst.y,
+                hw: nw / 2,
+                hh: nh / 2,
+                label: "AST · 0 syntax errors",
+              },
+              {
+                id: "OPT",
+                x: nOpt.x,
+                y: nOpt.y,
+                hw: nw / 2,
+                hh: nh / 2,
+                label: isFast
+                  ? "IR / OPT · -O2 (18 ops)"
+                  : "IR / OPT · -O0 (42 ops)",
+              },
+              {
+                id: "OUT",
+                x: nOut.x,
+                y: nOut.y,
+                hw: nw / 2,
+                hh: nh / 2,
+                label: isFast
+                  ? "WASM / BIN · 1.4 KB ready"
+                  : "WASM / BIN · 3.1 KB debug",
+              },
+            ];
+
+            hoveredItem = null;
+            if (!isTransitioning) {
+              for (const hb of hitboxes) {
+                if (
+                  Math.abs(mouseX - hb.x) <= hb.hw &&
+                  Math.abs(mouseY - hb.y) <= hb.hh
+                ) {
+                  hoveredItem = hb;
+                  break;
+                }
+              }
+            }
+            pipelineSection.classList.toggle("pointer-hover", !!hoveredItem);
+
+            const midY = oy + rowGap * 0.12;
+            drawFlowWire(
+              [
+                { x: nSrc.x + nw / 2, y: nSrc.y },
+                { x: nLex.x - nw / 2, y: nLex.y },
+              ],
+              true,
+              stageFade,
+              simTime,
+              0,
+            );
+            drawFlowWire(
+              [
+                { x: nLex.x + nw / 2, y: nLex.y },
+                { x: nAst.x - nw / 2, y: nAst.y },
+              ],
+              true,
+              stageFade,
+              simTime,
+              10,
+            );
+            drawFlowWire(
+              [
+                { x: nAst.x, y: nAst.y + nh / 2 },
+                { x: nAst.x, y: midY },
+                { x: nOpt.x, y: midY },
+                { x: nOpt.x, y: nOpt.y - nh / 2 },
+              ],
+              true,
+              stageFade,
+              simTime,
+              20,
+            );
+            drawFlowWire(
+              [
+                { x: nOpt.x + nw / 2, y: nOpt.y },
+                { x: nOut.x - nw / 2, y: nOut.y },
+              ],
+              isFast,
+              stageFade,
+              simTime,
+              30,
+            );
+
+            drawPin(nSrc.x + nw / 2, nSrc.y, true, stageFade);
+            drawPin(nLex.x - nw / 2, nLex.y, true, stageFade);
+            drawPin(nLex.x + nw / 2, nLex.y, true, stageFade);
+            drawPin(nAst.x - nw / 2, nAst.y, true, stageFade);
+            drawPin(nAst.x, nAst.y + nh / 2, true, stageFade);
+            drawPin(nOpt.x, nOpt.y - nh / 2, true, stageFade);
+            drawPin(nOpt.x + nw / 2, nOpt.y, isFast, stageFade);
+            drawPin(nOut.x - nw / 2, nOut.y, isFast, stageFade);
+
+            drawStageNode(
+              nSrc.x,
+              nSrc.y,
+              nw,
+              nh,
+              "SOURCE",
+              "main.jc",
+              true,
+              hoveredItem?.id === "SRC",
+              stageFade,
+            );
+            drawStageNode(
+              nLex.x,
+              nLex.y,
+              nw,
+              nh,
+              "LEXER",
+              "318 tok",
+              true,
+              hoveredItem?.id === "LEX",
+              stageFade,
+            );
+            drawStageNode(
+              nAst.x,
+              nAst.y,
+              nw,
+              nh,
+              "AST",
+              "verified",
+              true,
+              hoveredItem?.id === "AST",
+              stageFade,
+            );
+            drawStageNode(
+              nOpt.x,
+              nOpt.y,
+              nw,
+              nh,
+              "IR / OPT",
+              isFast ? "18 ops" : "42 ops",
+              isFast,
+              hoveredItem?.id === "OPT",
+              stageFade,
+            );
+            drawStageNode(
+              nOut.x,
+              nOut.y,
+              nw,
+              nh,
+              "WASM",
+              isFast ? "1.4 KB" : "3.1 KB",
+              isFast,
+              hoveredItem?.id === "OUT",
+              stageFade,
+            );
+
+            if (hoveredItem && !isTransitioning) {
+              drawTooltip(hoveredItem, stageFade);
+            }
           }
+
+          ctx.restore();
+          if (!previewResizePaused)
+            renderFrameId = requestAnimationFrame(render);
         }
 
-        ctx.restore();
-        if (!previewResizePaused) renderFrameId = requestAnimationFrame(render);
-      }
+        window.addEventListener("message", (event) => {
+          if (
+            event.source !== window.parent ||
+            event.data?.type !== "just-preview-resize"
+          )
+            return;
+          const shouldPause = event.data.resizing === true;
+          if (shouldPause === previewResizePaused) return;
+          previewResizePaused = shouldPause;
+          if (shouldPause) {
+            cancelAnimationFrame(renderFrameId);
+          } else {
+            lastFrameTime = performance.now();
+            renderFrameId = requestAnimationFrame(render);
+          }
+        });
 
-      window.addEventListener('message', (event) => {
-        if (event.source !== window.parent || event.data?.type !== 'just-preview-resize') return;
-        const shouldPause = event.data.resizing === true;
-        if (shouldPause === previewResizePaused) return;
-        previewResizePaused = shouldPause;
-        if (shouldPause) {
-          cancelAnimationFrame(renderFrameId);
-        } else {
-          lastFrameTime = performance.now();
-          renderFrameId = requestAnimationFrame(render);
+        renderFrameId = requestAnimationFrame(render);
+
+        function startTransition(e) {
+          e.preventDefault();
+          if (isTransitioning) return;
+
+          transitionStartRect = pipelineSection.getBoundingClientRect();
+          hoveredItem = null;
+          isTransitioning = true;
+          transitionStart = performance.now();
+          document.body.classList.add("transitioning");
+
+          setTimeout(() => {
+            window.location.href = "NOESIS_compile.html";
+          }, TRANSITION_DURATION + 40);
         }
-      });
 
-      renderFrameId = requestAnimationFrame(render);
-
-      function startTransition(e) {
-        e.preventDefault();
-        if (isTransitioning) return;
-
-        transitionStartRect = pipelineSection.getBoundingClientRect();
-        hoveredItem = null;
-        isTransitioning = true;
-        transitionStart = performance.now();
-        document.body.classList.add('transitioning');
-
-        setTimeout(() => {
-          window.location.href = 'NOESIS_compile.html';
-        }, TRANSITION_DURATION + 40);
-      }
-
-      launchTriggers.forEach(el => el.addEventListener('click', startTransition));
-    })();
-  </script>
-</body>
+        launchTriggers.forEach((el) =>
+          el.addEventListener("click", startTransition),
+        );
+      })();
+    </script>
+  </body>
 </html>

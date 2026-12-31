@@ -1,1288 +1,1489 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NOESIS STUDIO</title>
-  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-
-  <!-- Google Fonts: Inter & JetBrains Mono -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
-
-  <style>
-    :root {
-      --bg: #0c0b0d;
-      --surface: rgba(20, 19, 23, 0.72);
-      --gold: #b69b72;
-      --gold-bright: #d4bc94;
-      --gold-light: #f3e5ab;
-      --gold-dim: rgba(182, 155, 114, 0.22);
-      --soft-chalk: #ece7df;
-      --muted-sand: #9a9082;
-      --border-subtle: rgba(182, 155, 114, 0.14);
-      --border-card: rgba(182, 155, 114, 0.24);
-      --border-strong: rgba(212, 188, 148, 0.55);
-      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
-      --ease-silk: cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html, body {
-      width: 100%;
-      height: 100%;
-      background-color: var(--bg);
-      color: var(--soft-chalk);
-      font-family: var(--font-sans);
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-      overflow: hidden;
-    }
-
-    /* Ambient Warm Radial Glow & Faint Dotted Drafting Grid */
-    .ambient-glow {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      background:
-        radial-gradient(ellipse 72% 60% at 60% 48%, rgba(182, 155, 114, 0.10), transparent 68%),
-        radial-gradient(circle at 20% 20%, rgba(212, 188, 148, 0.045), transparent 48%),
-        radial-gradient(circle at 82% 84%, rgba(138, 109, 59, 0.05), transparent 54%);
-    }
-
-    .draft-grid {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      background-image:
-        radial-gradient(circle, rgba(182, 155, 114, 0.15) 1px, transparent 1px),
-        linear-gradient(to right, rgba(182, 155, 114, 0.025) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(182, 155, 114, 0.025) 1px, transparent 1px);
-      background-size: 26px 26px, 104px 104px, 104px 104px;
-      -webkit-mask-image: radial-gradient(ellipse 90% 86% at 56% 50%, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.25) 75%, transparent 100%);
-      mask-image: radial-gradient(ellipse 90% 86% at 56% 50%, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.25) 75%, transparent 100%);
-    }
-
-    /* =====================================================================
-       MAIN EDITORIAL PORTAL SHELL
-       ===================================================================== */
-    .app-shell {
-      position: relative;
-      z-index: 1;
-      width: 100vw;
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
-      transform-origin: center center;
-    }
-
-    /* Top Header (88px, NO horizontal navigation tabs, NO decorative dot) */
-    .top-header {
-      position: relative;
-      height: 88px;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0 24px;
-      border-bottom: 1px solid var(--border-subtle);
-      background: rgba(12, 11, 13, 0.72);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-    }
-
-    .brand-lockup {
-      display: inline-flex;
-      align-items: center;
-      gap: 16px;
-      text-decoration: none;
-      color: var(--soft-chalk);
-      user-select: none;
-    }
-
-    .brand-emblem {
-      width: 56px;
-      height: 56px;
-      flex-shrink: 0;
-      filter: drop-shadow(0 0 18px rgba(182, 155, 114, 0.16));
-    }
-
-    .brand-wordmark {
-      font-family: var(--font-sans);
-      font-size: 28px;
-      line-height: 1;
-      display: inline-flex;
-      align-items: baseline;
-      gap: 14px;
-    }
-
-    .brand-wordmark .primary {
-      font-weight: 800;
-      letter-spacing: 0.16em;
-      color: var(--soft-chalk);
-    }
-
-    .brand-wordmark .secondary {
-      font-weight: 300;
-      color: var(--muted-sand);
-      font-size: 22px;
-      letter-spacing: 0.24em;
-    }
-
-    /* Top-right Square Glass Replay Intro Button */
-    .replay-btn {
-      position: absolute;
-      right: 28px;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 38px;
-      height: 38px;
-      border-radius: 9px;
-      border: 1px solid var(--border-card);
-      background: var(--surface);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      color: var(--muted-sand);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: all 0.25s var(--ease-silk);
-    }
-
-    .replay-btn:hover {
-      border-color: var(--gold-bright);
-      color: var(--gold-light);
-      background: rgba(182, 155, 114, 0.14);
-      box-shadow: 0 0 18px rgba(182, 155, 114, 0.20);
-    }
-
-    .replay-btn svg {
-      width: 16px;
-      height: 16px;
-    }
-
-    /* Main Split Layout */
-    .workspace {
-      flex: 1;
-      min-height: 0;
-      display: grid;
-      grid-template-columns: 280px 1fr;
-      overflow: hidden;
-    }
-
-    /* =====================================================================
-       LEFT VERTICAL SIDEBAR (NO DOTS)
-       ===================================================================== */
-    .sidebar {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      border-right: 1px solid var(--border-subtle);
-      background: rgba(9, 8, 10, 0.56);
-      padding: 24px 0 22px;
-      overflow: hidden;
-    }
-
-    .module-list {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      padding: 0 14px;
-    }
-
-    .module-item {
-      position: relative;
-      width: 100%;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      padding: 14px 16px 14px 20px;
-      border: none;
-      border-bottom: 1px solid rgba(182, 155, 114, 0.08);
-      border-radius: 6px;
-      background: transparent;
-      color: var(--muted-sand);
-      text-align: left;
-      cursor: pointer;
-      transition: background 0.25s var(--ease-silk), color 0.2s ease;
-    }
-
-    /* Crisp 3px Glowing Gold Vertical Bar on Active State */
-    .module-item::before {
-      content: '';
-      position: absolute;
-      left: 0;
-      top: 9px;
-      bottom: 9px;
-      width: 3px;
-      border-radius: 3px;
-      background: var(--gold-light);
-      transform: scaleY(0);
-      opacity: 0;
-      transition: transform 0.28s var(--ease-silk), opacity 0.22s ease;
-    }
-
-    .module-item:hover {
-      background: rgba(182, 155, 114, 0.05);
-      color: var(--soft-chalk);
-    }
-
-    .module-item.is-active {
-      background: linear-gradient(90deg, rgba(182, 155, 114, 0.16) 0%, rgba(182, 155, 114, 0.04) 76%, transparent 100%);
-      color: var(--soft-chalk);
-    }
-
-    .module-item.is-active::before {
-      transform: scaleY(1);
-      opacity: 1;
-      box-shadow: 0 0 12px rgba(243, 229, 171, 0.58);
-    }
-
-    .module-num {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 500;
-      color: rgba(154, 144, 130, 0.54);
-      transition: color 0.2s ease;
-      flex-shrink: 0;
-    }
-
-    .module-item.is-active .module-num {
-      color: var(--gold-bright);
-    }
-
-    .module-label {
-      font-family: var(--font-sans);
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    /* Sidebar Footer */
-    .sidebar-footer {
-      padding: 18px 22px 0;
-      border-top: 1px solid rgba(182, 155, 114, 0.10);
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .preview-meta {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      min-width: 0;
-    }
-
-    .preview-eyebrow {
-      font-family: var(--font-mono);
-      font-size: 9.5px;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: rgba(154, 144, 130, 0.56);
-    }
-
-    .preview-name {
-      font-family: var(--font-sans);
-      font-size: 11.5px;
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--soft-chalk);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .preview-arrows {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .arrow-btn {
-      width: 28px;
-      height: 28px;
-      border-radius: 6px;
-      border: 1px solid var(--gold-dim);
-      background: rgba(20, 19, 23, 0.56);
-      color: var(--muted-sand);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: all 0.22s var(--ease-silk);
-    }
-
-    .arrow-btn:hover {
-      border-color: var(--gold-bright);
-      color: var(--gold-light);
-      background: rgba(182, 155, 114, 0.14);
-    }
-
-    .arrow-btn svg {
-      width: 13px;
-      height: 13px;
-    }
-
-    /* =====================================================================
-       RIGHT SHOWCASE STAGE & FULL-CLICKABLE CARD
-       ===================================================================== */
-    .showcase-stage {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 36px 42px;
-      overflow: hidden;
-      min-width: 0;
-    }
-
-    .showcase-card {
-      position: relative;
-      width: 100%;
-      max-width: 1140px;
-      height: 100%;
-      max-height: 620px;
-      border-radius: 16px;
-      border: 1px solid var(--border-card);
-      background:
-        radial-gradient(ellipse 70% 80% at 74% 50%, rgba(182, 155, 114, 0.06), transparent 72%),
-        linear-gradient(145deg, rgba(18, 17, 20, 0.94) 0%, rgba(11, 10, 13, 0.97) 100%);
-      box-shadow:
-        0 32px 80px rgba(0, 0, 0, 0.65),
-        inset 0 1px 0 rgba(243, 229, 171, 0.09);
-      display: grid;
-      grid-template-columns: 1fr 1.08fr;
-      overflow: hidden;
-      cursor: pointer;
-      outline: none;
-      opacity: 1;
-      transform: translateY(0);
-      transition:
-        opacity 220ms var(--ease-silk),
-        transform 280ms var(--ease-silk),
-        border-color 280ms var(--ease-silk),
-        box-shadow 280ms var(--ease-silk);
-    }
-
-    .showcase-card:hover,
-    .showcase-card:focus-visible {
-      border-color: var(--border-strong);
-      transform: translateY(-2px);
-      box-shadow:
-        0 38px 88px rgba(0, 0, 0, 0.72),
-        0 0 32px rgba(182, 155, 114, 0.12),
-        inset 0 1px 0 rgba(243, 229, 171, 0.14);
-    }
-
-    .showcase-card.is-switching {
-      opacity: 0;
-      transform: translateY(6px);
-    }
-
-    /* Subtle hover micro-hint */
-    .card-open-hint {
-      position: absolute;
-      top: 16px;
-      right: 20px;
-      z-index: 4;
-      font-family: var(--font-mono);
-      font-size: 9.5px;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--gold-bright);
-      opacity: 0;
-      transform: translateY(-3px);
-      transition: opacity 240ms var(--ease-silk), transform 240ms var(--ease-silk);
-      pointer-events: none;
-    }
-
-    .showcase-card:hover .card-open-hint,
-    .showcase-card:focus-visible .card-open-hint {
-      opacity: 0.85;
-      transform: translateY(0);
-    }
-
-    /* Left Editorial Copy */
-    .card-copy {
-      container-type: inline-size;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: flex-start;
-      padding: 46px 44px 46px 52px;
-      min-width: 0;
-    }
-
-    .card-eyebrow {
-      font-family: var(--font-mono);
-      font-size: 10.5px;
-      font-weight: 500;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--gold-bright);
-      margin-bottom: 22px;
-    }
-
-    .card-title {
-      font-family: var(--font-sans);
-      font-size: clamp(12px, 8cqw, 32px);
-      font-weight: 800;
-      line-height: 1.1;
-      letter-spacing: -0.02em;
-      text-transform: uppercase;
-      white-space: nowrap;
-      color: var(--soft-chalk);
-      margin-bottom: 18px;
-      max-width: 440px;
-    }
-
-    .card-desc {
-      font-size: 14px;
-      line-height: 1.72;
-      color: var(--muted-sand);
-      max-width: 390px;
-      margin-bottom: 34px;
-    }
-
-    .cta-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 12px 24px;
-      border-radius: 999px;
-      border: 1px solid rgba(212, 188, 148, 0.45);
-      background: linear-gradient(135deg, rgba(182, 155, 114, 0.16) 0%, rgba(182, 155, 114, 0.05) 100%);
-      color: var(--gold-light);
-      font-family: var(--font-sans);
-      font-size: 12.5px;
-      font-weight: 500;
-      letter-spacing: 0.02em;
-      text-decoration: none;
-      cursor: pointer;
-      transition: all 0.25s var(--ease-silk);
-    }
-
-    .showcase-card:hover .cta-btn,
-    .cta-btn:hover {
-      border-color: var(--gold-light);
-      background: linear-gradient(135deg, rgba(212, 188, 148, 0.24) 0%, rgba(182, 155, 114, 0.10) 100%);
-      box-shadow: 0 0 24px rgba(182, 155, 114, 0.22);
-      color: #fffaf0;
-    }
-
-    .cta-arrow {
-      transition: transform 0.22s var(--ease-silk);
-    }
-
-    .showcase-card:hover .cta-arrow {
-      transform: translateX(4px);
-    }
-
-    /* Right Live Preview Panel */
-    .card-preview {
-      position: relative;
-      margin: 26px 26px 26px 0;
-      border-radius: 12px;
-      border: 1px solid var(--border-subtle);
-      background: rgba(8, 8, 10, 0.78);
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .preview-pane {
-      position: absolute;
-      inset: 0;
-      display: none;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .preview-pane.is-active {
-      display: flex;
-    }
-
-    .preview-pane canvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    .preview-corner-tag {
-      position: absolute;
-      bottom: 14px;
-      right: 16px;
-      padding: 5px 10px;
-      border-radius: 6px;
-      border: 1px solid var(--gold-dim);
-      background: rgba(12, 11, 14, 0.82);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      font-family: var(--font-mono);
-      font-size: 9px;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--gold-bright);
-      pointer-events: none;
-    }
-
-    /* 04 NOESIS Notes Miniature UI Preview */
-    .notes-mini {
-      width: 86%;
-      max-width: 390px;
-      height: 230px;
-      border-radius: 11px;
-      border: 1px solid var(--border-card);
-      background: linear-gradient(180deg, rgba(20, 19, 23, 0.94), rgba(11, 10, 13, 0.98));
-      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.62);
-      display: grid;
-      grid-template-columns: 108px 1fr;
-      overflow: hidden;
-    }
-
-    .notes-mini-side {
-      border-right: 1px solid var(--border-subtle);
-      background: rgba(12, 11, 14, 0.65);
-      padding: 12px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .notes-mini-brand {
-      font-family: var(--font-mono);
-      font-size: 8px;
-      letter-spacing: 0.12em;
-      color: var(--gold-bright);
-      text-transform: uppercase;
-      padding-bottom: 6px;
-      border-bottom: 1px solid var(--border-subtle);
-    }
-
-    .notes-mini-item {
-      padding: 6px 7px;
-      border-radius: 6px;
-      font-size: 9px;
-      color: var(--muted-sand);
-    }
-
-    .notes-mini-item.active {
-      background: rgba(182, 155, 114, 0.14);
-      border: 1px solid var(--gold-dim);
-      color: var(--soft-chalk);
-      font-weight: 600;
-    }
-
-    .notes-mini-main {
-      padding: 16px 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .notes-mini-meta {
-      display: flex;
-      justify-content: space-between;
-      font-family: var(--font-mono);
-      font-size: 8px;
-      color: var(--muted-sand);
-    }
-
-    .notes-mini-title {
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--soft-chalk);
-      letter-spacing: -0.02em;
-    }
-
-    .notes-cursor {
-      display: inline-block;
-      width: 2px;
-      height: 13px;
-      background: var(--gold-bright);
-      margin-left: 3px;
-      vertical-align: -2px;
-      animation: blinkCursor 1.05s steps(2, start) infinite;
-    }
-
-    @keyframes blinkCursor {
-      0%, 49% { opacity: 1; }
-      50%, 100% { opacity: 0; }
-    }
-
-    .notes-mini-body {
-      font-size: 10.5px;
-      line-height: 1.6;
-      color: var(--muted-sand);
-    }
-
-    .notes-mini-check {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 9.5px;
-      color: var(--soft-chalk);
-      margin-top: 2px;
-    }
-
-    .notes-mini-box {
-      width: 10px;
-      height: 10px;
-      border-radius: 3px;
-      border: 1px solid var(--gold-bright);
-      background: rgba(182, 155, 114, 0.25);
-      display: inline-block;
-    }
-
-    /* 05 NOESIS Pomodoro Miniature Preview */
-    .pomo-mini {
-      width: 84%;
-      max-width: 320px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .pomo-pills {
-      display: inline-flex;
-      padding: 3px;
-      border-radius: 999px;
-      border: 1px solid var(--gold-dim);
-      background: rgba(0, 0, 0, 0.36);
-      gap: 3px;
-    }
-
-    .pomo-pill {
-      padding: 5px 11px;
-      border-radius: 999px;
-      font-size: 9.5px;
-      font-weight: 500;
-      color: var(--muted-sand);
-    }
-
-    .pomo-pill.active {
-      background: linear-gradient(135deg, #d4bc94, #b69b72);
-      color: #0c0b0d;
-      font-weight: 700;
-    }
-
-    .pomo-clock {
-      font-family: var(--font-sans);
-      font-size: 56px;
-      font-weight: 300;
-      letter-spacing: -0.06em;
-      line-height: 1;
-      color: var(--soft-chalk);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .pomo-bar-wrap {
-      width: 100%;
-      max-width: 220px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .pomo-bar-track {
-      width: 100%;
-      height: 3px;
-      border-radius: 999px;
-      background: rgba(182, 155, 114, 0.16);
-      overflow: hidden;
-    }
-
-    .pomo-bar-fill {
-      height: 100%;
-      width: 4%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #b69b72, #f3e5ab);
-      transition: width 0.5s linear;
-    }
-
-    .pomo-sub {
-      font-family: var(--font-mono);
-      font-size: 9px;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--muted-sand);
-      text-align: center;
-    }
-
-    /* =====================================================================
-       DOUBLE VAULT-DOOR INTRO OVERLAY (#introOverlay)
-       ===================================================================== */
-    #introOverlay {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      overflow: hidden;
-      background: transparent;
-      display: none;
-    }
-
-    #introOverlay.is-visible {
-      display: block;
-    }
-
-    .vault-door {
-      position: absolute;
-      top: 0;
-      width: 50%;
-      height: 100%;
-      background: #050506;
-      overflow: hidden;
-      will-change: transform;
-    }
-
-    #doorLeft {
-      left: 0;
-      border-right: 1px solid rgba(182, 155, 114, 0.12);
-    }
-
-    #doorRight {
-      right: 0;
-      border-left: 1px solid rgba(182, 155, 114, 0.12);
-    }
-
-    /* Exact 280x280 centered emblem halves clipped seamlessly at 50% */
-    .door-emblem {
-      position: absolute;
-      top: 50%;
-      width: 280px;
-      height: 280px;
-      transform: translate(-50%, -50%);
-      pointer-events: none;
-    }
-
-    #doorLeft .door-emblem {
-      left: 100%;
-      clip-path: inset(0 50% 0 0);
-    }
-
-    #doorRight .door-emblem {
-      left: 0%;
-      clip-path: inset(0 0 0 50%);
-    }
-
-    .door-emblem svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    .intro-glow {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 380px;
-      height: 380px;
-      transform: translate(-50%, -50%);
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(212, 188, 148, 0.22) 0%, rgba(182, 155, 114, 0.05) 48%, transparent 72%);
-      opacity: 0;
-      pointer-events: none;
-      z-index: 4;
-    }
-
-    .seam-flash {
-      position: absolute;
-      top: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 2px;
-      height: 100%;
-      background: linear-gradient(180deg, transparent 4%, #f3e5ab 50%, transparent 96%);
-      box-shadow: 0 0 28px 6px rgba(212, 188, 148, 0.65);
-      opacity: 0;
-      pointer-events: none;
-      z-index: 5;
-    }
-
-    .intro-wordmark {
-      position: absolute;
-      top: calc(50% + 168px);
-      left: 50%;
-      transform: translateX(-50%);
-      font-family: var(--font-sans);
-      font-size: 26px;
-      font-weight: 700;
-      letter-spacing: 0.46em;
-      padding-left: 0.46em;
-      color: var(--soft-chalk);
-      opacity: 0;
-      pointer-events: none;
-      z-index: 6;
-      white-space: nowrap;
-    }
-
-    /* Floating Skip Intro -> pill button (visible ONLY during intro playback) */
-    #skipIntroBtn {
-      position: fixed;
-      right: 28px;
-      bottom: 26px;
-      z-index: 10010;
-      padding: 10px 18px;
-      border-radius: 999px;
-      border: 1px solid rgba(212, 188, 148, 0.42);
-      background: rgba(14, 13, 16, 0.86);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      color: var(--gold-light);
-      font-family: var(--font-mono);
-      font-size: 10.5px;
-      font-weight: 500;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      cursor: pointer;
-      display: none;
-      align-items: center;
-      gap: 8px;
-      transition: all 0.25s var(--ease-silk);
-    }
-
-    #skipIntroBtn.is-visible {
-      display: inline-flex;
-    }
-
-    #skipIntroBtn:hover {
-      border-color: var(--gold-light);
-      background: rgba(182, 155, 114, 0.18);
-      box-shadow: 0 0 22px rgba(182, 155, 114, 0.22);
-      color: #fffaf0;
-    }
-
-    /* Dark Exit Veil (420ms fade on navigation) */
-    .exit-veil {
-      position: fixed;
-      inset: 0;
-      z-index: 9500;
-      background: #050506;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 420ms var(--ease-silk);
-    }
-
-    body.is-exiting .exit-veil {
-      opacity: 1;
-      pointer-events: all;
-    }
-
-    /* =====================================================================
-       RESPONSIVE (< 900px)
-       ===================================================================== */
-    @media (max-width: 900px) {
-      html, body {
-        overflow-y: auto;
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NOESIS STUDIO</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root {
+        --bg: #0c0b0d;
+        --surface: rgba(20, 19, 23, 0.72);
+        --gold: #b69b72;
+        --gold-bright: #d4bc94;
+        --gold-light: #f3e5ab;
+        --gold-dim: rgba(182, 155, 114, 0.22);
+        --soft-chalk: #ece7df;
+        --muted-sand: #9a9082;
+        --border-subtle: rgba(182, 155, 114, 0.14);
+        --border-card: rgba(182, 155, 114, 0.24);
+        --border-strong: rgba(212, 188, 148, 0.55);
+        --font-sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+        --font-mono: "JetBrains Mono", ui-monospace, monospace;
+        --ease-silk: cubic-bezier(0.22, 1, 0.36, 1);
       }
-      .app-shell {
-        height: auto;
-        min-height: 100vh;
-      }
-      .top-header {
-        height: 74px;
-      }
-      .brand-emblem {
-        width: 44px;
-        height: 44px;
-      }
-      .brand-wordmark {
-        font-size: 21px;
-        gap: 10px;
-      }
-      .brand-wordmark .secondary {
-        font-size: 16px;
-      }
-      .replay-btn {
-        right: 16px;
-      }
-      .workspace {
-        grid-template-columns: 1fr;
-        grid-template-rows: auto 1fr;
-        overflow: visible;
-      }
-      .sidebar {
-        border-right: none;
-        border-bottom: 1px solid var(--border-subtle);
-        padding: 12px 14px;
-      }
-      .module-list {
-        flex-direction: row;
-        overflow-x: auto;
-        gap: 6px;
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
         padding: 0;
       }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        background-color: var(--bg);
+        color: var(--soft-chalk);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        overflow: hidden;
+      }
+
+      /* Ambient Warm Radial Glow & Faint Dotted Drafting Grid */
+      .ambient-glow {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        background:
+          radial-gradient(
+            ellipse 72% 60% at 60% 48%,
+            rgba(182, 155, 114, 0.1),
+            transparent 68%
+          ),
+          radial-gradient(
+            circle at 20% 20%,
+            rgba(212, 188, 148, 0.045),
+            transparent 48%
+          ),
+          radial-gradient(
+            circle at 82% 84%,
+            rgba(138, 109, 59, 0.05),
+            transparent 54%
+          );
+      }
+
+      .draft-grid {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        background-image:
+          radial-gradient(
+            circle,
+            rgba(182, 155, 114, 0.15) 1px,
+            transparent 1px
+          ),
+          linear-gradient(
+            to right,
+            rgba(182, 155, 114, 0.025) 1px,
+            transparent 1px
+          ),
+          linear-gradient(
+            to bottom,
+            rgba(182, 155, 114, 0.025) 1px,
+            transparent 1px
+          );
+        background-size:
+          26px 26px,
+          104px 104px,
+          104px 104px;
+        -webkit-mask-image: radial-gradient(
+          ellipse 90% 86% at 56% 50%,
+          rgba(0, 0, 0, 0.88) 0%,
+          rgba(0, 0, 0, 0.25) 75%,
+          transparent 100%
+        );
+        mask-image: radial-gradient(
+          ellipse 90% 86% at 56% 50%,
+          rgba(0, 0, 0, 0.88) 0%,
+          rgba(0, 0, 0, 0.25) 75%,
+          transparent 100%
+        );
+      }
+
+      /* =====================================================================
+       MAIN EDITORIAL PORTAL SHELL
+       ===================================================================== */
+      .app-shell {
+        position: relative;
+        z-index: 1;
+        width: 100vw;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        transform-origin: center center;
+      }
+
+      /* Top Header (88px, NO horizontal navigation tabs, NO decorative dot) */
+      .top-header {
+        position: relative;
+        height: 88px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 24px;
+        border-bottom: 1px solid var(--border-subtle);
+        background: rgba(12, 11, 13, 0.72);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+      }
+
+      .brand-lockup {
+        display: inline-flex;
+        align-items: center;
+        gap: 16px;
+        text-decoration: none;
+        color: var(--soft-chalk);
+        user-select: none;
+      }
+
+      .brand-emblem {
+        width: 56px;
+        height: 56px;
+        flex-shrink: 0;
+        filter: drop-shadow(0 0 18px rgba(182, 155, 114, 0.16));
+      }
+
+      .brand-wordmark {
+        font-family: var(--font-sans);
+        font-size: 28px;
+        line-height: 1;
+        display: inline-flex;
+        align-items: baseline;
+        gap: 14px;
+      }
+
+      .brand-wordmark .primary {
+        font-weight: 800;
+        letter-spacing: 0.16em;
+        color: var(--soft-chalk);
+      }
+
+      .brand-wordmark .secondary {
+        font-weight: 300;
+        color: var(--muted-sand);
+        font-size: 22px;
+        letter-spacing: 0.24em;
+      }
+
+      /* Top-right Square Glass Replay Intro Button */
+      .replay-btn {
+        position: absolute;
+        right: 28px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 38px;
+        height: 38px;
+        border-radius: 9px;
+        border: 1px solid var(--border-card);
+        background: var(--surface);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        color: var(--muted-sand);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.25s var(--ease-silk);
+      }
+
+      .replay-btn:hover {
+        border-color: var(--gold-bright);
+        color: var(--gold-light);
+        background: rgba(182, 155, 114, 0.14);
+        box-shadow: 0 0 18px rgba(182, 155, 114, 0.2);
+      }
+
+      .replay-btn svg {
+        width: 16px;
+        height: 16px;
+      }
+
+      /* Main Split Layout */
+      .workspace {
+        flex: 1;
+        min-height: 0;
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        overflow: hidden;
+      }
+
+      /* =====================================================================
+       LEFT VERTICAL SIDEBAR (NO DOTS)
+       ===================================================================== */
+      .sidebar {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        border-right: 1px solid var(--border-subtle);
+        background: rgba(9, 8, 10, 0.56);
+        padding: 24px 0 22px;
+        overflow: hidden;
+      }
+
+      .module-list {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding: 0 14px;
+      }
+
       .module-item {
-        width: auto;
-        border-bottom: none;
-        padding: 10px 14px;
+        position: relative;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 14px 16px 14px 20px;
+        border: none;
+        border-bottom: 1px solid rgba(182, 155, 114, 0.08);
+        border-radius: 6px;
+        background: transparent;
+        color: var(--muted-sand);
+        text-align: left;
+        cursor: pointer;
+        transition:
+          background 0.25s var(--ease-silk),
+          color 0.2s ease;
+      }
+
+      /* Crisp 3px Glowing Gold Vertical Bar on Active State */
+      .module-item::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 9px;
+        bottom: 9px;
+        width: 3px;
+        border-radius: 3px;
+        background: var(--gold-light);
+        transform: scaleY(0);
+        opacity: 0;
+        transition:
+          transform 0.28s var(--ease-silk),
+          opacity 0.22s ease;
+      }
+
+      .module-item:hover {
+        background: rgba(182, 155, 114, 0.05);
+        color: var(--soft-chalk);
+      }
+
+      .module-item.is-active {
+        background: linear-gradient(
+          90deg,
+          rgba(182, 155, 114, 0.16) 0%,
+          rgba(182, 155, 114, 0.04) 76%,
+          transparent 100%
+        );
+        color: var(--soft-chalk);
+      }
+
+      .module-item.is-active::before {
+        transform: scaleY(1);
+        opacity: 1;
+        box-shadow: 0 0 12px rgba(243, 229, 171, 0.58);
+      }
+
+      .module-num {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 500;
+        color: rgba(154, 144, 130, 0.54);
+        transition: color 0.2s ease;
         flex-shrink: 0;
       }
-      .module-item::before {
-        left: 12px;
-        right: 12px;
-        top: auto;
-        bottom: 0;
-        width: auto;
-        height: 3px;
-        transform: scaleX(0);
+
+      .module-item.is-active .module-num {
+        color: var(--gold-bright);
       }
-      .module-item.is-active::before {
-        transform: scaleX(1);
+
+      .module-label {
+        font-family: var(--font-sans);
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
+
+      /* Sidebar Footer */
       .sidebar-footer {
+        padding: 18px 22px 0;
+        border-top: 1px solid rgba(182, 155, 114, 0.1);
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .preview-meta {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+      }
+
+      .preview-eyebrow {
+        font-family: var(--font-mono);
+        font-size: 9.5px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: rgba(154, 144, 130, 0.56);
+      }
+
+      .preview-name {
+        font-family: var(--font-sans);
+        font-size: 11.5px;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--soft-chalk);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .preview-arrows {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+
+      .arrow-btn {
+        width: 28px;
+        height: 28px;
+        border-radius: 6px;
+        border: 1px solid var(--gold-dim);
+        background: rgba(20, 19, 23, 0.56);
+        color: var(--muted-sand);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.22s var(--ease-silk);
+      }
+
+      .arrow-btn:hover {
+        border-color: var(--gold-bright);
+        color: var(--gold-light);
+        background: rgba(182, 155, 114, 0.14);
+      }
+
+      .arrow-btn svg {
+        width: 13px;
+        height: 13px;
+      }
+
+      /* =====================================================================
+       RIGHT SHOWCASE STAGE & FULL-CLICKABLE CARD
+       ===================================================================== */
+      .showcase-stage {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 36px 42px;
+        overflow: hidden;
+        min-width: 0;
+      }
+
+      .showcase-card {
+        position: relative;
+        width: 100%;
+        max-width: 1140px;
+        height: 100%;
+        max-height: 620px;
+        border-radius: 16px;
+        border: 1px solid var(--border-card);
+        background:
+          radial-gradient(
+            ellipse 70% 80% at 74% 50%,
+            rgba(182, 155, 114, 0.06),
+            transparent 72%
+          ),
+          linear-gradient(
+            145deg,
+            rgba(18, 17, 20, 0.94) 0%,
+            rgba(11, 10, 13, 0.97) 100%
+          );
+        box-shadow:
+          0 32px 80px rgba(0, 0, 0, 0.65),
+          inset 0 1px 0 rgba(243, 229, 171, 0.09);
+        display: grid;
+        grid-template-columns: 1fr 1.08fr;
+        overflow: hidden;
+        cursor: pointer;
+        outline: none;
+        opacity: 1;
+        transform: translateY(0);
+        transition:
+          opacity 220ms var(--ease-silk),
+          transform 280ms var(--ease-silk),
+          border-color 280ms var(--ease-silk),
+          box-shadow 280ms var(--ease-silk);
+      }
+
+      .showcase-card:hover,
+      .showcase-card:focus-visible {
+        border-color: var(--border-strong);
+        transform: translateY(-2px);
+        box-shadow:
+          0 38px 88px rgba(0, 0, 0, 0.72),
+          0 0 32px rgba(182, 155, 114, 0.12),
+          inset 0 1px 0 rgba(243, 229, 171, 0.14);
+      }
+
+      .showcase-card.is-switching {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+
+      /* Subtle hover micro-hint */
+      .card-open-hint {
+        position: absolute;
+        top: 16px;
+        right: 20px;
+        z-index: 4;
+        font-family: var(--font-mono);
+        font-size: 9.5px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--gold-bright);
+        opacity: 0;
+        transform: translateY(-3px);
+        transition:
+          opacity 240ms var(--ease-silk),
+          transform 240ms var(--ease-silk);
+        pointer-events: none;
+      }
+
+      .showcase-card:hover .card-open-hint,
+      .showcase-card:focus-visible .card-open-hint {
+        opacity: 0.85;
+        transform: translateY(0);
+      }
+
+      /* Left Editorial Copy */
+      .card-copy {
+        container-type: inline-size;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: flex-start;
+        padding: 46px 44px 46px 52px;
+        min-width: 0;
+      }
+
+      .card-eyebrow {
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        font-weight: 500;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--gold-bright);
+        margin-bottom: 22px;
+      }
+
+      .card-title {
+        font-family: var(--font-sans);
+        font-size: clamp(12px, 8cqw, 32px);
+        font-weight: 800;
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        color: var(--soft-chalk);
+        margin-bottom: 18px;
+        max-width: 440px;
+      }
+
+      .card-desc {
+        font-size: 14px;
+        line-height: 1.72;
+        color: var(--muted-sand);
+        max-width: 390px;
+        margin-bottom: 34px;
+      }
+
+      .cta-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 24px;
+        border-radius: 999px;
+        border: 1px solid rgba(212, 188, 148, 0.45);
+        background: linear-gradient(
+          135deg,
+          rgba(182, 155, 114, 0.16) 0%,
+          rgba(182, 155, 114, 0.05) 100%
+        );
+        color: var(--gold-light);
+        font-family: var(--font-sans);
+        font-size: 12.5px;
+        font-weight: 500;
+        letter-spacing: 0.02em;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.25s var(--ease-silk);
+      }
+
+      .showcase-card:hover .cta-btn,
+      .cta-btn:hover {
+        border-color: var(--gold-light);
+        background: linear-gradient(
+          135deg,
+          rgba(212, 188, 148, 0.24) 0%,
+          rgba(182, 155, 114, 0.1) 100%
+        );
+        box-shadow: 0 0 24px rgba(182, 155, 114, 0.22);
+        color: #fffaf0;
+      }
+
+      .cta-arrow {
+        transition: transform 0.22s var(--ease-silk);
+      }
+
+      .showcase-card:hover .cta-arrow {
+        transform: translateX(4px);
+      }
+
+      /* Right Live Preview Panel */
+      .card-preview {
+        position: relative;
+        margin: 26px 26px 26px 0;
+        border-radius: 12px;
+        border: 1px solid var(--border-subtle);
+        background: rgba(8, 8, 10, 0.78);
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .preview-pane {
+        position: absolute;
+        inset: 0;
+        display: none;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .preview-pane.is-active {
+        display: flex;
+      }
+
+      .preview-pane canvas {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+
+      .preview-corner-tag {
+        position: absolute;
+        bottom: 14px;
+        right: 16px;
+        padding: 5px 10px;
+        border-radius: 6px;
+        border: 1px solid var(--gold-dim);
+        background: rgba(12, 11, 14, 0.82);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        font-family: var(--font-mono);
+        font-size: 9px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--gold-bright);
+        pointer-events: none;
+      }
+
+      /* 04 NOESIS Notes Miniature UI Preview */
+      .notes-mini {
+        width: 86%;
+        max-width: 390px;
+        height: 230px;
+        border-radius: 11px;
+        border: 1px solid var(--border-card);
+        background: linear-gradient(
+          180deg,
+          rgba(20, 19, 23, 0.94),
+          rgba(11, 10, 13, 0.98)
+        );
+        box-shadow: 0 22px 48px rgba(0, 0, 0, 0.62);
+        display: grid;
+        grid-template-columns: 108px 1fr;
+        overflow: hidden;
+      }
+
+      .notes-mini-side {
+        border-right: 1px solid var(--border-subtle);
+        background: rgba(12, 11, 14, 0.65);
+        padding: 12px 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .notes-mini-brand {
+        font-family: var(--font-mono);
+        font-size: 8px;
+        letter-spacing: 0.12em;
+        color: var(--gold-bright);
+        text-transform: uppercase;
+        padding-bottom: 6px;
+        border-bottom: 1px solid var(--border-subtle);
+      }
+
+      .notes-mini-item {
+        padding: 6px 7px;
+        border-radius: 6px;
+        font-size: 9px;
+        color: var(--muted-sand);
+      }
+
+      .notes-mini-item.active {
+        background: rgba(182, 155, 114, 0.14);
+        border: 1px solid var(--gold-dim);
+        color: var(--soft-chalk);
+        font-weight: 600;
+      }
+
+      .notes-mini-main {
+        padding: 16px 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .notes-mini-meta {
+        display: flex;
+        justify-content: space-between;
+        font-family: var(--font-mono);
+        font-size: 8px;
+        color: var(--muted-sand);
+      }
+
+      .notes-mini-title {
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--soft-chalk);
+        letter-spacing: -0.02em;
+      }
+
+      .notes-cursor {
+        display: inline-block;
+        width: 2px;
+        height: 13px;
+        background: var(--gold-bright);
+        margin-left: 3px;
+        vertical-align: -2px;
+        animation: blinkCursor 1.05s steps(2, start) infinite;
+      }
+
+      @keyframes blinkCursor {
+        0%,
+        49% {
+          opacity: 1;
+        }
+        50%,
+        100% {
+          opacity: 0;
+        }
+      }
+
+      .notes-mini-body {
+        font-size: 10.5px;
+        line-height: 1.6;
+        color: var(--muted-sand);
+      }
+
+      .notes-mini-check {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 9.5px;
+        color: var(--soft-chalk);
+        margin-top: 2px;
+      }
+
+      .notes-mini-box {
+        width: 10px;
+        height: 10px;
+        border-radius: 3px;
+        border: 1px solid var(--gold-bright);
+        background: rgba(182, 155, 114, 0.25);
+        display: inline-block;
+      }
+
+      /* 05 NOESIS Pomodoro Miniature Preview */
+      .pomo-mini {
+        width: 84%;
+        max-width: 320px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+      }
+
+      .pomo-pills {
+        display: inline-flex;
+        padding: 3px;
+        border-radius: 999px;
+        border: 1px solid var(--gold-dim);
+        background: rgba(0, 0, 0, 0.36);
+        gap: 3px;
+      }
+
+      .pomo-pill {
+        padding: 5px 11px;
+        border-radius: 999px;
+        font-size: 9.5px;
+        font-weight: 500;
+        color: var(--muted-sand);
+      }
+
+      .pomo-pill.active {
+        background: linear-gradient(135deg, #d4bc94, #b69b72);
+        color: #0c0b0d;
+        font-weight: 700;
+      }
+
+      .pomo-clock {
+        font-family: var(--font-sans);
+        font-size: 56px;
+        font-weight: 300;
+        letter-spacing: -0.06em;
+        line-height: 1;
+        color: var(--soft-chalk);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .pomo-bar-wrap {
+        width: 100%;
+        max-width: 220px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .pomo-bar-track {
+        width: 100%;
+        height: 3px;
+        border-radius: 999px;
+        background: rgba(182, 155, 114, 0.16);
+        overflow: hidden;
+      }
+
+      .pomo-bar-fill {
+        height: 100%;
+        width: 4%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #b69b72, #f3e5ab);
+        transition: width 0.5s linear;
+      }
+
+      .pomo-sub {
+        font-family: var(--font-mono);
+        font-size: 9px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--muted-sand);
+        text-align: center;
+      }
+
+      /* =====================================================================
+       DOUBLE VAULT-DOOR INTRO OVERLAY (#introOverlay)
+       ===================================================================== */
+      #introOverlay {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        overflow: hidden;
+        background: transparent;
         display: none;
       }
-      .showcase-stage {
-        padding: 20px 16px 32px;
-      }
-      .showcase-card {
-        grid-template-columns: 1fr;
-        max-height: none;
-      }
-      .card-copy {
-        padding: 28px 22px 22px;
-      }
-      .card-preview {
-        margin: 0 18px 18px;
-        height: 260px;
-      }
-    }
-  </style>
-</head>
-<body>
 
-  <div class="ambient-glow" aria-hidden="true"></div>
-  <div class="draft-grid" aria-hidden="true"></div>
+      #introOverlay.is-visible {
+        display: block;
+      }
 
-  <!-- Double Vault-Door Intro Overlay -->
-  <div id="introOverlay" role="dialog" aria-label="NOESIS Opening Animation">
-    <div id="doorLeft" class="vault-door">
-      <div class="door-emblem" id="doorLeftEmblem"></div>
+      .vault-door {
+        position: absolute;
+        top: 0;
+        width: 50%;
+        height: 100%;
+        background: #050506;
+        overflow: hidden;
+        will-change: transform;
+      }
+
+      #doorLeft {
+        left: 0;
+        border-right: 1px solid rgba(182, 155, 114, 0.12);
+      }
+
+      #doorRight {
+        right: 0;
+        border-left: 1px solid rgba(182, 155, 114, 0.12);
+      }
+
+      /* Exact 280x280 centered emblem halves clipped seamlessly at 50% */
+      .door-emblem {
+        position: absolute;
+        top: 50%;
+        width: 280px;
+        height: 280px;
+        transform: translate(-50%, -50%);
+        pointer-events: none;
+      }
+
+      #doorLeft .door-emblem {
+        left: 100%;
+        clip-path: inset(0 50% 0 0);
+      }
+
+      #doorRight .door-emblem {
+        left: 0%;
+        clip-path: inset(0 0 0 50%);
+      }
+
+      .door-emblem svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+
+      .intro-glow {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 380px;
+        height: 380px;
+        transform: translate(-50%, -50%);
+        border-radius: 50%;
+        background: radial-gradient(
+          circle,
+          rgba(212, 188, 148, 0.22) 0%,
+          rgba(182, 155, 114, 0.05) 48%,
+          transparent 72%
+        );
+        opacity: 0;
+        pointer-events: none;
+        z-index: 4;
+      }
+
+      .seam-flash {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 2px;
+        height: 100%;
+        background: linear-gradient(
+          180deg,
+          transparent 4%,
+          #f3e5ab 50%,
+          transparent 96%
+        );
+        box-shadow: 0 0 28px 6px rgba(212, 188, 148, 0.65);
+        opacity: 0;
+        pointer-events: none;
+        z-index: 5;
+      }
+
+      .intro-wordmark {
+        position: absolute;
+        top: calc(50% + 168px);
+        left: 50%;
+        transform: translateX(-50%);
+        font-family: var(--font-sans);
+        font-size: 26px;
+        font-weight: 700;
+        letter-spacing: 0.46em;
+        padding-left: 0.46em;
+        color: var(--soft-chalk);
+        opacity: 0;
+        pointer-events: none;
+        z-index: 6;
+        white-space: nowrap;
+      }
+
+      /* Floating Skip Intro -> pill button (visible ONLY during intro playback) */
+      #skipIntroBtn {
+        position: fixed;
+        right: 28px;
+        bottom: 26px;
+        z-index: 10010;
+        padding: 10px 18px;
+        border-radius: 999px;
+        border: 1px solid rgba(212, 188, 148, 0.42);
+        background: rgba(14, 13, 16, 0.86);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        color: var(--gold-light);
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        font-weight: 500;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        cursor: pointer;
+        display: none;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.25s var(--ease-silk);
+      }
+
+      #skipIntroBtn.is-visible {
+        display: inline-flex;
+      }
+
+      #skipIntroBtn:hover {
+        border-color: var(--gold-light);
+        background: rgba(182, 155, 114, 0.18);
+        box-shadow: 0 0 22px rgba(182, 155, 114, 0.22);
+        color: #fffaf0;
+      }
+
+      /* Dark Exit Veil (420ms fade on navigation) */
+      .exit-veil {
+        position: fixed;
+        inset: 0;
+        z-index: 9500;
+        background: #050506;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 420ms var(--ease-silk);
+      }
+
+      body.is-exiting .exit-veil {
+        opacity: 1;
+        pointer-events: all;
+      }
+
+      /* =====================================================================
+       RESPONSIVE (< 900px)
+       ===================================================================== */
+      @media (max-width: 900px) {
+        html,
+        body {
+          overflow-y: auto;
+        }
+        .app-shell {
+          height: auto;
+          min-height: 100vh;
+        }
+        .top-header {
+          height: 74px;
+        }
+        .brand-emblem {
+          width: 44px;
+          height: 44px;
+        }
+        .brand-wordmark {
+          font-size: 21px;
+          gap: 10px;
+        }
+        .brand-wordmark .secondary {
+          font-size: 16px;
+        }
+        .replay-btn {
+          right: 16px;
+        }
+        .workspace {
+          grid-template-columns: 1fr;
+          grid-template-rows: auto 1fr;
+          overflow: visible;
+        }
+        .sidebar {
+          border-right: none;
+          border-bottom: 1px solid var(--border-subtle);
+          padding: 12px 14px;
+        }
+        .module-list {
+          flex-direction: row;
+          overflow-x: auto;
+          gap: 6px;
+          padding: 0;
+        }
+        .module-item {
+          width: auto;
+          border-bottom: none;
+          padding: 10px 14px;
+          flex-shrink: 0;
+        }
+        .module-item::before {
+          left: 12px;
+          right: 12px;
+          top: auto;
+          bottom: 0;
+          width: auto;
+          height: 3px;
+          transform: scaleX(0);
+        }
+        .module-item.is-active::before {
+          transform: scaleX(1);
+        }
+        .sidebar-footer {
+          display: none;
+        }
+        .showcase-stage {
+          padding: 20px 16px 32px;
+        }
+        .showcase-card {
+          grid-template-columns: 1fr;
+          max-height: none;
+        }
+        .card-copy {
+          padding: 28px 22px 22px;
+        }
+        .card-preview {
+          margin: 0 18px 18px;
+          height: 260px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="ambient-glow" aria-hidden="true"></div>
+    <div class="draft-grid" aria-hidden="true"></div>
+
+    <!-- Double Vault-Door Intro Overlay -->
+    <div id="introOverlay" role="dialog" aria-label="NOESIS Opening Animation">
+      <div id="doorLeft" class="vault-door">
+        <div class="door-emblem" id="doorLeftEmblem"></div>
+      </div>
+      <div id="doorRight" class="vault-door">
+        <div class="door-emblem" id="doorRightEmblem"></div>
+      </div>
+      <div id="introGlow" class="intro-glow" aria-hidden="true"></div>
+      <div id="seamFlash" class="seam-flash" aria-hidden="true"></div>
+      <div id="introWordmark" class="intro-wordmark" aria-hidden="true">
+        NOESIS
+      </div>
     </div>
-    <div id="doorRight" class="vault-door">
-      <div class="door-emblem" id="doorRightEmblem"></div>
-    </div>
-    <div id="introGlow" class="intro-glow" aria-hidden="true"></div>
-    <div id="seamFlash" class="seam-flash" aria-hidden="true"></div>
-    <div id="introWordmark" class="intro-wordmark" aria-hidden="true">NOESIS</div>
-  </div>
 
-  <!-- Floating Skip Intro Button (Visible ONLY during intro) -->
-  <button id="skipIntroBtn" type="button" aria-label="Skip Intro Animation">
-    <span>Skip Intro</span>
-    <span>&rarr;</span>
-  </button>
+    <!-- Floating Skip Intro Button (Visible ONLY during intro) -->
+    <button id="skipIntroBtn" type="button" aria-label="Skip Intro Animation">
+      <span>Skip Intro</span>
+      <span>&rarr;</span>
+    </button>
 
-  <!-- Smooth Exit Transition Veil -->
-  <div class="exit-veil" aria-hidden="true"></div>
+    <!-- Smooth Exit Transition Veil -->
+    <div class="exit-veil" aria-hidden="true"></div>
 
-  <!-- Main Editorial Portal -->
-  <div class="app-shell" id="appShell">
+    <!-- Main Editorial Portal -->
+    <div class="app-shell" id="appShell">
+      <!-- Clean 88px Top Header (NO horizontal navigation tabs, NO decorative dot) -->
+      <header class="top-header">
+        <a href="#top" class="brand-lockup" aria-label="NOESIS STUDIO">
+          <svg
+            viewBox="0 0 512 512"
+            class="brand-emblem"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient
+                id="goldGradHeader"
+                x1="0%"
+                y1="0%"
+                x2="100%"
+                y2="100%"
+              >
+                <stop offset="0%" stop-color="#8a6d3b" />
+                <stop offset="25%" stop-color="#d4bc94" />
+                <stop offset="50%" stop-color="#f3e5ab" />
+                <stop offset="78%" stop-color="#b69b72" />
+                <stop offset="100%" stop-color="#7a5e2f" />
+              </linearGradient>
+            </defs>
+            <g
+              fill="none"
+              stroke="url(#goldGradHeader)"
+              stroke-linecap="butt"
+              stroke-linejoin="miter"
+            >
+              <circle cx="256" cy="256" r="228" stroke-width="5" />
+              <path
+                d="M 240 393.1 A 138 138 0 1 1 272 393.1"
+                stroke-width="4.5"
+              />
+              <path d="M 242 143 A 114 114 0 0 0 242 369" stroke-width="4" />
+              <path d="M 270 143 A 114 114 0 0 1 270 369" stroke-width="4" />
+              <path
+                d="M 256 154 L 336 256 L 256 358 L 176 256 Z"
+                stroke-width="4.5"
+              />
+              <path d="M 248 184 L 194 256 L 248 328 Z" stroke-width="4" />
+              <path d="M 264 184 L 318 256 L 264 328 Z" stroke-width="4" />
+            </g>
+          </svg>
+          <span class="brand-wordmark">
+            <span class="primary">NOESIS</span>
+            <span class="secondary">STUDIO</span>
+          </span>
+        </a>
 
-    <!-- Clean 88px Top Header (NO horizontal navigation tabs, NO decorative dot) -->
-    <header class="top-header">
-      <a href="#top" class="brand-lockup" aria-label="NOESIS STUDIO">
-        <svg viewBox="0 0 512 512" class="brand-emblem" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <defs>
-            <linearGradient id="goldGradHeader" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#8a6d3b" />
-              <stop offset="25%" stop-color="#d4bc94" />
-              <stop offset="50%" stop-color="#f3e5ab" />
-              <stop offset="78%" stop-color="#b69b72" />
-              <stop offset="100%" stop-color="#7a5e2f" />
-            </linearGradient>
-          </defs>
-          <g fill="none" stroke="url(#goldGradHeader)" stroke-linecap="butt" stroke-linejoin="miter">
-            <circle cx="256" cy="256" r="228" stroke-width="5" />
-            <path d="M 240 393.1 A 138 138 0 1 1 272 393.1" stroke-width="4.5" />
-            <path d="M 242 143 A 114 114 0 0 0 242 369" stroke-width="4" />
-            <path d="M 270 143 A 114 114 0 0 1 270 369" stroke-width="4" />
-            <path d="M 256 154 L 336 256 L 256 358 L 176 256 Z" stroke-width="4.5" />
-            <path d="M 248 184 L 194 256 L 248 328 Z" stroke-width="4" />
-            <path d="M 264 184 L 318 256 L 264 328 Z" stroke-width="4" />
-          </g>
-        </svg>
-        <span class="brand-wordmark">
-          <span class="primary">NOESIS</span>
-          <span class="secondary">STUDIO</span>
-        </span>
-      </a>
-
-      <button id="replayIntroBtn" type="button" class="replay-btn" title="Replay Intro" aria-label="Replay Intro">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-          <path d="M3 3v5h5" />
-        </svg>
-      </button>
-    </header>
-
-    <!-- Main 2-Column Split Workspace -->
-    <main class="workspace">
-
-      <!-- Left Numbered Sidebar (01 - 06, NO active dots) -->
-      <aside class="sidebar" aria-label="Connected NOESIS Studios">
-        <div class="module-list" role="tablist">
-          <button type="button" class="module-item is-active" data-index="0" role="tab" aria-selected="true">
-            <span class="module-num">01</span>
-            <span class="module-label">NOESIS SIMULATE</span>
-          </button>
-
-          <button type="button" class="module-item" data-index="1" role="tab" aria-selected="false">
-            <span class="module-num">02</span>
-            <span class="module-label">NOESIS GRAPH</span>
-          </button>
-
-          <button type="button" class="module-item" data-index="2" role="tab" aria-selected="false">
-            <span class="module-num">03</span>
-            <span class="module-label">NOESIS COMPILE</span>
-          </button>
-
-          <button type="button" class="module-item" data-index="3" role="tab" aria-selected="false">
-            <span class="module-num">04</span>
-            <span class="module-label">NOESIS NOTES</span>
-          </button>
-
-          <button type="button" class="module-item" data-index="4" role="tab" aria-selected="false">
-            <span class="module-num">05</span>
-            <span class="module-label">NOESIS POMODORO</span>
-          </button>
-
-          <button type="button" class="module-item" data-index="5" role="tab" aria-selected="false">
-            <span class="module-num">06</span>
-            <span class="module-label">NOESIS PHYSICS</span>
-          </button>
-        </div>
-
-        <div class="sidebar-footer">
-          <div class="preview-meta">
-            <span class="preview-eyebrow">Preview</span>
-            <span id="sidebarPreviewName" class="preview-name">NOESIS SIMULATE</span>
-          </div>
-          <div class="preview-arrows">
-            <button id="prevBtn" type="button" class="arrow-btn" aria-label="Previous Studio">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M19 12H5" /><path d="m12 19-7-7 7-7" />
-              </svg>
-            </button>
-            <button id="nextBtn" type="button" class="arrow-btn" aria-label="Next Studio">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M5 12h14" /><path d="m12 5 7 7-7 7" />
-              </svg>
-            </button>
-          </div>
-        </div>
-      </aside>
-
-      <!-- Right Showcase Stage -->
-      <section class="showcase-stage" aria-live="polite">
-        <div
-          id="showcaseCard"
-          class="showcase-card"
-          role="link"
-          tabindex="0"
-          aria-label="Open NOESIS SIMULATE"
+        <button
+          id="replayIntroBtn"
+          type="button"
+          class="replay-btn"
+          title="Replay Intro"
+          aria-label="Replay Intro"
         >
-          <span class="card-open-hint" aria-hidden="true">Click anywhere to open &#x2197;</span>
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+          </svg>
+        </button>
+      </header>
 
-          <!-- Left Editorial Copy -->
-          <div class="card-copy">
-            <div id="cardEyebrow" class="card-eyebrow">DIGITAL CIRCUIT STUDIO / 01</div>
-            <h1 id="cardTitle" class="card-title">SIMULATE EVERYTHING.<br /></h1>
-            <p id="cardDesc" class="card-desc">
-              A curated digital and analog circuit studio with 74xx TTL ICs, live 4-state signal probing, logic analyzer waveforms, and truth table synthesis.
-            </p>
-            <a id="cardCta" href="NOESIS_simulate_landing.html" class="cta-btn">
-              <span id="cardCtaText">Initialize Simulate</span>
-              <span class="cta-arrow">&rarr;</span>
-            </a>
+      <!-- Main 2-Column Split Workspace -->
+      <main class="workspace">
+        <!-- Left Numbered Sidebar (01 - 06, NO active dots) -->
+        <aside class="sidebar" aria-label="Connected NOESIS Studios">
+          <div class="module-list" role="tablist">
+            <button
+              type="button"
+              class="module-item is-active"
+              data-index="0"
+              role="tab"
+              aria-selected="true"
+            >
+              <span class="module-num">01</span>
+              <span class="module-label">NOESIS SIMULATE</span>
+            </button>
+
+            <button
+              type="button"
+              class="module-item"
+              data-index="1"
+              role="tab"
+              aria-selected="false"
+            >
+              <span class="module-num">02</span>
+              <span class="module-label">NOESIS GRAPH</span>
+            </button>
+
+            <button
+              type="button"
+              class="module-item"
+              data-index="2"
+              role="tab"
+              aria-selected="false"
+            >
+              <span class="module-num">03</span>
+              <span class="module-label">NOESIS COMPILE</span>
+            </button>
+
+            <button
+              type="button"
+              class="module-item"
+              data-index="3"
+              role="tab"
+              aria-selected="false"
+            >
+              <span class="module-num">04</span>
+              <span class="module-label">NOESIS NOTES</span>
+            </button>
+
+            <button
+              type="button"
+              class="module-item"
+              data-index="4"
+              role="tab"
+              aria-selected="false"
+            >
+              <span class="module-num">05</span>
+              <span class="module-label">NOESIS POMODORO</span>
+            </button>
+
+            <button
+              type="button"
+              class="module-item"
+              data-index="5"
+              role="tab"
+              aria-selected="false"
+            >
+              <span class="module-num">06</span>
+              <span class="module-label">NOESIS PHYSICS</span>
+            </button>
           </div>
 
-          <!-- Right Live Preview Panel -->
-          <div class="card-preview" id="cardPreview">
-            <!-- 01: Simulate Canvas -->
-            <div class="preview-pane is-active" data-pane="0">
-              <canvas id="simulateCanvas"></canvas>
-              <span class="preview-corner-tag">Half-Adder · Live</span>
+          <div class="sidebar-footer">
+            <div class="preview-meta">
+              <span class="preview-eyebrow">Preview</span>
+              <span id="sidebarPreviewName" class="preview-name"
+                >NOESIS SIMULATE</span
+              >
             </div>
-
-            <!-- 02: Graph Canvas -->
-            <div class="preview-pane" data-pane="1">
-              <canvas id="graphCanvas"></canvas>
-              <span class="preview-corner-tag">Harmonic · Live</span>
-            </div>
-
-            <!-- 03: Compile Pipeline Canvas -->
-            <div class="preview-pane" data-pane="2">
-              <canvas id="compileCanvas"></canvas>
-              <span class="preview-corner-tag">Pipeline · -O2</span>
-            </div>
-
-            <!-- 04: NOESIS Notes Miniature UI Preview -->
-            <div class="preview-pane" data-pane="3">
-              <div class="notes-mini">
-                <div class="notes-mini-side">
-                  <div class="notes-mini-brand">NOESIS notes</div>
-                  <div class="notes-mini-item active">System Brief</div>
-                  <div class="notes-mini-item">Signal Spec</div>
-                  <div class="notes-mini-item">Release Log</div>
-                </div>
-                <div class="notes-mini-main">
-                  <div class="notes-mini-meta">
-                    <span>TODAY</span>
-                    <span style="color: #d4bc94;">SAVED</span>
-                  </div>
-                  <div class="notes-mini-title">
-                    System Brief<span class="notes-cursor"></span>
-                  </div>
-                  <div class="notes-mini-body">
-                    Local-first writing with Markdown preview, sketch markup, and quiet obsidian themes.
-                  </div>
-                  <div class="notes-mini-check">
-                    <span class="notes-mini-box"></span>
-                    <span>Verify final layout geometry</span>
-                  </div>
-                </div>
-              </div>
-              <span class="preview-corner-tag">Notes · Local</span>
-            </div>
-
-            <!-- 05: NOESIS Pomodoro Miniature UI Preview -->
-            <div class="preview-pane" data-pane="4">
-              <div class="pomo-mini">
-                <div class="pomo-pills">
-                  <span class="pomo-pill active">Focus</span>
-                  <span class="pomo-pill">Short break</span>
-                  <span class="pomo-pill">Long break</span>
-                </div>
-                <div id="pomoClock" class="pomo-clock">25:00</div>
-                <div class="pomo-bar-wrap">
-                  <div class="pomo-bar-track">
-                    <div id="pomoBarFill" class="pomo-bar-fill"></div>
-                  </div>
-                  <div class="pomo-sub">NOESIS pomo · Rhythm</div>
-                </div>
-              </div>
-              <span class="preview-corner-tag">Pomodoro · Live</span>
-            </div>
-
-            <!-- 06: NOESIS Physics Canvas -->
-            <div class="preview-pane" data-pane="5">
-              <canvas id="physicsCanvas"></canvas>
-              <span class="preview-corner-tag">Double Pendulum · RK4</span>
+            <div class="preview-arrows">
+              <button
+                id="prevBtn"
+                type="button"
+                class="arrow-btn"
+                aria-label="Previous Studio"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M19 12H5" />
+                  <path d="m12 19-7-7 7-7" />
+                </svg>
+              </button>
+              <button
+                id="nextBtn"
+                type="button"
+                class="arrow-btn"
+                aria-label="Next Studio"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M5 12h14" />
+                  <path d="m12 5 7 7-7 7" />
+                </svg>
+              </button>
             </div>
           </div>
+        </aside>
 
-        </div>
-      </section>
+        <!-- Right Showcase Stage -->
+        <section class="showcase-stage" aria-live="polite">
+          <div
+            id="showcaseCard"
+            class="showcase-card"
+            role="link"
+            tabindex="0"
+            aria-label="Open NOESIS SIMULATE"
+          >
+            <span class="card-open-hint" aria-hidden="true"
+              >Click anywhere to open &#x2197;</span
+            >
 
-    </main>
-  </div>
+            <!-- Left Editorial Copy -->
+            <div class="card-copy">
+              <div id="cardEyebrow" class="card-eyebrow">
+                DIGITAL CIRCUIT STUDIO / 01
+              </div>
+              <h1 id="cardTitle" class="card-title">
+                SIMULATE EVERYTHING.<br />
+              </h1>
+              <p id="cardDesc" class="card-desc">
+                A curated digital and analog circuit studio with 74xx TTL ICs,
+                live 4-state signal probing, logic analyzer waveforms, and truth
+                table synthesis.
+              </p>
+              <a
+                id="cardCta"
+                href="NOESIS_simulate_landing.html"
+                class="cta-btn"
+              >
+                <span id="cardCtaText">Initialize Simulate</span>
+                <span class="cta-arrow">&rarr;</span>
+              </a>
+            </div>
 
-  <script>
-    (() => {
-      'use strict';
+            <!-- Right Live Preview Panel -->
+            <div class="card-preview" id="cardPreview">
+              <!-- 01: Simulate Canvas -->
+              <div class="preview-pane is-active" data-pane="0">
+                <canvas id="simulateCanvas"></canvas>
+                <span class="preview-corner-tag">Half-Adder · Live</span>
+              </div>
 
-      // =====================================================================
-      // 1. CONNECTED NOESIS STUDIOS REGISTRY (EXACT PROJECT FILENAMES)
-      // =====================================================================
-      const STUDIOS = [
-        {
-          previewName: 'NOESIS SIMULATE',
-          title: 'SIMULATE EVERYTHING.',
-          desc: 'A curated digital and analog circuit studio with 74xx TTL ICs, live 4-state signal probing, logic analyzer waveforms, and truth table synthesis.',
-          cta: 'Initialize Simulate',
-          href: 'NOESIS_simulate_landing.html',
-        },
-        {
-          previewName: 'NOESIS GRAPH',
-          title: 'ANALYZE SIGNALS.',
-          desc: 'A real-time mathematical simulation and analytical graphing engine designed with quiet restraint and uncompromising precision.',
-          cta: 'Initialize Graph',
-          href: 'NOESIS_graph_landing.html',
-        },
-        {
-          previewName: 'NOESIS COMPILE',
-          title: 'COMPILE EVERYTHING.',
-          desc: 'Live lexical analysis, interactive AST inspection, optimization passes, and WebAssembly target output in one clean workspace.',
-          cta: 'Initialize Compile',
-          href: 'NOESIS_compile_landing.html',
-        },
-        {
-          previewName: 'NOESIS NOTES',
-          title: 'WRITE CLEARLY.',
-          desc: 'A distraction-free note studio with liquid glass themes, rich formatting, inline checklists, sketch markup, and crisp Markdown preview.',
-          cta: 'Initialize Notes',
-          href: 'NOESIS_notes_landing.html',
-        },
-        {
-          previewName: 'NOESIS POMODORO',
-          title: 'DEEP FOCUS.',
-          desc: 'A curated Pomodoro focus studio with adaptive typography, task management, and zero-distraction rhythm.',
-          cta: 'Initialize Pomodoro',
-          href: 'NOESIS_pomodoro_landing.html',
-        },
-        {
-          previewName: 'NOESIS PHYSICS',
-          title: 'EXPLORE MECHANICS.',
-          desc: 'An interactive classical mechanics laboratory with real-time numerical integration, phase-space trails, and live velocity vectors.',
-          cta: 'Initialize Physics',
-          href: 'NOESIS_physics.html',
-        },
-      ];
+              <!-- 02: Graph Canvas -->
+              <div class="preview-pane" data-pane="1">
+                <canvas id="graphCanvas"></canvas>
+                <span class="preview-corner-tag">Harmonic · Live</span>
+              </div>
 
-      // =====================================================================
-      // 2. DOM REFERENCES
-      // =====================================================================
-      const EXIT_FLAG_KEY = 'noesis_exited';
-      const appShell = document.getElementById('appShell');
-      const introOverlay = document.getElementById('introOverlay');
-      const doorLeft = document.getElementById('doorLeft');
-      const doorRight = document.getElementById('doorRight');
-      const doorLeftEmblem = document.getElementById('doorLeftEmblem');
-      const doorRightEmblem = document.getElementById('doorRightEmblem');
-      const introGlow = document.getElementById('introGlow');
-      const seamFlash = document.getElementById('seamFlash');
-      const introWordmark = document.getElementById('introWordmark');
-      const skipIntroBtn = document.getElementById('skipIntroBtn');
-      const replayIntroBtn = document.getElementById('replayIntroBtn');
+              <!-- 03: Compile Pipeline Canvas -->
+              <div class="preview-pane" data-pane="2">
+                <canvas id="compileCanvas"></canvas>
+                <span class="preview-corner-tag">Pipeline · -O2</span>
+              </div>
 
-      const moduleItems = document.querySelectorAll('.module-item');
-      const previewPanes = document.querySelectorAll('.preview-pane');
-      const sidebarPreviewName = document.getElementById('sidebarPreviewName');
-      const prevBtn = document.getElementById('prevBtn');
-      const nextBtn = document.getElementById('nextBtn');
-      const showcaseCard = document.getElementById('showcaseCard');
-      const cardEyebrow = document.getElementById('cardEyebrow');
-      const cardTitle = document.getElementById('cardTitle');
-      const cardDesc = document.getElementById('cardDesc');
-      const cardCta = document.getElementById('cardCta');
-      const cardCtaText = document.getElementById('cardCtaText');
+              <!-- 04: NOESIS Notes Miniature UI Preview -->
+              <div class="preview-pane" data-pane="3">
+                <div class="notes-mini">
+                  <div class="notes-mini-side">
+                    <div class="notes-mini-brand">NOESIS notes</div>
+                    <div class="notes-mini-item active">System Brief</div>
+                    <div class="notes-mini-item">Signal Spec</div>
+                    <div class="notes-mini-item">Release Log</div>
+                  </div>
+                  <div class="notes-mini-main">
+                    <div class="notes-mini-meta">
+                      <span>TODAY</span>
+                      <span style="color: #d4bc94">SAVED</span>
+                    </div>
+                    <div class="notes-mini-title">
+                      System Brief<span class="notes-cursor"></span>
+                    </div>
+                    <div class="notes-mini-body">
+                      Local-first writing with Markdown preview, sketch markup,
+                      and quiet obsidian themes.
+                    </div>
+                    <div class="notes-mini-check">
+                      <span class="notes-mini-box"></span>
+                      <span>Verify final layout geometry</span>
+                    </div>
+                  </div>
+                </div>
+                <span class="preview-corner-tag">Notes · Local</span>
+              </div>
 
-      // =====================================================================
-      // 3. EXACT NOESIS EMBLEM SVG (pathLength="1" FOR UNIVERSAL STROKE DRAW)
-      // =====================================================================
-      function createIntroEmblemSVG(gradId) {
-        return `
+              <!-- 05: NOESIS Pomodoro Miniature UI Preview -->
+              <div class="preview-pane" data-pane="4">
+                <div class="pomo-mini">
+                  <div class="pomo-pills">
+                    <span class="pomo-pill active">Focus</span>
+                    <span class="pomo-pill">Short break</span>
+                    <span class="pomo-pill">Long break</span>
+                  </div>
+                  <div id="pomoClock" class="pomo-clock">25:00</div>
+                  <div class="pomo-bar-wrap">
+                    <div class="pomo-bar-track">
+                      <div id="pomoBarFill" class="pomo-bar-fill"></div>
+                    </div>
+                    <div class="pomo-sub">NOESIS pomo · Rhythm</div>
+                  </div>
+                </div>
+                <span class="preview-corner-tag">Pomodoro · Live</span>
+              </div>
+
+              <!-- 06: NOESIS Physics Canvas -->
+              <div class="preview-pane" data-pane="5">
+                <canvas id="physicsCanvas"></canvas>
+                <span class="preview-corner-tag">Double Pendulum · RK4</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      (() => {
+        "use strict";
+
+        // =====================================================================
+        // 1. CONNECTED NOESIS STUDIOS REGISTRY (EXACT PROJECT FILENAMES)
+        // =====================================================================
+        const STUDIOS = [
+          {
+            previewName: "NOESIS SIMULATE",
+            title: "SIMULATE EVERYTHING.",
+            desc: "A curated digital and analog circuit studio with 74xx TTL ICs, live 4-state signal probing, logic analyzer waveforms, and truth table synthesis.",
+            cta: "Initialize Simulate",
+            href: "NOESIS_simulate_landing.html",
+          },
+          {
+            previewName: "NOESIS GRAPH",
+            title: "ANALYZE SIGNALS.",
+            desc: "A real-time mathematical simulation and analytical graphing engine designed with quiet restraint and uncompromising precision.",
+            cta: "Initialize Graph",
+            href: "NOESIS_graph_landing.html",
+          },
+          {
+            previewName: "NOESIS COMPILE",
+            title: "COMPILE EVERYTHING.",
+            desc: "Live lexical analysis, interactive AST inspection, optimization passes, and WebAssembly target output in one clean workspace.",
+            cta: "Initialize Compile",
+            href: "NOESIS_compile_landing.html",
+          },
+          {
+            previewName: "NOESIS NOTES",
+            title: "WRITE CLEARLY.",
+            desc: "A distraction-free note studio with liquid glass themes, rich formatting, inline checklists, sketch markup, and crisp Markdown preview.",
+            cta: "Initialize Notes",
+            href: "NOESIS_notes_landing.html",
+          },
+          {
+            previewName: "NOESIS POMODORO",
+            title: "DEEP FOCUS.",
+            desc: "A curated Pomodoro focus studio with adaptive typography, task management, and zero-distraction rhythm.",
+            cta: "Initialize Pomodoro",
+            href: "NOESIS_pomodoro_landing.html",
+          },
+          {
+            previewName: "NOESIS PHYSICS",
+            title: "EXPLORE MECHANICS.",
+            desc: "An interactive classical mechanics laboratory with real-time numerical integration, phase-space trails, and live velocity vectors.",
+            cta: "Initialize Physics",
+            href: "NOESIS_physics.html",
+          },
+        ];
+
+        // =====================================================================
+        // 2. DOM REFERENCES
+        // =====================================================================
+        const EXIT_FLAG_KEY = "noesis_exited";
+        const appShell = document.getElementById("appShell");
+        const introOverlay = document.getElementById("introOverlay");
+        const doorLeft = document.getElementById("doorLeft");
+        const doorRight = document.getElementById("doorRight");
+        const doorLeftEmblem = document.getElementById("doorLeftEmblem");
+        const doorRightEmblem = document.getElementById("doorRightEmblem");
+        const introGlow = document.getElementById("introGlow");
+        const seamFlash = document.getElementById("seamFlash");
+        const introWordmark = document.getElementById("introWordmark");
+        const skipIntroBtn = document.getElementById("skipIntroBtn");
+        const replayIntroBtn = document.getElementById("replayIntroBtn");
+
+        const moduleItems = document.querySelectorAll(".module-item");
+        const previewPanes = document.querySelectorAll(".preview-pane");
+        const sidebarPreviewName =
+          document.getElementById("sidebarPreviewName");
+        const prevBtn = document.getElementById("prevBtn");
+        const nextBtn = document.getElementById("nextBtn");
+        const showcaseCard = document.getElementById("showcaseCard");
+        const cardEyebrow = document.getElementById("cardEyebrow");
+        const cardTitle = document.getElementById("cardTitle");
+        const cardDesc = document.getElementById("cardDesc");
+        const cardCta = document.getElementById("cardCta");
+        const cardCtaText = document.getElementById("cardCtaText");
+
+        // =====================================================================
+        // 3. EXACT NOESIS EMBLEM SVG (pathLength="1" FOR UNIVERSAL STROKE DRAW)
+        // =====================================================================
+        function createIntroEmblemSVG(gradId) {
+          return `
           <svg viewBox="0 0 512 512" width="280" height="280" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <defs>
               <linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -1304,838 +1505,966 @@
             </g>
           </svg>
         `;
-      }
-
-      if (doorLeftEmblem) doorLeftEmblem.innerHTML = createIntroEmblemSVG('goldGradL');
-      if (doorRightEmblem) doorRightEmblem.innerHTML = createIntroEmblemSVG('goldGradR');
-
-      // =====================================================================
-      // 4. INTRO ANIMATION & NAVIGATION-AWARE PLAYBACK
-      // =====================================================================
-      let activeAnimations = [];
-      let introTimers = [];
-      let isIntroPlaying = false;
-      let isNavigating = false;
-
-      function stripHash(url) {
-        return String(url || '').split('#')[0];
-      }
-
-      function shouldPlayIntro() {
-        const navEntry = performance.getEntriesByType?.('navigation')?.[0];
-        const navType = navEntry?.type || 'navigate';
-
-        try {
-          const params = new URLSearchParams(window.location.search);
-          if (params.get('intro') === '1') return true;
-        } catch (err) {
-          // Ignore malformed search params
         }
 
-        if (navType === 'reload') {
+        if (doorLeftEmblem)
+          doorLeftEmblem.innerHTML = createIntroEmblemSVG("goldGradL");
+        if (doorRightEmblem)
+          doorRightEmblem.innerHTML = createIntroEmblemSVG("goldGradR");
+
+        // =====================================================================
+        // 4. INTRO ANIMATION & NAVIGATION-AWARE PLAYBACK
+        // =====================================================================
+        let activeAnimations = [];
+        let introTimers = [];
+        let isIntroPlaying = false;
+        let isNavigating = false;
+
+        function stripHash(url) {
+          return String(url || "").split("#")[0];
+        }
+
+        function shouldPlayIntro() {
+          const navEntry = performance.getEntriesByType?.("navigation")?.[0];
+          const navType = navEntry?.type || "navigate";
+
           try {
-            sessionStorage.removeItem(EXIT_FLAG_KEY);
+            const params = new URLSearchParams(window.location.search);
+            if (params.get("intro") === "1") return true;
+          } catch (err) {
+            // Ignore malformed search params
+          }
+
+          if (navType === "reload") {
+            try {
+              sessionStorage.removeItem(EXIT_FLAG_KEY);
+            } catch (err) {
+              // Ignore storage errors
+            }
+            return true;
+          }
+
+          if (navType === "back_forward") {
+            try {
+              sessionStorage.removeItem(EXIT_FLAG_KEY);
+            } catch (err) {
+              // Ignore storage errors
+            }
+            return false;
+          }
+
+          try {
+            if (sessionStorage.getItem(EXIT_FLAG_KEY) === "1") {
+              sessionStorage.removeItem(EXIT_FLAG_KEY);
+              return false;
+            }
           } catch (err) {
             // Ignore storage errors
           }
+
+          if (
+            document.referrer &&
+            stripHash(document.referrer) !== stripHash(window.location.href)
+          ) {
+            return false;
+          }
+
           return true;
         }
 
-        if (navType === 'back_forward') {
+        function clearIntroResources() {
+          introTimers.forEach((id) => clearTimeout(id));
+          introTimers = [];
+          activeAnimations.forEach((anim) => {
+            try {
+              anim.cancel();
+            } catch (err) {
+              // Ignore already finished animations
+            }
+          });
+          activeAnimations = [];
+        }
+
+        function hideIntroImmediately() {
+          clearIntroResources();
+          isIntroPlaying = false;
+          isNavigating = false;
+          document.body.classList.remove("is-exiting");
+          if (skipIntroBtn) skipIntroBtn.classList.remove("is-visible");
+          if (introOverlay) introOverlay.classList.remove("is-visible");
+          if (appShell) appShell.style.transform = "scale(1)";
+        }
+
+        function playIntro() {
+          if (!introOverlay || !doorLeft || !doorRight) return;
+          clearIntroResources();
+          isIntroPlaying = true;
+          isNavigating = false;
+          document.body.classList.remove("is-exiting");
+
+          introOverlay.classList.add("is-visible");
+          if (skipIntroBtn) skipIntroBtn.classList.add("is-visible");
+
+          doorLeft.style.transform = "translateX(0%)";
+          doorRight.style.transform = "translateX(0%)";
+          if (appShell) appShell.style.transform = "scale(0.985)";
+          if (introGlow) introGlow.style.opacity = "0";
+          if (seamFlash) seamFlash.style.opacity = "0";
+          if (introWordmark) {
+            introWordmark.style.opacity = "0";
+            introWordmark.style.letterSpacing = "0.46em";
+            introWordmark.style.paddingLeft = "0.46em";
+          }
+
+          // 0ms - 1500ms: Staggered stroke-dashoffset 1 -> 0 draw simultaneously on both doors
+          const orderDelays = [0, 170, 340, 500, 660];
+          const strokes = introOverlay.querySelectorAll(".intro-stroke");
+          strokes.forEach((el) => {
+            el.style.strokeDasharray = "1";
+            el.style.strokeDashoffset = "1";
+            const order = parseInt(el.getAttribute("data-order") || "0", 10);
+            const delay = orderDelays[order] || 0;
+            activeAnimations.push(
+              el.animate(
+                [
+                  { strokeDashoffset: 1, opacity: 0.2 },
+                  { strokeDashoffset: 0, opacity: 1 },
+                ],
+                {
+                  duration: 840,
+                  delay,
+                  easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+                  fill: "forwards",
+                },
+              ),
+            );
+          });
+
+          // 1150ms - 2050ms: Soft gold glow pulse + NOESIS wordmark reveal
+          if (introGlow) {
+            activeAnimations.push(
+              introGlow.animate(
+                [
+                  {
+                    opacity: 0,
+                    transform: "translate(-50%, -50%) scale(0.86)",
+                  },
+                  {
+                    opacity: 1,
+                    transform: "translate(-50%, -50%) scale(1.04)",
+                    offset: 0.55,
+                  },
+                  {
+                    opacity: 0.45,
+                    transform: "translate(-50%, -50%) scale(1)",
+                  },
+                ],
+                {
+                  duration: 900,
+                  delay: 1150,
+                  easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+                  fill: "forwards",
+                },
+              ),
+            );
+          }
+
+          if (introWordmark) {
+            activeAnimations.push(
+              introWordmark.animate(
+                [
+                  {
+                    opacity: 0,
+                    letterSpacing: "0.46em",
+                    paddingLeft: "0.46em",
+                    transform: "translateX(-50%) translateY(8px)",
+                  },
+                  {
+                    opacity: 1,
+                    letterSpacing: "0.28em",
+                    paddingLeft: "0.28em",
+                    transform: "translateX(-50%) translateY(0)",
+                  },
+                ],
+                {
+                  duration: 900,
+                  delay: 1150,
+                  easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+                  fill: "forwards",
+                },
+              ),
+            );
+          }
+
+          // 2350ms - 3450ms: Wordmark fades out, 2px gold seam flashes, double vault doors slide open
+          introTimers.push(
+            setTimeout(() => {
+              if (skipIntroBtn) skipIntroBtn.classList.remove("is-visible");
+
+              if (introWordmark) {
+                activeAnimations.push(
+                  introWordmark.animate([{ opacity: 1 }, { opacity: 0 }], {
+                    duration: 260,
+                    easing: "ease-out",
+                    fill: "forwards",
+                  }),
+                );
+              }
+              if (introGlow) {
+                activeAnimations.push(
+                  introGlow.animate([{ opacity: 0.45 }, { opacity: 0 }], {
+                    duration: 300,
+                    easing: "ease-out",
+                    fill: "forwards",
+                  }),
+                );
+              }
+              if (appShell) {
+                activeAnimations.push(
+                  appShell.animate(
+                    [{ transform: "scale(0.985)" }, { transform: "scale(1)" }],
+                    {
+                      duration: 1100,
+                      easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+                      fill: "forwards",
+                    },
+                  ),
+                );
+              }
+
+              const doorEasing = "cubic-bezier(0.76, 0, 0.24, 1)";
+              activeAnimations.push(
+                doorLeft.animate(
+                  [
+                    { transform: "translateX(0%)" },
+                    { transform: "translateX(-100%)" },
+                  ],
+                  { duration: 1100, easing: doorEasing, fill: "forwards" },
+                ),
+                doorRight.animate(
+                  [
+                    { transform: "translateX(0%)" },
+                    { transform: "translateX(100%)" },
+                  ],
+                  { duration: 1100, easing: doorEasing, fill: "forwards" },
+                ),
+              );
+            }, 2350),
+          );
+
+          // 3500ms: Completely hide #introOverlay
+          introTimers.push(
+            setTimeout(() => {
+              hideIntroImmediately();
+            }, 3500),
+          );
+        }
+
+        if (skipIntroBtn)
+          skipIntroBtn.addEventListener("click", hideIntroImmediately);
+        if (replayIntroBtn) replayIntroBtn.addEventListener("click", playIntro);
+
+        window.addEventListener("pageshow", (event) => {
+          if (event.persisted) {
+            hideIntroImmediately();
+          }
+        });
+
+        // =====================================================================
+        // 5. STUDIO SWITCHING & FULL-PANEL CLICK NAVIGATION
+        // =====================================================================
+        let activeIndex = 0;
+        let switchTimer = null;
+
+        function navigateToActiveStudio() {
+          if (isNavigating) return;
+          const studio = STUDIOS[activeIndex];
+          if (!studio || !studio.href) return;
+          isNavigating = true;
+
           try {
-            sessionStorage.removeItem(EXIT_FLAG_KEY);
+            sessionStorage.setItem(EXIT_FLAG_KEY, "1");
           } catch (err) {
             // Ignore storage errors
           }
-          return false;
+
+          document.body.classList.add("is-exiting");
+          setTimeout(() => {
+            window.location.href = studio.href;
+          }, 420);
         }
 
-        try {
-          if (sessionStorage.getItem(EXIT_FLAG_KEY) === '1') {
-            sessionStorage.removeItem(EXIT_FLAG_KEY);
-            return false;
-          }
-        } catch (err) {
-          // Ignore storage errors
-        }
+        function selectStudio(nextIndex, animate = true) {
+          const normalized = (nextIndex + STUDIOS.length) % STUDIOS.length;
+          if (normalized === activeIndex && animate) return;
 
-        if (document.referrer && stripHash(document.referrer) !== stripHash(window.location.href)) {
-          return false;
-        }
+          activeIndex = normalized;
+          const studio = STUDIOS[activeIndex];
 
-        return true;
-      }
-
-      function clearIntroResources() {
-        introTimers.forEach((id) => clearTimeout(id));
-        introTimers = [];
-        activeAnimations.forEach((anim) => {
-          try {
-            anim.cancel();
-          } catch (err) {
-            // Ignore already finished animations
-          }
-        });
-        activeAnimations = [];
-      }
-
-      function hideIntroImmediately() {
-        clearIntroResources();
-        isIntroPlaying = false;
-        isNavigating = false;
-        document.body.classList.remove('is-exiting');
-        if (skipIntroBtn) skipIntroBtn.classList.remove('is-visible');
-        if (introOverlay) introOverlay.classList.remove('is-visible');
-        if (appShell) appShell.style.transform = 'scale(1)';
-      }
-
-      function playIntro() {
-        if (!introOverlay || !doorLeft || !doorRight) return;
-        clearIntroResources();
-        isIntroPlaying = true;
-        isNavigating = false;
-        document.body.classList.remove('is-exiting');
-
-        introOverlay.classList.add('is-visible');
-        if (skipIntroBtn) skipIntroBtn.classList.add('is-visible');
-
-        doorLeft.style.transform = 'translateX(0%)';
-        doorRight.style.transform = 'translateX(0%)';
-        if (appShell) appShell.style.transform = 'scale(0.985)';
-        if (introGlow) introGlow.style.opacity = '0';
-        if (seamFlash) seamFlash.style.opacity = '0';
-        if (introWordmark) {
-          introWordmark.style.opacity = '0';
-          introWordmark.style.letterSpacing = '0.46em';
-          introWordmark.style.paddingLeft = '0.46em';
-        }
-
-        // 0ms - 1500ms: Staggered stroke-dashoffset 1 -> 0 draw simultaneously on both doors
-        const orderDelays = [0, 170, 340, 500, 660];
-        const strokes = introOverlay.querySelectorAll('.intro-stroke');
-        strokes.forEach((el) => {
-          el.style.strokeDasharray = '1';
-          el.style.strokeDashoffset = '1';
-          const order = parseInt(el.getAttribute('data-order') || '0', 10);
-          const delay = orderDelays[order] || 0;
-          activeAnimations.push(el.animate(
-            [
-              { strokeDashoffset: 1, opacity: 0.2 },
-              { strokeDashoffset: 0, opacity: 1 },
-            ],
-            {
-              duration: 840,
-              delay,
-              easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-              fill: 'forwards',
-            }
-          ));
-        });
-
-        // 1150ms - 2050ms: Soft gold glow pulse + NOESIS wordmark reveal
-        if (introGlow) {
-          activeAnimations.push(introGlow.animate(
-            [
-              { opacity: 0, transform: 'translate(-50%, -50%) scale(0.86)' },
-              { opacity: 1, transform: 'translate(-50%, -50%) scale(1.04)', offset: 0.55 },
-              { opacity: 0.45, transform: 'translate(-50%, -50%) scale(1)' },
-            ],
-            {
-              duration: 900,
-              delay: 1150,
-              easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-              fill: 'forwards',
-            }
-          ));
-        }
-
-        if (introWordmark) {
-          activeAnimations.push(introWordmark.animate(
-            [
-              { opacity: 0, letterSpacing: '0.46em', paddingLeft: '0.46em', transform: 'translateX(-50%) translateY(8px)' },
-              { opacity: 1, letterSpacing: '0.28em', paddingLeft: '0.28em', transform: 'translateX(-50%) translateY(0)' },
-            ],
-            {
-              duration: 900,
-              delay: 1150,
-              easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-              fill: 'forwards',
-            }
-          ));
-        }
-
-        // 2350ms - 3450ms: Wordmark fades out, 2px gold seam flashes, double vault doors slide open
-        introTimers.push(setTimeout(() => {
-          if (skipIntroBtn) skipIntroBtn.classList.remove('is-visible');
-
-          if (introWordmark) {
-            activeAnimations.push(introWordmark.animate(
-              [{ opacity: 1 }, { opacity: 0 }],
-              { duration: 260, easing: 'ease-out', fill: 'forwards' }
-            ));
-          }
-          if (introGlow) {
-            activeAnimations.push(introGlow.animate(
-              [{ opacity: 0.45 }, { opacity: 0 }],
-              { duration: 300, easing: 'ease-out', fill: 'forwards' }
-            ));
-          }
-          if (appShell) {
-            activeAnimations.push(appShell.animate(
-              [{ transform: 'scale(0.985)' }, { transform: 'scale(1)' }],
-              { duration: 1100, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
-            ));
-          }
-
-          const doorEasing = 'cubic-bezier(0.76, 0, 0.24, 1)';
-          activeAnimations.push(
-            doorLeft.animate(
-              [{ transform: 'translateX(0%)' }, { transform: 'translateX(-100%)' }],
-              { duration: 1100, easing: doorEasing, fill: 'forwards' }
-            ),
-            doorRight.animate(
-              [{ transform: 'translateX(0%)' }, { transform: 'translateX(100%)' }],
-              { duration: 1100, easing: doorEasing, fill: 'forwards' }
-            )
-          );
-        }, 2350));
-
-        // 3500ms: Completely hide #introOverlay
-        introTimers.push(setTimeout(() => {
-          hideIntroImmediately();
-        }, 3500));
-      }
-
-      if (skipIntroBtn) skipIntroBtn.addEventListener('click', hideIntroImmediately);
-      if (replayIntroBtn) replayIntroBtn.addEventListener('click', playIntro);
-
-      window.addEventListener('pageshow', (event) => {
-        if (event.persisted) {
-          hideIntroImmediately();
-        }
-      });
-
-      // =====================================================================
-      // 5. STUDIO SWITCHING & FULL-PANEL CLICK NAVIGATION
-      // =====================================================================
-      let activeIndex = 0;
-      let switchTimer = null;
-
-      function navigateToActiveStudio() {
-        if (isNavigating) return;
-        const studio = STUDIOS[activeIndex];
-        if (!studio || !studio.href) return;
-        isNavigating = true;
-
-        try {
-          sessionStorage.setItem(EXIT_FLAG_KEY, '1');
-        } catch (err) {
-          // Ignore storage errors
-        }
-
-        document.body.classList.add('is-exiting');
-        setTimeout(() => {
-          window.location.href = studio.href;
-        }, 420);
-      }
-
-      function selectStudio(nextIndex, animate = true) {
-        const normalized = (nextIndex + STUDIOS.length) % STUDIOS.length;
-        if (normalized === activeIndex && animate) return;
-
-        activeIndex = normalized;
-        const studio = STUDIOS[activeIndex];
-
-        moduleItems.forEach((btn, i) => {
-          const isActive = i === activeIndex;
-          btn.classList.toggle('is-active', isActive);
-          btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
-        });
-
-        if (sidebarPreviewName) sidebarPreviewName.textContent = studio.previewName;
-        if (showcaseCard) showcaseCard.setAttribute('aria-label', `Open ${studio.previewName}`);
-
-        const applyContent = () => {
-          if (cardEyebrow) cardEyebrow.textContent = studio.eyebrow;
-          if (cardTitle) cardTitle.innerHTML = studio.title;
-          if (cardDesc) cardDesc.textContent = studio.desc;
-          if (cardCtaText) cardCtaText.textContent = studio.cta;
-          if (cardCta) cardCta.setAttribute('href', studio.href);
-
-          previewPanes.forEach((pane) => {
-            pane.classList.toggle('is-active', Number(pane.dataset.pane) === activeIndex);
+          moduleItems.forEach((btn, i) => {
+            const isActive = i === activeIndex;
+            btn.classList.toggle("is-active", isActive);
+            btn.setAttribute("aria-selected", isActive ? "true" : "false");
           });
-          resizeAllCanvases();
-        };
 
-        if (!animate || !showcaseCard) {
-          applyContent();
-          return;
+          if (sidebarPreviewName)
+            sidebarPreviewName.textContent = studio.previewName;
+          if (showcaseCard)
+            showcaseCard.setAttribute(
+              "aria-label",
+              `Open ${studio.previewName}`,
+            );
+
+          const applyContent = () => {
+            if (cardEyebrow) cardEyebrow.textContent = studio.eyebrow;
+            if (cardTitle) cardTitle.innerHTML = studio.title;
+            if (cardDesc) cardDesc.textContent = studio.desc;
+            if (cardCtaText) cardCtaText.textContent = studio.cta;
+            if (cardCta) cardCta.setAttribute("href", studio.href);
+
+            previewPanes.forEach((pane) => {
+              pane.classList.toggle(
+                "is-active",
+                Number(pane.dataset.pane) === activeIndex,
+              );
+            });
+            resizeAllCanvases();
+          };
+
+          if (!animate || !showcaseCard) {
+            applyContent();
+            return;
+          }
+
+          clearTimeout(switchTimer);
+          showcaseCard.classList.add("is-switching");
+          switchTimer = setTimeout(() => {
+            applyContent();
+            showcaseCard.classList.remove("is-switching");
+          }, 220);
         }
 
-        clearTimeout(switchTimer);
-        showcaseCard.classList.add('is-switching');
-        switchTimer = setTimeout(() => {
-          applyContent();
-          showcaseCard.classList.remove('is-switching');
-        }, 220);
-      }
-
-      moduleItems.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          selectStudio(Number(btn.dataset.index));
+        moduleItems.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            selectStudio(Number(btn.dataset.index));
+          });
         });
-      });
 
-      if (prevBtn) prevBtn.addEventListener('click', () => selectStudio(activeIndex - 1));
-      if (nextBtn) nextBtn.addEventListener('click', () => selectStudio(activeIndex + 1));
+        if (prevBtn)
+          prevBtn.addEventListener("click", () =>
+            selectStudio(activeIndex - 1),
+          );
+        if (nextBtn)
+          nextBtn.addEventListener("click", () =>
+            selectStudio(activeIndex + 1),
+          );
 
-      window.addEventListener('keydown', (e) => {
-        if (isIntroPlaying) return;
-        if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
-          e.preventDefault();
-          selectStudio(activeIndex - 1);
-        } else if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
-          e.preventDefault();
-          selectStudio(activeIndex + 1);
-        }
-      });
-
-      // Entire showcase panel clickable + Enter/Space accessible
-      if (showcaseCard) {
-        showcaseCard.addEventListener('click', (e) => {
-          e.preventDefault();
-          navigateToActiveStudio();
+        window.addEventListener("keydown", (e) => {
+          if (isIntroPlaying) return;
+          if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
+            e.preventDefault();
+            selectStudio(activeIndex - 1);
+          } else if (e.key === "ArrowDown" || e.key === "ArrowRight") {
+            e.preventDefault();
+            selectStudio(activeIndex + 1);
+          }
         });
-        showcaseCard.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
+
+        // Entire showcase panel clickable + Enter/Space accessible
+        if (showcaseCard) {
+          showcaseCard.addEventListener("click", (e) => {
             e.preventDefault();
             navigateToActiveStudio();
-          }
-        });
-      }
-
-      // Prevent double-trigger when clicking CTA link directly
-      if (cardCta) {
-        cardCta.addEventListener('click', (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          navigateToActiveStudio();
-        });
-      }
-
-      // =====================================================================
-      // 6. UNIFIED LIVE PREVIEW ENGINE (SINGLE rAF LOOP + DPR + RESIZEOBSERVER)
-      // =====================================================================
-      const simCanvas = document.getElementById('simulateCanvas');
-      const graphCanvas = document.getElementById('graphCanvas');
-      const compileCanvas = document.getElementById('compileCanvas');
-      const physicsCanvas = document.getElementById('physicsCanvas');
-
-      const canvasStates = {
-        0: { el: simCanvas, ctx: simCanvas ? simCanvas.getContext('2d') : null, w: 0, h: 0 },
-        1: { el: graphCanvas, ctx: graphCanvas ? graphCanvas.getContext('2d') : null, w: 0, h: 0 },
-        2: { el: compileCanvas, ctx: compileCanvas ? compileCanvas.getContext('2d') : null, w: 0, h: 0 },
-        5: { el: physicsCanvas, ctx: physicsCanvas ? physicsCanvas.getContext('2d') : null, w: 0, h: 0 },
-      };
-
-      function roundedRect(ctx, x, y, w, h, r) {
-        const rad = Math.min(r, w / 2, h / 2);
-        ctx.beginPath();
-        ctx.moveTo(x + rad, y);
-        ctx.lineTo(x + w - rad, y);
-        ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
-        ctx.lineTo(x + w, y + h - rad);
-        ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
-        ctx.lineTo(x + rad, y + h);
-        ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
-        ctx.lineTo(x, y + rad);
-        ctx.quadraticCurveTo(x, y, x + rad, y);
-        ctx.closePath();
-      }
-
-      function resizeCanvasState(state) {
-        if (!state || !state.el || !state.ctx || !state.el.parentElement) return;
-        const rect = state.el.parentElement.getBoundingClientRect();
-        if (rect.width <= 0 || rect.height <= 0) return;
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        state.w = rect.width;
-        state.h = rect.height;
-        state.el.width = Math.floor(state.w * dpr);
-        state.el.height = Math.floor(state.h * dpr);
-        state.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      }
-
-      function resizeAllCanvases() {
-        resizeCanvasState(canvasStates[0]);
-        resizeCanvasState(canvasStates[1]);
-        resizeCanvasState(canvasStates[2]);
-        resizeCanvasState(canvasStates[5]);
-      }
-
-      // 01: Half-Adder Circuit Preview
-      function drawSimulate(state, t) {
-        const { ctx, w, h } = state;
-        if (!ctx || w <= 0 || h <= 0) return;
-        ctx.clearRect(0, 0, w, h);
-
-        ctx.fillStyle = 'rgba(182, 155, 114, 0.12)';
-        for (let x = 20; x < w; x += 24) {
-          for (let y = 20; y < h; y += 24) {
-            ctx.fillRect(x, y, 1.2, 1.2);
-          }
+          });
+          showcaseCard.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              navigateToActiveStudio();
+            }
+          });
         }
 
-        const phase = Math.floor(t / 2.4) % 4;
-        const inA = (phase >> 1) & 1;
-        const inB = phase & 1;
-        const sum = inA ^ inB;
-        const carry = inA & inB;
+        // Prevent double-trigger when clicking CTA link directly
+        if (cardCta) {
+          cardCta.addEventListener("click", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            navigateToActiveStudio();
+          });
+        }
 
-        const cx = w * 0.5;
-        const cy = h * 0.5;
-        const leftX = cx - Math.min(132, w * 0.34);
-        const midX = cx - 2;
-        const rightX = cx + Math.min(128, w * 0.33);
-        const topY = cy - 48;
-        const botY = cy + 48;
+        // =====================================================================
+        // 6. UNIFIED LIVE PREVIEW ENGINE (SINGLE rAF LOOP + DPR + RESIZEOBSERVER)
+        // =====================================================================
+        const simCanvas = document.getElementById("simulateCanvas");
+        const graphCanvas = document.getElementById("graphCanvas");
+        const compileCanvas = document.getElementById("compileCanvas");
+        const physicsCanvas = document.getElementById("physicsCanvas");
 
-        const drawWire = (x1, y1, x2, y2, high) => {
-          ctx.strokeStyle = high ? '#d4bc94' : 'rgba(154, 144, 130, 0.30)';
-          ctx.lineWidth = high ? 1.7 : 1.2;
+        const canvasStates = {
+          0: {
+            el: simCanvas,
+            ctx: simCanvas ? simCanvas.getContext("2d") : null,
+            w: 0,
+            h: 0,
+          },
+          1: {
+            el: graphCanvas,
+            ctx: graphCanvas ? graphCanvas.getContext("2d") : null,
+            w: 0,
+            h: 0,
+          },
+          2: {
+            el: compileCanvas,
+            ctx: compileCanvas ? compileCanvas.getContext("2d") : null,
+            w: 0,
+            h: 0,
+          },
+          5: {
+            el: physicsCanvas,
+            ctx: physicsCanvas ? physicsCanvas.getContext("2d") : null,
+            w: 0,
+            h: 0,
+          },
+        };
+
+        function roundedRect(ctx, x, y, w, h, r) {
+          const rad = Math.min(r, w / 2, h / 2);
           ctx.beginPath();
-          ctx.moveTo(x1, y1);
-          ctx.lineTo(x2, y2);
-          ctx.stroke();
+          ctx.moveTo(x + rad, y);
+          ctx.lineTo(x + w - rad, y);
+          ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+          ctx.lineTo(x + w, y + h - rad);
+          ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+          ctx.lineTo(x + rad, y + h);
+          ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+          ctx.lineTo(x, y + rad);
+          ctx.quadraticCurveTo(x, y, x + rad, y);
+          ctx.closePath();
+        }
 
-          if (high) {
-            const p = (t * 0.75) % 1;
-            const px = x1 + (x2 - x1) * p;
-            const py = y1 + (y2 - y1) * p;
-            ctx.save();
-            ctx.fillStyle = '#f3e5ab';
-            ctx.shadowColor = '#d4bc94';
-            ctx.shadowBlur = 10;
+        function resizeCanvasState(state) {
+          if (!state || !state.el || !state.ctx || !state.el.parentElement)
+            return;
+          const rect = state.el.parentElement.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0) return;
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          state.w = rect.width;
+          state.h = rect.height;
+          state.el.width = Math.floor(state.w * dpr);
+          state.el.height = Math.floor(state.h * dpr);
+          state.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function resizeAllCanvases() {
+          resizeCanvasState(canvasStates[0]);
+          resizeCanvasState(canvasStates[1]);
+          resizeCanvasState(canvasStates[2]);
+          resizeCanvasState(canvasStates[5]);
+        }
+
+        // 01: Half-Adder Circuit Preview
+        function drawSimulate(state, t) {
+          const { ctx, w, h } = state;
+          if (!ctx || w <= 0 || h <= 0) return;
+          ctx.clearRect(0, 0, w, h);
+
+          ctx.fillStyle = "rgba(182, 155, 114, 0.12)";
+          for (let x = 20; x < w; x += 24) {
+            for (let y = 20; y < h; y += 24) {
+              ctx.fillRect(x, y, 1.2, 1.2);
+            }
+          }
+
+          const phase = Math.floor(t / 2.4) % 4;
+          const inA = (phase >> 1) & 1;
+          const inB = phase & 1;
+          const sum = inA ^ inB;
+          const carry = inA & inB;
+
+          const cx = w * 0.5;
+          const cy = h * 0.5;
+          const leftX = cx - Math.min(132, w * 0.34);
+          const midX = cx - 2;
+          const rightX = cx + Math.min(128, w * 0.33);
+          const topY = cy - 48;
+          const botY = cy + 48;
+
+          const drawWire = (x1, y1, x2, y2, high) => {
+            ctx.strokeStyle = high ? "#d4bc94" : "rgba(154, 144, 130, 0.30)";
+            ctx.lineWidth = high ? 1.7 : 1.2;
             ctx.beginPath();
-            ctx.arc(px, py, 2.7, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
-          }
-        };
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
 
-        drawWire(leftX + 24, topY, midX - 28, topY, inA === 1);
-        drawWire(leftX + 24, botY, midX - 28, botY, inB === 1);
-        drawWire(midX + 30, topY, rightX - 18, topY, sum === 1);
-        drawWire(midX + 30, botY, rightX - 18, botY, carry === 1);
+            if (high) {
+              const p = (t * 0.75) % 1;
+              const px = x1 + (x2 - x1) * p;
+              const py = y1 + (y2 - y1) * p;
+              ctx.save();
+              ctx.fillStyle = "#f3e5ab";
+              ctx.shadowColor = "#d4bc94";
+              ctx.shadowBlur = 10;
+              ctx.beginPath();
+              ctx.arc(px, py, 2.7, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            }
+          };
 
-        ctx.strokeStyle = inA ? 'rgba(212, 188, 148, 0.48)' : 'rgba(154, 144, 130, 0.22)';
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.moveTo(leftX + 52, topY);
-        ctx.lineTo(leftX + 52, botY - 8);
-        ctx.lineTo(midX - 28, botY - 8);
-        ctx.stroke();
+          drawWire(leftX + 24, topY, midX - 28, topY, inA === 1);
+          drawWire(leftX + 24, botY, midX - 28, botY, inB === 1);
+          drawWire(midX + 30, topY, rightX - 18, topY, sum === 1);
+          drawWire(midX + 30, botY, rightX - 18, botY, carry === 1);
 
-        ctx.strokeStyle = inB ? 'rgba(212, 188, 148, 0.48)' : 'rgba(154, 144, 130, 0.22)';
-        ctx.beginPath();
-        ctx.moveTo(leftX + 66, botY);
-        ctx.lineTo(leftX + 66, topY + 8);
-        ctx.lineTo(midX - 28, topY + 8);
-        ctx.stroke();
-
-        ctx.font = '600 9px "JetBrains Mono", monospace';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-
-        const drawInput = (x, y, label, val) => {
-          ctx.fillStyle = val ? '#d4bc94' : '#141317';
-          ctx.strokeStyle = val ? '#f3e5ab' : 'rgba(182, 155, 114, 0.42)';
-          ctx.lineWidth = 1.2;
-          roundedRect(ctx, x - 24, y - 12, 48, 24, 12);
-          ctx.fill();
-          ctx.stroke();
-          ctx.fillStyle = val ? '#0c0b0d' : '#9a9082';
-          ctx.fillText(`${label}:${val}`, x, y + 0.5);
-        };
-        drawInput(leftX, topY, 'A', inA);
-        drawInput(leftX, botY, 'B', inB);
-
-        const drawGate = (x, y, label, active) => {
-          ctx.fillStyle = '#141317';
-          ctx.strokeStyle = active ? '#d4bc94' : 'rgba(182, 155, 114, 0.42)';
-          ctx.lineWidth = active ? 1.5 : 1.2;
-          roundedRect(ctx, x - 28, y - 19, 58, 38, 8);
-          ctx.fill();
-          ctx.stroke();
-          ctx.fillStyle = active ? '#ece7df' : '#9a9082';
-          ctx.fillText(label, x + 1, y + 0.5);
-        };
-        drawGate(midX, topY, 'XOR', sum === 1);
-        drawGate(midX, botY, 'AND', carry === 1);
-
-        const drawLed = (x, y, label, val) => {
-          ctx.save();
-          if (val) {
-            ctx.fillStyle = '#f3e5ab';
-            ctx.shadowColor = '#d4bc94';
-            ctx.shadowBlur = 14;
-          } else {
-            ctx.fillStyle = '#141317';
-          }
-          ctx.strokeStyle = val ? '#f3e5ab' : 'rgba(182, 155, 114, 0.42)';
+          ctx.strokeStyle = inA
+            ? "rgba(212, 188, 148, 0.48)"
+            : "rgba(154, 144, 130, 0.22)";
           ctx.lineWidth = 1.2;
           ctx.beginPath();
-          ctx.arc(x, y, 16, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.moveTo(leftX + 52, topY);
+          ctx.lineTo(leftX + 52, botY - 8);
+          ctx.lineTo(midX - 28, botY - 8);
+          ctx.stroke();
+
+          ctx.strokeStyle = inB
+            ? "rgba(212, 188, 148, 0.48)"
+            : "rgba(154, 144, 130, 0.22)";
+          ctx.beginPath();
+          ctx.moveTo(leftX + 66, botY);
+          ctx.lineTo(leftX + 66, topY + 8);
+          ctx.lineTo(midX - 28, topY + 8);
+          ctx.stroke();
+
+          ctx.font = '600 9px "JetBrains Mono", monospace';
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+
+          const drawInput = (x, y, label, val) => {
+            ctx.fillStyle = val ? "#d4bc94" : "#141317";
+            ctx.strokeStyle = val ? "#f3e5ab" : "rgba(182, 155, 114, 0.42)";
+            ctx.lineWidth = 1.2;
+            roundedRect(ctx, x - 24, y - 12, 48, 24, 12);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = val ? "#0c0b0d" : "#9a9082";
+            ctx.fillText(`${label}:${val}`, x, y + 0.5);
+          };
+          drawInput(leftX, topY, "A", inA);
+          drawInput(leftX, botY, "B", inB);
+
+          const drawGate = (x, y, label, active) => {
+            ctx.fillStyle = "#141317";
+            ctx.strokeStyle = active ? "#d4bc94" : "rgba(182, 155, 114, 0.42)";
+            ctx.lineWidth = active ? 1.5 : 1.2;
+            roundedRect(ctx, x - 28, y - 19, 58, 38, 8);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = active ? "#ece7df" : "#9a9082";
+            ctx.fillText(label, x + 1, y + 0.5);
+          };
+          drawGate(midX, topY, "XOR", sum === 1);
+          drawGate(midX, botY, "AND", carry === 1);
+
+          const drawLed = (x, y, label, val) => {
+            ctx.save();
+            if (val) {
+              ctx.fillStyle = "#f3e5ab";
+              ctx.shadowColor = "#d4bc94";
+              ctx.shadowBlur = 14;
+            } else {
+              ctx.fillStyle = "#141317";
+            }
+            ctx.strokeStyle = val ? "#f3e5ab" : "rgba(182, 155, 114, 0.42)";
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(x, y, 16, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+
+            ctx.fillStyle = val ? "#0c0b0d" : "#9a9082";
+            ctx.fillText(String(val), x, y + 0.5);
+            ctx.fillStyle = "#9a9082";
+            ctx.fillText(label, x, y - 24);
+          };
+          drawLed(rightX, topY, "SUM", sum);
+          drawLed(rightX, botY, "CARRY", carry);
+        }
+
+        // 02: Graph & Signal Preview
+        function drawGraph(state, t) {
+          const { ctx, w, h } = state;
+          if (!ctx || w <= 0 || h <= 0) return;
+          ctx.clearRect(0, 0, w, h);
+
+          ctx.strokeStyle = "rgba(182, 155, 114, 0.08)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          for (let x = 28; x < w; x += 36) {
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x, h);
+          }
+          for (let y = 28; y < h; y += 36) {
+            ctx.moveTo(0, y);
+            ctx.lineTo(w, y);
+          }
+          ctx.stroke();
+
+          const cy = h * 0.52;
+          ctx.strokeStyle = "rgba(212, 188, 148, 0.28)";
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(0, cy);
+          ctx.lineTo(w, cy);
+          ctx.moveTo(w * 0.5, 0);
+          ctx.lineTo(w * 0.5, h);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.beginPath();
+          ctx.strokeStyle = "rgba(182, 155, 114, 0.44)";
+          ctx.lineWidth = 1.6;
+          for (let x = 0; x <= w; x += 2) {
+            const nx = (x / w) * 3.8 * Math.PI;
+            const env = Math.exp(-0.14 * nx);
+            const y = cy + Math.cos(nx * 1.15 - t * 1.35) * (h * 0.27) * env;
+            if (x === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+
+          const evalPrimary = (x) => {
+            const nx = (x / w) * 3.8 * Math.PI;
+            const env = Math.exp(-0.13 * nx);
+            return cy - Math.sin(nx * 1.1 - t * 1.5) * (h * 0.34) * env;
+          };
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.strokeStyle = "#f3e5ab";
+          ctx.lineWidth = 2.1;
+          ctx.shadowColor = "rgba(212, 188, 148, 0.72)";
+          ctx.shadowBlur = 14;
+          for (let x = 0; x <= w; x += 2) {
+            const y = evalPrimary(x);
+            if (x === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
           ctx.stroke();
           ctx.restore();
 
-          ctx.fillStyle = val ? '#0c0b0d' : '#9a9082';
-          ctx.fillText(String(val), x, y + 0.5);
-          ctx.fillStyle = '#9a9082';
-          ctx.fillText(label, x, y - 24);
-        };
-        drawLed(rightX, topY, 'SUM', sum);
-        drawLed(rightX, botY, 'CARRY', carry);
-      }
-
-      // 02: Graph & Signal Preview
-      function drawGraph(state, t) {
-        const { ctx, w, h } = state;
-        if (!ctx || w <= 0 || h <= 0) return;
-        ctx.clearRect(0, 0, w, h);
-
-        ctx.strokeStyle = 'rgba(182, 155, 114, 0.08)';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        for (let x = 28; x < w; x += 36) { ctx.moveTo(x, 0); ctx.lineTo(x, h); }
-        for (let y = 28; y < h; y += 36) { ctx.moveTo(0, y); ctx.lineTo(w, y); }
-        ctx.stroke();
-
-        const cy = h * 0.52;
-        ctx.strokeStyle = 'rgba(212, 188, 148, 0.28)';
-        ctx.setLineDash([4, 4]);
-        ctx.beginPath();
-        ctx.moveTo(0, cy); ctx.lineTo(w, cy);
-        ctx.moveTo(w * 0.5, 0); ctx.lineTo(w * 0.5, h);
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        ctx.beginPath();
-        ctx.strokeStyle = 'rgba(182, 155, 114, 0.44)';
-        ctx.lineWidth = 1.6;
-        for (let x = 0; x <= w; x += 2) {
-          const nx = (x / w) * 3.8 * Math.PI;
-          const env = Math.exp(-0.14 * nx);
-          const y = cy + Math.cos(nx * 1.15 - t * 1.35) * (h * 0.27) * env;
-          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          const rx = w * (0.28 + 0.44 * (0.5 + 0.5 * Math.sin(t * 0.65)));
+          const ry = evalPrimary(rx);
+          ctx.save();
+          ctx.strokeStyle = "rgba(212, 188, 148, 0.35)";
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.moveTo(rx, 16);
+          ctx.lineTo(rx, h - 16);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = "#f3e5ab";
+          ctx.shadowColor = "#d4bc94";
+          ctx.shadowBlur = 12;
+          ctx.beginPath();
+          ctx.arc(rx, ry, 4.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
         }
-        ctx.stroke();
 
-        const evalPrimary = (x) => {
-          const nx = (x / w) * 3.8 * Math.PI;
-          const env = Math.exp(-0.13 * nx);
-          return cy - Math.sin(nx * 1.1 - t * 1.5) * (h * 0.34) * env;
+        // 03: Compile Pipeline Preview
+        function drawCompile(state, t) {
+          const { ctx, w, h } = state;
+          if (!ctx || w <= 0 || h <= 0) return;
+          ctx.clearRect(0, 0, w, h);
+
+          const cx = w * 0.5;
+          const cy = h * 0.5;
+          const gapX = Math.min(112, w * 0.28);
+          const nw = 76;
+          const nh = 42;
+
+          const nSrc = { x: cx - gapX, y: cy - 46 };
+          const nLex = { x: cx, y: cy - 46 };
+          const nAst = { x: cx + gapX, y: cy - 46 };
+          const nOpt = { x: cx - gapX * 0.52, y: cy + 48 };
+          const nBin = { x: cx + gapX * 0.52, y: cy + 48 };
+
+          ctx.save();
+          ctx.strokeStyle = "rgba(212, 188, 148, 0.52)";
+          ctx.lineWidth = 1.4;
+          ctx.setLineDash([4, 6]);
+          ctx.lineDashOffset = -(t * 36);
+          ctx.beginPath();
+          ctx.moveTo(nSrc.x + nw / 2, nSrc.y);
+          ctx.lineTo(nLex.x - nw / 2, nLex.y);
+          ctx.moveTo(nLex.x + nw / 2, nLex.y);
+          ctx.lineTo(nAst.x - nw / 2, nAst.y);
+          ctx.moveTo(nAst.x, nAst.y + nh / 2);
+          ctx.lineTo(nAst.x, cy);
+          ctx.lineTo(nOpt.x, cy);
+          ctx.lineTo(nOpt.x, nOpt.y - nh / 2);
+          ctx.moveTo(nOpt.x + nw / 2, nOpt.y);
+          ctx.lineTo(nBin.x - nw / 2, nBin.y);
+          ctx.stroke();
+          ctx.restore();
+
+          const drawNode = (node, title, sub, active) => {
+            ctx.fillStyle = "#131216";
+            ctx.strokeStyle = active ? "#d4bc94" : "rgba(182, 155, 114, 0.42)";
+            ctx.lineWidth = active ? 1.5 : 1.1;
+            roundedRect(ctx, node.x - nw / 2, node.y - nh / 2, nw, nh, 8);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.font = '700 9.5px "JetBrains Mono", monospace';
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillStyle = active ? "#f3e5ab" : "#ece7df";
+            ctx.fillText(title, node.x, node.y - 5);
+
+            ctx.font = '500 7.5px "JetBrains Mono", monospace';
+            ctx.fillStyle = "#9a9082";
+            ctx.fillText(sub, node.x, node.y + 8);
+          };
+
+          const activeStage = Math.floor(t * 1.1) % 5;
+          drawNode(nSrc, "SOURCE", "main.nc", activeStage === 0);
+          drawNode(nLex, "LEXER", "318 tok", activeStage === 1);
+          drawNode(nAst, "AST", "verified", activeStage === 2);
+          drawNode(nOpt, "IR / OPT", "-O2 · 18", activeStage === 3);
+          drawNode(nBin, "WASM", "1.4 KB", activeStage === 4);
+        }
+
+        // 06: Coupled Double Pendulum Physics Simulation (RK4)
+        const phys = {
+          a1: Math.PI * 0.62,
+          a2: Math.PI * 0.85,
+          v1: 0,
+          v2: 0,
+          m1: 1.0,
+          m2: 1.0,
+          g: 9.81,
+          trail: [],
         };
 
-        ctx.save();
-        ctx.beginPath();
-        ctx.strokeStyle = '#f3e5ab';
-        ctx.lineWidth = 2.1;
-        ctx.shadowColor = 'rgba(212, 188, 148, 0.72)';
-        ctx.shadowBlur = 14;
-        for (let x = 0; x <= w; x += 2) {
-          const y = evalPrimary(x);
-          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        function stepDoublePendulum(dt) {
+          const { m1, m2, g } = phys;
+          const l1 = 1.0;
+          const l2 = 1.0;
+
+          function deriv(a1, a2, v1, v2) {
+            const delta = a1 - a2;
+            const sinD = Math.sin(delta);
+            const cosD = Math.cos(delta);
+            const denom = 2 * m1 + m2 - m2 * Math.cos(2 * delta);
+            const acc1 =
+              (-g * (2 * m1 + m2) * Math.sin(a1) -
+                m2 * g * Math.sin(a1 - 2 * a2) -
+                2 * sinD * m2 * (v2 * v2 * l2 + v1 * v1 * l1 * cosD)) /
+              (l1 * denom);
+            const acc2 =
+              (2 *
+                sinD *
+                (v1 * v1 * l1 * (m1 + m2) +
+                  g * (m1 + m2) * Math.cos(a1) +
+                  v2 * v2 * l2 * m2 * cosD)) /
+              (l2 * denom);
+            return [v1, v2, acc1, acc2];
+          }
+
+          const k1 = deriv(phys.a1, phys.a2, phys.v1, phys.v2);
+          const k2 = deriv(
+            phys.a1 + 0.5 * dt * k1[0],
+            phys.a2 + 0.5 * dt * k1[1],
+            phys.v1 + 0.5 * dt * k1[2],
+            phys.v2 + 0.5 * dt * k1[3],
+          );
+          const k3 = deriv(
+            phys.a1 + 0.5 * dt * k2[0],
+            phys.a2 + 0.5 * dt * k2[1],
+            phys.v1 + 0.5 * dt * k2[2],
+            phys.v2 + 0.5 * dt * k2[3],
+          );
+          const k4 = deriv(
+            phys.a1 + dt * k3[0],
+            phys.a2 + dt * k3[1],
+            phys.v1 + dt * k3[2],
+            phys.v2 + dt * k3[3],
+          );
+
+          phys.a1 += (dt / 6) * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]);
+          phys.a2 += (dt / 6) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
+          phys.v1 += (dt / 6) * (k1[2] + 2 * k2[2] + 2 * k3[2] + k4[2]);
+          phys.v2 += (dt / 6) * (k1[3] + 2 * k2[3] + 2 * k3[3] + k4[3]);
         }
-        ctx.stroke();
-        ctx.restore();
 
-        const rx = w * (0.28 + 0.44 * (0.5 + 0.5 * Math.sin(t * 0.65)));
-        const ry = evalPrimary(rx);
-        ctx.save();
-        ctx.strokeStyle = 'rgba(212, 188, 148, 0.35)';
-        ctx.setLineDash([3, 3]);
-        ctx.beginPath();
-        ctx.moveTo(rx, 16); ctx.lineTo(rx, h - 16);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.fillStyle = '#f3e5ab';
-        ctx.shadowColor = '#d4bc94';
-        ctx.shadowBlur = 12;
-        ctx.beginPath();
-        ctx.arc(rx, ry, 4.2, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
+        function drawPhysics(state, dt) {
+          const { ctx, w, h } = state;
+          if (!ctx || w <= 0 || h <= 0) return;
+          ctx.clearRect(0, 0, w, h);
 
-      // 03: Compile Pipeline Preview
-      function drawCompile(state, t) {
-        const { ctx, w, h } = state;
-        if (!ctx || w <= 0 || h <= 0) return;
-        ctx.clearRect(0, 0, w, h);
+          // Drafting dot grid
+          ctx.fillStyle = "rgba(182, 155, 114, 0.12)";
+          for (let x = 20; x < w; x += 24) {
+            for (let y = 20; y < h; y += 24) {
+              ctx.fillRect(x, y, 1.2, 1.2);
+            }
+          }
 
-        const cx = w * 0.5;
-        const cy = h * 0.5;
-        const gapX = Math.min(112, w * 0.28);
-        const nw = 76;
-        const nh = 42;
+          // Advance simulation with sub-steps for stability
+          const sub = 3;
+          const stepDt = (Math.min(dt, 0.033) * 0.85) / sub;
+          for (let i = 0; i < sub; i++) stepDoublePendulum(stepDt);
 
-        const nSrc = { x: cx - gapX, y: cy - 46 };
-        const nLex = { x: cx,        y: cy - 46 };
-        const nAst = { x: cx + gapX, y: cy - 46 };
-        const nOpt = { x: cx - gapX * 0.52, y: cy + 48 };
-        const nBin = { x: cx + gapX * 0.52, y: cy + 48 };
+          const pivotX = w * 0.5;
+          const pivotY = h * 0.34;
+          const armLen = Math.min(w, h) * 0.27;
 
-        ctx.save();
-        ctx.strokeStyle = 'rgba(212, 188, 148, 0.52)';
-        ctx.lineWidth = 1.4;
-        ctx.setLineDash([4, 6]);
-        ctx.lineDashOffset = -(t * 36);
-        ctx.beginPath();
-        ctx.moveTo(nSrc.x + nw / 2, nSrc.y); ctx.lineTo(nLex.x - nw / 2, nLex.y);
-        ctx.moveTo(nLex.x + nw / 2, nLex.y); ctx.lineTo(nAst.x - nw / 2, nAst.y);
-        ctx.moveTo(nAst.x, nAst.y + nh / 2); ctx.lineTo(nAst.x, cy); ctx.lineTo(nOpt.x, cy); ctx.lineTo(nOpt.x, nOpt.y - nh / 2);
-        ctx.moveTo(nOpt.x + nw / 2, nOpt.y); ctx.lineTo(nBin.x - nw / 2, nBin.y);
-        ctx.stroke();
-        ctx.restore();
+          const x1 = pivotX + armLen * Math.sin(phys.a1);
+          const y1 = pivotY + armLen * Math.cos(phys.a1);
+          const x2 = x1 + armLen * Math.sin(phys.a2);
+          const y2 = y1 + armLen * Math.cos(phys.a2);
 
-        const drawNode = (node, title, sub, active) => {
-          ctx.fillStyle = '#131216';
-          ctx.strokeStyle = active ? '#d4bc94' : 'rgba(182, 155, 114, 0.42)';
-          ctx.lineWidth = active ? 1.5 : 1.1;
-          roundedRect(ctx, node.x - nw / 2, node.y - nh / 2, nw, nh, 8);
+          phys.trail.push({ x: x2, y: y2 });
+          if (phys.trail.length > 90) phys.trail.shift();
+
+          // Fading golden phase trail
+          if (phys.trail.length > 1) {
+            for (let i = 1; i < phys.trail.length; i++) {
+              const alpha = (i / phys.trail.length) * 0.65;
+              ctx.strokeStyle = `rgba(212, 188, 148, ${alpha.toFixed(3)})`;
+              ctx.lineWidth = 1.6;
+              ctx.beginPath();
+              ctx.moveTo(phys.trail[i - 1].x, phys.trail[i - 1].y);
+              ctx.lineTo(phys.trail[i].x, phys.trail[i].y);
+              ctx.stroke();
+            }
+          }
+
+          // Velocity vector at bob 2
+          const vx2 =
+            (armLen * Math.cos(phys.a1) * phys.v1 +
+              armLen * Math.cos(phys.a2) * phys.v2) *
+            0.14;
+          const vy2 =
+            (-armLen * Math.sin(phys.a1) * phys.v1 -
+              armLen * Math.sin(phys.a2) * phys.v2) *
+            0.14;
+          ctx.save();
+          ctx.strokeStyle = "rgba(243, 229, 171, 0.55)";
+          ctx.lineWidth = 1.2;
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.moveTo(x2, y2);
+          ctx.lineTo(x2 + vx2, y2 + vy2);
+          ctx.stroke();
+          ctx.restore();
+
+          // Pendulum arms
+          ctx.strokeStyle = "rgba(236, 231, 223, 0.72)";
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(pivotX, pivotY);
+          ctx.lineTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+
+          // Pivot
+          ctx.fillStyle = "#b69b72";
+          ctx.beginPath();
+          ctx.arc(pivotX, pivotY, 4, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Bob 1
+          ctx.fillStyle = "#141317";
+          ctx.strokeStyle = "#d4bc94";
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.arc(x1, y1, 7, 0, Math.PI * 2);
           ctx.fill();
           ctx.stroke();
 
-          ctx.font = '700 9.5px "JetBrains Mono", monospace';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillStyle = active ? '#f3e5ab' : '#ece7df';
-          ctx.fillText(title, node.x, node.y - 5);
-
-          ctx.font = '500 7.5px "JetBrains Mono", monospace';
-          ctx.fillStyle = '#9a9082';
-          ctx.fillText(sub, node.x, node.y + 8);
-        };
-
-        const activeStage = Math.floor(t * 1.1) % 5;
-        drawNode(nSrc, 'SOURCE', 'main.nc', activeStage === 0);
-        drawNode(nLex, 'LEXER', '318 tok', activeStage === 1);
-        drawNode(nAst, 'AST', 'verified', activeStage === 2);
-        drawNode(nOpt, 'IR / OPT', '-O2 · 18', activeStage === 3);
-        drawNode(nBin, 'WASM', '1.4 KB', activeStage === 4);
-      }
-
-      // 06: Coupled Double Pendulum Physics Simulation (RK4)
-      const phys = {
-        a1: Math.PI * 0.62,
-        a2: Math.PI * 0.85,
-        v1: 0,
-        v2: 0,
-        m1: 1.0,
-        m2: 1.0,
-        g: 9.81,
-        trail: [],
-      };
-
-      function stepDoublePendulum(dt) {
-        const { m1, m2, g } = phys;
-        const l1 = 1.0;
-        const l2 = 1.0;
-
-        function deriv(a1, a2, v1, v2) {
-          const delta = a1 - a2;
-          const sinD = Math.sin(delta);
-          const cosD = Math.cos(delta);
-          const denom = 2 * m1 + m2 - m2 * Math.cos(2 * delta);
-          const acc1 = (-g * (2 * m1 + m2) * Math.sin(a1)
-            - m2 * g * Math.sin(a1 - 2 * a2)
-            - 2 * sinD * m2 * (v2 * v2 * l2 + v1 * v1 * l1 * cosD)) / (l1 * denom);
-          const acc2 = (2 * sinD * (v1 * v1 * l1 * (m1 + m2)
-            + g * (m1 + m2) * Math.cos(a1)
-            + v2 * v2 * l2 * m2 * cosD)) / (l2 * denom);
-          return [v1, v2, acc1, acc2];
+          // Bob 2 (glowing gold)
+          ctx.save();
+          ctx.fillStyle = "#f3e5ab";
+          ctx.shadowColor = "#d4bc94";
+          ctx.shadowBlur = 16;
+          ctx.beginPath();
+          ctx.arc(x2, y2, 8.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
         }
 
-        const k1 = deriv(phys.a1, phys.a2, phys.v1, phys.v2);
-        const k2 = deriv(
-          phys.a1 + 0.5 * dt * k1[0],
-          phys.a2 + 0.5 * dt * k1[1],
-          phys.v1 + 0.5 * dt * k1[2],
-          phys.v2 + 0.5 * dt * k1[3]
-        );
-        const k3 = deriv(
-          phys.a1 + 0.5 * dt * k2[0],
-          phys.a2 + 0.5 * dt * k2[1],
-          phys.v1 + 0.5 * dt * k2[2],
-          phys.v2 + 0.5 * dt * k2[3]
-        );
-        const k4 = deriv(
-          phys.a1 + dt * k3[0],
-          phys.a2 + dt * k3[1],
-          phys.v1 + dt * k3[2],
-          phys.v2 + dt * k3[3]
-        );
+        // Single unified requestAnimationFrame loop
+        let lastFrameNow = performance.now();
+        function renderLoop(now) {
+          const dt = Math.min(
+            0.05,
+            Math.max(0.001, (now - lastFrameNow) / 1000),
+          );
+          lastFrameNow = now;
+          const t = now * 0.001;
 
-        phys.a1 += (dt / 6) * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]);
-        phys.a2 += (dt / 6) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
-        phys.v1 += (dt / 6) * (k1[2] + 2 * k2[2] + 2 * k3[2] + k4[2]);
-        phys.v2 += (dt / 6) * (k1[3] + 2 * k2[3] + 2 * k3[3] + k4[3]);
-      }
+          if (activeIndex === 0) drawSimulate(canvasStates[0], t);
+          else if (activeIndex === 1) drawGraph(canvasStates[1], t);
+          else if (activeIndex === 2) drawCompile(canvasStates[2], t);
+          else if (activeIndex === 5) drawPhysics(canvasStates[5], dt);
 
-      function drawPhysics(state, dt) {
-        const { ctx, w, h } = state;
-        if (!ctx || w <= 0 || h <= 0) return;
-        ctx.clearRect(0, 0, w, h);
+          requestAnimationFrame(renderLoop);
+        }
 
-        // Drafting dot grid
-        ctx.fillStyle = 'rgba(182, 155, 114, 0.12)';
-        for (let x = 20; x < w; x += 24) {
-          for (let y = 20; y < h; y += 24) {
-            ctx.fillRect(x, y, 1.2, 1.2);
+        // 05: Live Ticking Pomodoro Clock
+        function initPomoClock() {
+          const clockEl = document.getElementById("pomoClock");
+          const fillEl = document.getElementById("pomoBarFill");
+          if (!clockEl || !fillEl) return;
+
+          const totalSeconds = 25 * 60;
+          let remaining = totalSeconds;
+
+          function updateClock() {
+            const mins = String(Math.floor(remaining / 60)).padStart(2, "0");
+            const secs = String(remaining % 60).padStart(2, "0");
+            clockEl.textContent = `${mins}:${secs}`;
+            const pct = Math.max(
+              4,
+              ((totalSeconds - remaining) / totalSeconds) * 100,
+            );
+            fillEl.style.width = `${pct.toFixed(2)}%`;
           }
-        }
 
-        // Advance simulation with sub-steps for stability
-        const sub = 3;
-        const stepDt = Math.min(dt, 0.033) * 0.85 / sub;
-        for (let i = 0; i < sub; i++) stepDoublePendulum(stepDt);
-
-        const pivotX = w * 0.5;
-        const pivotY = h * 0.34;
-        const armLen = Math.min(w, h) * 0.27;
-
-        const x1 = pivotX + armLen * Math.sin(phys.a1);
-        const y1 = pivotY + armLen * Math.cos(phys.a1);
-        const x2 = x1 + armLen * Math.sin(phys.a2);
-        const y2 = y1 + armLen * Math.cos(phys.a2);
-
-        phys.trail.push({ x: x2, y: y2 });
-        if (phys.trail.length > 90) phys.trail.shift();
-
-        // Fading golden phase trail
-        if (phys.trail.length > 1) {
-          for (let i = 1; i < phys.trail.length; i++) {
-            const alpha = (i / phys.trail.length) * 0.65;
-            ctx.strokeStyle = `rgba(212, 188, 148, ${alpha.toFixed(3)})`;
-            ctx.lineWidth = 1.6;
-            ctx.beginPath();
-            ctx.moveTo(phys.trail[i - 1].x, phys.trail[i - 1].y);
-            ctx.lineTo(phys.trail[i].x, phys.trail[i].y);
-            ctx.stroke();
-          }
-        }
-
-        // Velocity vector at bob 2
-        const vx2 = (armLen * Math.cos(phys.a1) * phys.v1 + armLen * Math.cos(phys.a2) * phys.v2) * 0.14;
-        const vy2 = (-armLen * Math.sin(phys.a1) * phys.v1 - armLen * Math.sin(phys.a2) * phys.v2) * 0.14;
-        ctx.save();
-        ctx.strokeStyle = 'rgba(243, 229, 171, 0.55)';
-        ctx.lineWidth = 1.2;
-        ctx.setLineDash([3, 3]);
-        ctx.beginPath();
-        ctx.moveTo(x2, y2);
-        ctx.lineTo(x2 + vx2, y2 + vy2);
-        ctx.stroke();
-        ctx.restore();
-
-        // Pendulum arms
-        ctx.strokeStyle = 'rgba(236, 231, 223, 0.72)';
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.moveTo(pivotX, pivotY);
-        ctx.lineTo(x1, y1);
-        ctx.lineTo(x2, y2);
-        ctx.stroke();
-
-        // Pivot
-        ctx.fillStyle = '#b69b72';
-        ctx.beginPath();
-        ctx.arc(pivotX, pivotY, 4, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Bob 1
-        ctx.fillStyle = '#141317';
-        ctx.strokeStyle = '#d4bc94';
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.arc(x1, y1, 7, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-
-        // Bob 2 (glowing gold)
-        ctx.save();
-        ctx.fillStyle = '#f3e5ab';
-        ctx.shadowColor = '#d4bc94';
-        ctx.shadowBlur = 16;
-        ctx.beginPath();
-        ctx.arc(x2, y2, 8.5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
-
-      // Single unified requestAnimationFrame loop
-      let lastFrameNow = performance.now();
-      function renderLoop(now) {
-        const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameNow) / 1000));
-        lastFrameNow = now;
-        const t = now * 0.001;
-
-        if (activeIndex === 0) drawSimulate(canvasStates[0], t);
-        else if (activeIndex === 1) drawGraph(canvasStates[1], t);
-        else if (activeIndex === 2) drawCompile(canvasStates[2], t);
-        else if (activeIndex === 5) drawPhysics(canvasStates[5], dt);
-
-        requestAnimationFrame(renderLoop);
-      }
-
-      // 05: Live Ticking Pomodoro Clock
-      function initPomoClock() {
-        const clockEl = document.getElementById('pomoClock');
-        const fillEl = document.getElementById('pomoBarFill');
-        if (!clockEl || !fillEl) return;
-
-        const totalSeconds = 25 * 60;
-        let remaining = totalSeconds;
-
-        function updateClock() {
-          const mins = String(Math.floor(remaining / 60)).padStart(2, '0');
-          const secs = String(remaining % 60).padStart(2, '0');
-          clockEl.textContent = `${mins}:${secs}`;
-          const pct = Math.max(4, ((totalSeconds - remaining) / totalSeconds) * 100);
-          fillEl.style.width = `${pct.toFixed(2)}%`;
-        }
-
-        updateClock();
-        setInterval(() => {
-          remaining = remaining > 0 ? remaining - 1 : totalSeconds;
           updateClock();
-        }, 1000);
-      }
-
-      // =====================================================================
-      // 7. BOOTSTRAP ON LOAD
-      // =====================================================================
-      window.addEventListener('load', () => {
-        const cardPreview = document.getElementById('cardPreview');
-        if (typeof ResizeObserver !== 'undefined' && cardPreview) {
-          new ResizeObserver(resizeAllCanvases).observe(cardPreview);
+          setInterval(() => {
+            remaining = remaining > 0 ? remaining - 1 : totalSeconds;
+            updateClock();
+          }, 1000);
         }
-        window.addEventListener('resize', resizeAllCanvases);
 
-        selectStudio(0, false);
-        resizeAllCanvases();
-        initPomoClock();
-        requestAnimationFrame(renderLoop);
+        // =====================================================================
+        // 7. BOOTSTRAP ON LOAD
+        // =====================================================================
+        window.addEventListener("load", () => {
+          const cardPreview = document.getElementById("cardPreview");
+          if (typeof ResizeObserver !== "undefined" && cardPreview) {
+            new ResizeObserver(resizeAllCanvases).observe(cardPreview);
+          }
+          window.addEventListener("resize", resizeAllCanvases);
 
-        if (shouldPlayIntro()) {
-          playIntro();
-        } else {
-          hideIntroImmediately();
-        }
-      });
-    })();
-  </script>
-</body>
+          selectStudio(0, false);
+          resizeAllCanvases();
+          initPomoClock();
+          requestAnimationFrame(renderLoop);
+
+          if (shouldPlayIntro()) {
+            playIntro();
+          } else {
+            hideIntroImmediately();
+          }
+        });
+      })();
+    </script>
+  </body>
 </html>

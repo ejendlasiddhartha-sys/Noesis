@@ -1,0 +1,5493 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"
+      integrity="sha512-aNMyYYxdIxIaot0Y1/PLuEu3eipGCmsEUBrUq+7aVyPGMFH8z0eTP0tkqAvv34fzN6z+201d3T8HPb1svWSKHQ=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    ></script>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.run; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://cdn.jsdelivr.net https://esm.run https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com https://storage.googleapis.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'"
+    />
+    <title>NOESIS AXON — Neural Mac Interface</title>
+    <style>
+      :root {
+        --bg-void: #040102;
+        --bg-glow: #180306;
+        --red-white: #ffe6e9;
+        --red-bright: #ff4757;
+        --red-core: #ff1e34;
+        --red-deep: #9e0014;
+        --glass: rgba(16, 4, 7, 0.72);
+        --border: rgba(255, 58, 76, 0.24);
+        --border-hi: rgba(255, 115, 128, 0.56);
+        --text: #fff2f4;
+        --muted: rgba(255, 165, 175, 0.56);
+        --listen: #00ff99;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: radial-gradient(
+          circle at 50% 45%,
+          var(--bg-glow) 0%,
+          var(--bg-void) 72%
+        );
+        color: var(--text);
+        font-family:
+          -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter",
+          "Segoe UI", sans-serif;
+        -webkit-font-smoothing: antialiased;
+        user-select: none;
+      }
+
+      /* Full-Screen Camera Layer (Animated via anime.js iris clip-path) */
+      #cameraLayer {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        background: #050203;
+        z-index: 4;
+        clip-path: circle(0% at 50% 45%);
+        opacity: 0;
+        pointer-events: none;
+        overflow: hidden;
+      }
+
+      #cameraLayer.active {
+        pointer-events: auto;
+      }
+
+      #camVideo {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transform: scaleX(-1);
+        filter: contrast(1.06) saturate(0.88);
+      }
+
+      #visionCanvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+
+      .cam-vignette {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(
+          circle at 50% 50%,
+          transparent 48%,
+          rgba(8, 1, 3, 0.72) 100%
+        );
+        pointer-events: none;
+      }
+
+      .cam-scanline {
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 50, 70, 0.75),
+          transparent
+        );
+        box-shadow: 0 0 18px rgba(255, 30, 50, 0.65);
+        animation: scanSweep 3.4s linear infinite;
+        pointer-events: none;
+      }
+
+      @keyframes scanSweep {
+        0% {
+          top: 0%;
+          opacity: 0;
+        }
+        10% {
+          opacity: 0.85;
+        }
+        90% {
+          opacity: 0.85;
+        }
+        100% {
+          top: 100%;
+          opacity: 0;
+        }
+      }
+
+      .cam-flash {
+        position: absolute;
+        inset: 0;
+        background: #ffe8eb;
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      /* Minimal Corner Optical Reticles */
+      .cam-bracket {
+        position: absolute;
+        width: 28px;
+        height: 28px;
+        border-color: rgba(255, 80, 96, 0.65);
+        border-style: solid;
+        pointer-events: none;
+      }
+      .cam-bracket.tl {
+        top: 24px;
+        left: 24px;
+        border-width: 2px 0 0 2px;
+      }
+      .cam-bracket.tr {
+        top: 24px;
+        right: 24px;
+        border-width: 2px 2px 0 0;
+      }
+      .cam-bracket.bl {
+        bottom: 24px;
+        left: 24px;
+        border-width: 0 0 2px 2px;
+      }
+      .cam-bracket.br {
+        bottom: 24px;
+        right: 24px;
+        border-width: 0 2px 2px 0;
+      }
+
+      .cam-hud-top {
+        position: absolute;
+        top: 24px;
+        left: 64px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--red-white);
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+        pointer-events: none;
+      }
+
+      .rec-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--red-core);
+        box-shadow: 0 0 10px var(--red-core);
+        animation: dotPulse 1.1s ease-in-out infinite;
+      }
+
+      /* Camera Floating Controls (appears cleanly above dock when camera is active) */
+      .cam-controls {
+        position: fixed;
+        top: 74px;
+        left: 50%;
+        transform: translateX(-50%) translateY(-8px);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: rgba(14, 3, 6, 0.78);
+        border: 1px solid var(--border);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        z-index: 30;
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .cam-controls.active {
+        pointer-events: auto;
+      }
+
+      /* Fullscreen Particle Dot Canvas (Overlays camera in AR mode with screen blend) */
+      #orbCanvas {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+        z-index: 10;
+        cursor: pointer;
+        transition: opacity 0.4s ease;
+      }
+
+      #orbCanvas.ar-overlay {
+        mix-blend-mode: screen;
+        pointer-events: none;
+      }
+
+      /* Top Minimal Telemetry Bar */
+      .topbar {
+        position: fixed;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 10px 6px 14px;
+        border-radius: 999px;
+        background: var(--glass);
+        border: 1px solid var(--border);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        z-index: 35;
+        box-shadow: 0 10px 32px rgba(0, 0, 0, 0.55);
+        opacity: 1;
+      }
+
+      .brand-tag {
+        font-weight: 700;
+        color: var(--red-white);
+        letter-spacing: 0.14em;
+        padding-right: 4px;
+        border-right: 1px solid rgba(255, 90, 105, 0.25);
+        cursor: pointer;
+      }
+
+      .status-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--red-core);
+        box-shadow: 0 0 10px var(--red-core);
+        transition:
+          background 0.25s ease,
+          box-shadow 0.25s ease;
+        flex-shrink: 0;
+      }
+
+      .status-dot.listening {
+        background: var(--listen);
+        box-shadow: 0 0 12px var(--listen);
+        animation: dotPulse 1s ease-in-out infinite;
+      }
+
+      .status-dot.thinking {
+        background: #ff9f43;
+        box-shadow: 0 0 12px #ff9f43;
+        animation: dotPulse 0.55s ease-in-out infinite;
+      }
+
+      .status-dot.speaking {
+        background: var(--red-white);
+        box-shadow: 0 0 14px var(--red-bright);
+      }
+
+      @keyframes dotPulse {
+        0%,
+        100% {
+          transform: scale(1);
+          opacity: 1;
+        }
+        50% {
+          transform: scale(1.42);
+          opacity: 0.48;
+        }
+      }
+
+      .status-label {
+        min-width: 78px;
+        color: var(--red-white);
+        font-size: 10.5px;
+      }
+
+      .pill-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        background: rgba(255, 34, 52, 0.12);
+        border: 1px solid rgba(255, 85, 100, 0.28);
+        color: var(--red-white);
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        padding: 5px 10px;
+        border-radius: 999px;
+        cursor: pointer;
+        transition:
+          background 0.18s ease,
+          border-color 0.18s ease,
+          transform 0.14s ease;
+        white-space: nowrap;
+      }
+
+      .pill-btn:hover {
+        background: rgba(255, 34, 52, 0.25);
+        border-color: var(--border-hi);
+      }
+
+      .pill-btn:active {
+        transform: scale(0.95);
+      }
+      .pill-btn:disabled {
+        opacity: 0.58;
+        cursor: default;
+      }
+
+      .pill-btn svg {
+        width: 12px;
+        height: 12px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        flex-shrink: 0;
+      }
+
+      /* Popup Recovery / Direct Launch Toast */
+      .action-toast {
+        position: fixed;
+        bottom: 184px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: none;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 14px;
+        border-radius: 999px;
+        background: rgba(32, 6, 11, 0.94);
+        border: 1px solid var(--border-hi);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        z-index: 9999;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+        font-size: 12px;
+        color: var(--text);
+        pointer-events: auto;
+      }
+
+      .action-toast.visible {
+        display: flex;
+      }
+
+      .action-toast a,
+      .action-toast button {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        color: #fff;
+        background: var(--red-core);
+        border: none;
+        text-decoration: none;
+        padding: 5px 12px;
+        border-radius: 999px;
+        font-weight: 600;
+        font-size: 11px;
+        letter-spacing: 0.04em;
+        cursor: pointer;
+        pointer-events: auto;
+      }
+
+      .action-toast a:hover,
+      .action-toast button:hover {
+        background: var(--red-bright);
+      }
+
+      .action-toast .toast-close {
+        background: transparent;
+        color: var(--muted);
+        padding: 2px 6px;
+        font-size: 14px;
+      }
+
+      .action-toast .toast-close:hover {
+        background: rgba(255, 255, 255, 0.12);
+        color: #fff;
+      }
+
+      /* Live Transcript Subtitles */
+      .transcript-area {
+        position: fixed;
+        bottom: 98px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: min(640px, 90vw);
+        text-align: center;
+        pointer-events: none;
+        z-index: 25;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        opacity: 1;
+      }
+
+      .user-line {
+        font-size: 12.5px;
+        color: var(--muted);
+        min-height: 17px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+      }
+
+      .ai-line {
+        font-size: 15px;
+        font-weight: 400;
+        line-height: 1.48;
+        color: var(--text);
+        text-shadow: 0 2px 16px rgba(0, 0, 0, 0.95);
+        max-height: 80px;
+        overflow-y: auto;
+        pointer-events: auto;
+        scrollbar-width: none;
+        padding: 0 8px;
+      }
+
+      .ai-line::-webkit-scrollbar {
+        display: none;
+      }
+
+      /* Minimal Bottom Command Dock */
+      .dock {
+        position: fixed;
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: min(580px, 92vw);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 7px 6px 18px;
+        border-radius: 999px;
+        background: var(--glass);
+        border: 1px solid var(--border);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        box-shadow:
+          0 12px 42px rgba(0, 0, 0, 0.7),
+          inset 0 1px 0 rgba(255, 130, 145, 0.14);
+        z-index: 35;
+        opacity: 1;
+      }
+
+      .dock input {
+        flex: 1;
+        min-width: 0;
+        background: transparent;
+        border: none;
+        outline: none;
+        color: var(--text);
+        font-size: 14px;
+        caret-color: var(--red-bright);
+      }
+
+      .dock input::placeholder {
+        color: var(--muted);
+      }
+
+      .icon-btn {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        border: 1px solid rgba(255, 75, 92, 0.22);
+        background: rgba(255, 30, 50, 0.1);
+        color: var(--red-white);
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        transition:
+          background 0.18s ease,
+          border-color 0.18s ease,
+          transform 0.14s ease,
+          color 0.18s ease;
+        flex-shrink: 0;
+      }
+
+      .icon-btn:hover {
+        background: rgba(255, 30, 50, 0.25);
+        border-color: var(--border-hi);
+      }
+
+      .icon-btn:active {
+        transform: scale(0.92);
+      }
+
+      .icon-btn.active {
+        background: rgba(94, 242, 184, 0.18);
+        border-color: var(--listen);
+        color: var(--listen);
+      }
+
+      .icon-btn.cam-active {
+        background: var(--red-core);
+        border-color: var(--red-white);
+        color: #fff;
+        box-shadow: 0 0 18px rgba(255, 30, 52, 0.55);
+      }
+
+      .icon-btn svg {
+        width: 17px;
+        height: 17px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 1.9;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        display: block;
+      }
+
+      .hint {
+        position: fixed;
+        bottom: 6px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 10px;
+        color: rgba(255, 165, 175, 0.34);
+        letter-spacing: 0.06em;
+        pointer-events: none;
+        white-space: nowrap;
+        z-index: 25;
+        opacity: 1;
+      }
+
+      /* Modals (Permissions Onboarding + Manual Contacts Manager) */
+      .noesis-modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 200;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        background: rgba(4, 1, 2, 0.76);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+      }
+      .noesis-modal-backdrop.open {
+        display: flex;
+      }
+      .noesis-modal {
+        width: min(500px, 94vw);
+        max-height: 86vh;
+        overflow-y: auto;
+        padding: 20px 22px;
+        border-radius: 18px;
+        background: rgba(16, 4, 7, 0.96);
+        border: 1px solid var(--border-hi);
+        box-shadow: 0 22px 60px rgba(0, 0, 0, 0.8);
+        color: var(--text);
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .noesis-modal-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .noesis-modal-title {
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--red-white);
+      }
+      .noesis-modal-desc {
+        font-size: 12.5px;
+        line-height: 1.5;
+        color: var(--muted);
+      }
+      .perm-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .perm-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        background: rgba(255, 34, 52, 0.06);
+        border: 1px solid var(--border);
+        cursor: pointer;
+        user-select: none;
+      }
+      .perm-item:hover {
+        border-color: var(--border-hi);
+      }
+      .perm-item input[type="checkbox"] {
+        margin-top: 2px;
+        width: 16px;
+        height: 16px;
+        accent-color: var(--red-core);
+        flex-shrink: 0;
+        cursor: pointer;
+      }
+      .perm-item strong {
+        display: block;
+        font-size: 12.5px;
+        color: var(--text);
+        margin-bottom: 2px;
+      }
+      .perm-item span {
+        display: block;
+        font-size: 11.5px;
+        line-height: 1.4;
+        color: var(--muted);
+      }
+      .perm-warn {
+        color: #ffb648 !important;
+      }
+      .noesis-modal-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 4px;
+      }
+      .contact-form {
+        display: grid;
+        grid-template-columns: 1fr 1fr auto;
+        gap: 8px;
+      }
+      .contact-form input {
+        min-width: 0;
+        padding: 8px 11px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: rgba(0, 0, 0, 0.42);
+        color: var(--text);
+        font-size: 12.5px;
+        outline: none;
+        user-select: text;
+      }
+      .contact-form input:focus {
+        border-color: var(--border-hi);
+      }
+      .contact-error {
+        font-size: 11.5px;
+        color: #ff6b81;
+        min-height: 16px;
+      }
+      .contact-list {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        max-height: 240px;
+        overflow-y: auto;
+      }
+      .contact-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 8px 12px;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 85, 100, 0.18);
+        font-size: 12.5px;
+      }
+      .contact-row-meta {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+      }
+      .contact-row-name {
+        font-weight: 600;
+        color: var(--red-white);
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .contact-row-phone {
+        font-size: 11px;
+        color: var(--muted);
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+      @media (max-width: 520px) {
+        .contact-form {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Full-Screen Animated Camera Layer -->
+    <div id="cameraLayer">
+      <video id="camVideo" autoplay playsinline muted></video>
+      <canvas id="visionCanvas"></canvas>
+      <div class="cam-vignette"></div>
+      <div class="cam-scanline"></div>
+      <div class="cam-flash" id="camFlash"></div>
+      <div class="cam-bracket tl"></div>
+      <div class="cam-bracket tr"></div>
+      <div class="cam-bracket bl"></div>
+      <div class="cam-bracket br"></div>
+      <div class="cam-hud-top">
+        <span class="rec-dot"></span>
+        <span id="camStatus">NOESIS AXON OPTICAL MATRIX // LIVE</span>
+      </div>
+    </div>
+
+    <!-- Floating Camera Controls (visible in full-screen camera mode) -->
+    <div class="cam-controls" id="camControls">
+      <button type="button" class="pill-btn" id="scanBtn">
+        <svg viewBox="0 0 24 24">
+          <path d="M3 7V5a2 2 0 0 1 2-2h2"></path>
+          <path d="M17 3h2a2 2 0 0 1 2 2v2"></path>
+          <path d="M21 17v2a2 2 0 0 1-2 2h-2"></path>
+          <path d="M7 21H5a2 2 0 0 1-2-2v-2"></path>
+          <circle cx="12" cy="12" r="3"></circle>
+        </svg>
+        <span>Scan</span>
+      </button>
+      <button type="button" class="pill-btn" id="snapBtn">
+        <svg viewBox="0 0 24 24">
+          <path
+            d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"
+          ></path>
+          <circle cx="12" cy="13" r="4"></circle>
+        </svg>
+        <span>Snapshot</span>
+      </button>
+      <button type="button" class="pill-btn" id="closeCamBtn">
+        <svg viewBox="0 0 24 24">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+        <span>Close Camera</span>
+      </button>
+    </div>
+
+    <!-- Hyper-Detailed Particle Dot Matrix Canvas -->
+    <canvas id="orbCanvas"></canvas>
+
+    <!-- Minimal Top Bar -->
+    <div class="topbar" id="topbar">
+      <span
+        class="brand-tag"
+        id="replayIntroBtn"
+        title="Replay NOESIS AXON Dot Sequence"
+        >NOESIS AXON</span
+      >
+      <span class="status-dot" id="statusDot"></span>
+      <span class="status-label" id="statusText">Initializing</span>
+
+      <button
+        type="button"
+        class="pill-btn"
+        id="voiceModeBtn"
+        title="Switch Robotic Voice Profile"
+      >
+        <svg viewBox="0 0 24 24">
+          <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <span id="voiceModeLabel">Robot Deep</span>
+      </button>
+
+      <button
+        type="button"
+        class="pill-btn"
+        id="wakeBtn"
+        title="Toggle hands-free 'Hey Noesis' wake word (uses browser SpeechRecognition, which may send audio to browser cloud servers)"
+      >
+        <svg viewBox="0 0 24 24">
+          <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+          <line x1="12" y1="19" x2="12" y2="23"></line>
+        </svg>
+        <span id="wakeLabel">Wake: Off</span>
+      </button>
+
+      <button
+        type="button"
+        class="pill-btn"
+        id="loadAiBtn"
+        title="Local Open-Source AI (Auto-loads from cache)"
+      >
+        <svg viewBox="0 0 24 24">
+          <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+          <rect x="9" y="9" width="6" height="6"></rect>
+          <line x1="9" y1="1" x2="9" y2="4"></line>
+          <line x1="15" y1="1" x2="15" y2="4"></line>
+          <line x1="9" y1="20" x2="9" y2="23"></line>
+          <line x1="15" y1="20" x2="15" y2="23"></line>
+          <line x1="20" y1="9" x2="23" y2="9"></line>
+          <line x1="20" y1="14" x2="23" y2="14"></line>
+          <line x1="1" y1="9" x2="4" y2="9"></line>
+          <line x1="1" y1="14" x2="4" y2="14"></line>
+        </svg>
+        <span id="loadAiLabel">Load AI</span>
+      </button>
+
+      <button
+        type="button"
+        class="pill-btn"
+        id="contactsBtn"
+        title="Manage Local WhatsApp Contacts"
+      >
+        <svg viewBox="0 0 24 24">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+          <circle cx="9" cy="7" r="4"></circle>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+        </svg>
+        <span>Contacts</span>
+      </button>
+
+      <button
+        type="button"
+        class="pill-btn"
+        id="permsBtn"
+        title="Configure Access Permissions"
+      >
+        <svg viewBox="0 0 24 24">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+        </svg>
+        <span>Access</span>
+      </button>
+    </div>
+
+    <!-- Popup Blocked Recovery Toast -->
+    <div class="action-toast" id="actionToast">
+      <span id="toastMsg">Browser blocked popup</span>
+      <a id="toastLink" href="#" target="_blank" rel="noopener noreferrer"
+        >Open Link ↗</a
+      >
+      <button
+        type="button"
+        class="toast-close"
+        id="toastClose"
+        aria-label="Dismiss"
+      >
+        ×
+      </button>
+    </div>
+
+    <!-- Live Subtitles -->
+    <div class="transcript-area" id="transcriptArea">
+      <div class="user-line" id="userLine"></div>
+      <div class="ai-line" id="aiLine">NOESIS AXON neural core online.</div>
+    </div>
+
+    <!-- Bottom Command Dock -->
+    <form class="dock" id="promptForm" autocomplete="off">
+      <input id="promptInput" type="text" placeholder="Command NOESIS AXON" />
+
+      <button
+        type="button"
+        class="icon-btn"
+        id="camBtn"
+        title="Toggle Full-Screen Mac Camera"
+      >
+        <svg viewBox="0 0 24 24">
+          <path d="M23 7l-7 5 7 5V7z"></path>
+          <rect x="1" y="5" width="15" height="14" rx="2"></rect>
+        </svg>
+      </button>
+
+      <button
+        type="button"
+        class="icon-btn"
+        id="micBtn"
+        title="Speak Command (or click orb)"
+      >
+        <svg viewBox="0 0 24 24">
+          <rect x="9" y="2" width="6" height="11" rx="3"></rect>
+          <path d="M5 10a7 7 0 0 0 14 0"></path>
+          <line x1="12" y1="17" x2="12" y2="21"></line>
+          <line x1="9" y1="21" x2="15" y2="21"></line>
+        </svg>
+      </button>
+
+      <button type="submit" class="icon-btn" title="Send Directive">
+        <svg viewBox="0 0 24 24">
+          <line x1="22" y1="2" x2="11" y2="13"></line>
+          <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+        </svg>
+      </button>
+    </form>
+
+    <div class="hint" id="hintBar">
+      Click core to speak • Full-Screen Mac Camera • Auto-Cached WebGPU AI
+    </div>
+
+    <!-- First-Run Access Permissions Checklist Modal -->
+    <div class="noesis-modal-backdrop" id="permsBackdrop" role="dialog" aria-modal="true" aria-labelledby="permsTitle">
+      <div class="noesis-modal" id="permsModal">
+        <div class="noesis-modal-head">
+          <span class="noesis-modal-title" id="permsTitle">NOESIS Access Checklist</span>
+          <button type="button" class="pill-btn" id="closePermsBtn" aria-label="Close">×</button>
+        </div>
+        <p class="noesis-modal-desc">
+          Choose which actions NOESIS may run automatically without asking every time.
+          You can change or revoke these anytime from the top bar.
+          Local OS actions only work on <code>localhost</code> / <code>file:</code>.
+        </p>
+        <div class="perm-list">
+          <label class="perm-item">
+            <input type="checkbox" id="permMacApps" />
+            <div>
+              <strong>Launch macOS Apps</strong>
+              <span>Open Notes, Music, Mail, Calendar, Messages, FaceTime, Maps, Settings, Reminders, and Photos.</span>
+            </div>
+          </label>
+          <label class="perm-item">
+            <input type="checkbox" id="permMacShortcuts" />
+            <div>
+              <strong>Run Apple Shortcuts</strong>
+              <span>Allow Set Volume, Toggle Dark Mode, Lock Screen, Create Note, Play YouTube, and named shortcuts.</span>
+            </div>
+          </label>
+          <label class="perm-item">
+            <input type="checkbox" id="permWhatsapp" />
+            <div>
+              <strong>WhatsApp Desktop Messaging</strong>
+              <span>Open WhatsApp chats prefilled with your dictated message using your locally saved contacts.</span>
+            </div>
+          </label>
+          <label class="perm-item">
+            <input type="checkbox" id="permBridgeAutoRun" />
+            <div>
+              <strong>Auto-Run Code in NOESIS Compile</strong>
+              <span>Execute code generated by AXON inside the sandboxed NOESIS Compile worker without prompting.</span>
+            </div>
+          </label>
+          <label class="perm-item">
+            <input type="checkbox" id="permCloudCompiler" />
+            <div>
+              <strong>Cloud Compilation (wandbox.org)</strong>
+              <span>Allow C, C++, Java, Go, Rust, Ruby, and PHP files in NOESIS Compile to compile via wandbox.org.</span>
+            </div>
+          </label>
+          <label class="perm-item">
+            <input type="checkbox" id="permAiAutoActions" />
+            <div>
+              <strong>AI-Triggered Safe Shortcuts (Advanced)</strong>
+              <span class="perm-warn">Higher risk: lets the local LLM trigger allowlisted apps/shortcuts automatically. Keep unchecked to always require confirmation for AI-initiated actions.</span>
+            </div>
+          </label>
+        </div>
+        <div class="noesis-modal-actions">
+          <button type="button" class="pill-btn" id="permSelectSafeBtn">Select Recommended</button>
+          <button type="button" class="pill-btn" id="permRevokeAllBtn">Deny All</button>
+          <button type="button" class="pill-btn" id="permSaveBtn" style="background:var(--red-core);border-color:var(--red-bright);">Save Access</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Manual Contacts Manager Modal -->
+    <div class="noesis-modal-backdrop" id="contactsBackdrop" role="dialog" aria-modal="true" aria-labelledby="contactsTitle">
+      <div class="noesis-modal" id="contactsModal">
+        <div class="noesis-modal-head">
+          <span class="noesis-modal-title" id="contactsTitle">Local WhatsApp Contacts</span>
+          <button type="button" class="pill-btn" id="closeContactsBtn" aria-label="Close">×</button>
+        </div>
+        <p class="noesis-modal-desc">
+          Stored only in this browser's <code>localStorage</code> (never uploaded to GitHub or sent to the AI).
+          Include country code digits without <code>+</code> (e.g., <code>919876543210</code> or <code>15551234567</code>).
+        </p>
+        <form class="contact-form" id="addContactForm" autocomplete="off">
+          <input type="text" id="contactNameInput" placeholder="Name (e.g. Alice)" maxlength="40" required />
+          <input type="tel" id="contactPhoneInput" placeholder="Country + number" maxlength="20" required />
+          <button type="submit" class="pill-btn" style="background:var(--red-core);border-color:var(--red-bright);">Add</button>
+        </form>
+        <div class="contact-error" id="contactError" role="alert"></div>
+        <div class="contact-list" id="contactList"></div>
+      </div>
+    </div>
+
+    <script>
+      (() => {
+        "use strict";
+      /* =========================================================================
+    1. HYPER-DETAILED 2,600-DOT MATRIX ENGINE (NOESIS AXON -> DISPERSE -> 3D ORB)
+    ========================================================================= */
+      const canvas = document.getElementById("orbCanvas");
+      const ctx = canvas.getContext("2d", { alpha: true });
+
+      let W = 0,
+        H = 0,
+        cx = 0,
+        cy = 0,
+        R = 0;
+      const FOV = 680;
+      const PARTICLE_COUNT = 2600;
+
+      // Pre-rendered radial glow sprites (zero ctx.shadowBlur lag)
+      function createGlowSprite(size, stops) {
+        const c = document.createElement("canvas");
+        c.width = c.height = size;
+        const g = c.getContext("2d");
+        const h = size / 2;
+        const grad = g.createRadialGradient(h, h, 0, h, h, h);
+        for (const [offset, color] of stops) grad.addColorStop(offset, color);
+        g.fillStyle = grad;
+        g.fillRect(0, 0, size, size);
+        return c;
+      }
+
+      const coreGlowSprite = createGlowSprite(256, [
+        [0.0, "rgba(255, 236, 240, 0.95)"],
+        [0.14, "rgba(255, 65, 82, 0.72)"],
+        [0.38, "rgba(205, 10, 28, 0.28)"],
+        [0.7, "rgba(110, 0, 14, 0.08)"],
+        [1.0, "rgba(0, 0, 0, 0.0)"],
+      ]);
+
+      const hotDotSprite = createGlowSprite(20, [
+        [0.0, "rgba(255, 240, 244, 1.0)"],
+        [0.35, "rgba(255, 50, 68, 0.75)"],
+        [1.0, "rgba(180, 0, 20, 0.0)"],
+      ]);
+
+      // Sample high-resolution dot positions for "NOESIS AXON"
+      function sampleTextDots(lines, count) {
+        const off = document.createElement("canvas");
+        off.width = 1120;
+        off.height = 420;
+        const octx = off.getContext("2d");
+        octx.clearRect(0, 0, off.width, off.height);
+        octx.fillStyle = "#ffffff";
+        octx.textAlign = "center";
+        octx.textBaseline = "middle";
+
+        const isSingleLine = lines.length === 1;
+        const fontSize = isSingleLine ? 104 : 144;
+        const spacing = isSingleLine ? 84 : 132;
+        octx.font = `900 ${fontSize}px -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif`;
+
+        const lineGap = 158;
+        const startY = off.height / 2 - ((lines.length - 1) * lineGap) / 2 + 6;
+
+        lines.forEach((line, rowIdx) => {
+          const chars = line.split("");
+          const startX = off.width / 2 - ((chars.length - 1) * spacing) / 2;
+          const y = startY + rowIdx * lineGap;
+          chars.forEach((ch, idx) => {
+            octx.fillText(ch, startX + idx * spacing, y);
+          });
+        });
+
+        const img = octx.getImageData(0, 0, off.width, off.height).data;
+        const pts = [];
+        const step = 4;
+        for (let y = 0; y < off.height; y += step) {
+          for (let x = 0; x < off.width; x += step) {
+            const alpha = img[(y * off.width + x) * 4 + 3];
+            if (alpha > 130) {
+              pts.push({
+                nx: (x - off.width / 2) / (off.width / 2),
+                ny: (y - off.height / 2) / (off.width / 2),
+              });
+            }
+          }
+        }
+
+        for (let i = pts.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = pts[i];
+          pts[i] = pts[j];
+          pts[j] = tmp;
+        }
+
+        const out = new Array(count);
+        for (let i = 0; i < count; i++) {
+          const src = pts[i % pts.length];
+          out[i] = {
+            nx: src.nx + (Math.random() - 0.5) * 0.004,
+            ny: src.ny + (Math.random() - 0.5) * 0.004,
+            nz: (Math.random() - 0.5) * 0.08,
+          };
+        }
+        return out;
+      }
+
+      // Stacked 2-line layout (use ["NOESIS AXON"] instead if you prefer one horizontal line)
+      const textPoints = sampleTextDots(["NOESIS", "AXON"], PARTICLE_COUNT);
+
+      // Build hyper-detailed 3D layered dot-orb geometry
+      const particles = new Array(PARTICLE_COUNT);
+      const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+
+      // Pre-computed ring definitions (4 distinct tilted gyroscopic dot rings)
+      const ringDefs = [
+        { r: 0.42, tiltX: 0.45, tiltZ: 0.2, speed: 0.95 },
+        { r: 0.68, tiltX: -0.75, tiltZ: 0.45, speed: -0.62 },
+        { r: 0.9, tiltX: 1.05, tiltZ: -0.35, speed: 0.42 },
+        { r: 1.08, tiltX: -0.32, tiltZ: 0.85, speed: -0.28 },
+      ];
+
+      for (let i = 0; i < PARTICLE_COUNT; i++) {
+        const tp = textPoints[i];
+        let ox = 0,
+          oy = 0,
+          oz = 0;
+        let layer = 0; // 0:core, 1:shell, 2:rings, 3:circuits, 4:halo
+        let ringIdx = -1;
+        let ringAngle = 0;
+        let dotSize = 1.45;
+        let hot = false;
+
+        if (i < 420) {
+          // Layer 0: Dense inner reactor sphere
+          layer = 0;
+          const k = i / 420;
+          const y = 1 - 2 * k;
+          const rad = Math.sqrt(Math.max(0, 1 - y * y));
+          const theta = goldenAngle * i;
+          const r = 0.21 + (i % 5) * 0.022;
+          ox = Math.cos(theta) * rad * r;
+          oy = y * r;
+          oz = Math.sin(theta) * rad * r;
+          dotSize = 1.7;
+          hot = i % 5 === 0;
+        } else if (i < 1460) {
+          // Layer 1: Hyper-detailed geodesic & harmonic mid-shell
+          layer = 1;
+          const idx = i - 420;
+          const total = 1040;
+          const y = 1 - 2 * ((idx + 0.5) / total);
+          const rad = Math.sqrt(Math.max(0, 1 - y * y));
+          const theta = goldenAngle * idx;
+          const shellBand = idx % 3 === 0 ? 0.55 : idx % 3 === 1 ? 0.74 : 0.64;
+          ox = Math.cos(theta) * rad * shellBand;
+          oy = y * shellBand;
+          oz = Math.sin(theta) * rad * shellBand;
+          dotSize = idx % 6 === 0 ? 2.0 : 1.35;
+          hot = idx % 14 === 0;
+        } else if (i < 2140) {
+          // Layer 2: 4 Tilted 3D Gyroscopic Dot Rings
+          layer = 2;
+          const idx = i - 1460;
+          ringIdx = idx % ringDefs.length;
+          const perRing = Math.floor(680 / ringDefs.length);
+          const pos = Math.floor(idx / ringDefs.length);
+          ringAngle = (pos / perRing) * Math.PI * 2;
+          const rd = ringDefs[ringIdx];
+          const radialSpread = rd.r + ((idx % 5) - 2) * 0.009;
+          const x0 = Math.cos(ringAngle) * radialSpread;
+          const y0 = Math.sin(ringAngle) * radialSpread;
+          const z0 = ((idx % 3) - 1) * 0.008;
+          // Apply static base tilt
+          const cy1 = y0 * Math.cos(rd.tiltX) - z0 * Math.sin(rd.tiltX);
+          const cz1 = y0 * Math.sin(rd.tiltX) + z0 * Math.cos(rd.tiltX);
+          ox = x0 * Math.cos(rd.tiltZ) - cy1 * Math.sin(rd.tiltZ);
+          oy = x0 * Math.sin(rd.tiltZ) + cy1 * Math.cos(rd.tiltZ);
+          oz = cz1;
+          dotSize = pos % 8 === 0 ? 2.1 : 1.4;
+          hot = pos % 12 === 0;
+        } else if (i < 2440) {
+          // Layer 3: Stepped Outer Radial Circuit Filaments (dotted traces)
+          layer = 3;
+          const idx = i - 2140;
+          const rayCount = 30;
+          const ray = idx % rayCount;
+          const stepInRay = Math.floor(idx / rayCount); // 0..9
+          const baseA = (ray / rayCount) * Math.PI * 2;
+          const jog = stepInRay > 5 ? (ray % 2 === 0 ? 0.055 : -0.055) : 0;
+          const r = 0.78 + stepInRay * 0.042;
+          const tilt = ((ray % 7) - 3) * 0.14;
+          ox = Math.cos(baseA + jog) * r;
+          oy = Math.sin(baseA + jog) * r;
+          oz = Math.sin(tilt) * r * 0.45;
+          dotSize = stepInRay === 9 ? 2.2 : 1.3;
+          hot = stepInRay === 9;
+        } else {
+          // Layer 4: Floating Synaptic Outer Halo Dust
+          layer = 4;
+          const a = Math.random() * Math.PI * 2;
+          const b = (Math.random() - 0.5) * Math.PI;
+          const r = 1.05 + Math.random() * 0.42;
+          ox = Math.cos(a) * Math.cos(b) * r;
+          oy = Math.sin(b) * r;
+          oz = Math.sin(a) * Math.cos(b) * r;
+          dotSize = 1.15 + Math.random() * 1.1;
+          hot = Math.random() < 0.15;
+        }
+
+        // Dispersion burst vector (dramatic radial explosion during NOESIS AXON -> Orb morph)
+        const sa = Math.random() * Math.PI * 2;
+        const sb = (Math.random() - 0.5) * Math.PI;
+        const sr = 0.8 + Math.random() * 1.35;
+
+        particles[i] = {
+          // Text normalized coords
+          tnx: tp.nx,
+          tny: tp.ny,
+          tnz: tp.nz,
+          // Scatter burst coords
+          sx: Math.cos(sa) * Math.cos(sb) * sr,
+          sy: Math.sin(sb) * sr,
+          sz: Math.sin(sa) * Math.cos(sb) * sr,
+          // Target 3D Orb coords
+          ox,
+          oy,
+          oz,
+          // Spherical angles for voice harmonic ripples
+          phi: Math.atan2(oy, ox),
+          theta: Math.acos(
+            Math.max(-1, Math.min(1, oz / (Math.hypot(ox, oy, oz) || 1))),
+          ),
+          layer,
+          ringIdx,
+          size: dotSize,
+          hot,
+          phase: Math.random() * Math.PI * 2,
+          band: i % 16,
+        };
+      }
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+        W = window.innerWidth;
+        H = window.innerHeight;
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        cx = W * 0.5;
+        cy = H * 0.45;
+        R = Math.min(W, H) * 0.27;
+      }
+      window.addEventListener("resize", resize);
+      resize();
+
+      // Animation State controlled smoothly by anime.js
+      const animState = {
+        introReveal: 0, // 0 -> 1 (assemble NOESIS AXON from depth)
+        scanX: -1.3, // scan shimmer across NOESIS AXON letters
+        disperse: 0, // 0 -> 1 -> 0 radial explosion burst
+        orbMorph: 0, // 0 (NOESIS AXON text) -> 1 (3D detailed orb)
+        coreGlow: 0, // 0 -> 1 reactor center glow fade-in
+        orbScale: 1, // state spring scale
+        arFade: 1, // 1 (normal) -> 0.48 (AR camera overlay)
+      };
+
+      let appState = "idle"; // 'idle' | 'listening' | 'thinking' | 'speaking'
+      let energy = 0.05;
+      let speechPulse = 0;
+      let targetTiltX = 0,
+        targetTiltY = 0;
+      let tiltX = 0,
+        tiltY = 0;
+      let camActive = false;
+
+      window.addEventListener(
+        "pointermove",
+        (e) => {
+          if (camActive) return;
+          targetTiltY = ((e.clientX - cx) / Math.max(1, W)) * 0.25;
+          targetTiltX = -((e.clientY - cy) / Math.max(1, H)) * 0.2;
+        },
+        { passive: true },
+      );
+
+      // Live audio analyser bins
+      let micAnalyser = null,
+        micBins = null;
+      const freqEnergy = new Float32Array(16);
+
+      function updateAudioMetrics(t) {
+        let target = 0.06 + 0.025 * Math.sin(t * 1.7);
+
+        if (appState === "listening") {
+          if (micAnalyser && micBins) {
+            micAnalyser.getByteFrequencyData(micBins);
+            let sum = 0;
+            for (let b = 0; b < 16; b++) {
+              const v = (micBins[b] || 0) / 170;
+              freqEnergy[b] += (Math.min(1.2, v) - freqEnergy[b]) * 0.32;
+              sum += v;
+            }
+            target = Math.max(0.2, Math.min(1.0, sum / 9));
+          } else {
+            target = 0.28 + 0.1 * Math.sin(t * 4.5);
+            for (let b = 0; b < 16; b++) {
+              freqEnergy[b] =
+                0.22 + 0.18 * Math.abs(Math.sin(t * 4.2 + b * 0.6));
+            }
+          }
+        } else if (appState === "thinking") {
+          target = 0.38 + 0.08 * Math.sin(t * 6.5);
+          for (let b = 0; b < 16; b++) {
+            freqEnergy[b] =
+              0.24 + 0.18 * Math.abs(Math.sin(t * 5.5 + b * 0.45));
+          }
+        } else if (appState === "speaking") {
+          speechPulse *= 0.87;
+          const voiceWave =
+            0.3 + 0.15 * Math.abs(Math.sin(t * 6.2) * Math.cos(t * 3.1));
+          target = Math.min(0.65, voiceWave + speechPulse * 0.22);
+          for (let b = 0; b < 16; b++) {
+            const bandMod = Math.abs(
+              Math.sin(t * (5 + b * 0.45) + speechPulse * 1.5),
+            );
+            freqEnergy[b] += (target * bandMod - freqEnergy[b]) * 0.2;
+          }
+        } else {
+          for (let b = 0; b < 16; b++) {
+            freqEnergy[b] *= 0.9;
+          }
+        }
+        return target;
+      }
+
+      // Batched buckets to keep 2,600 dots at locked 60fps
+      const bucketDim = [];
+      const bucketMid = [];
+      const bucketBright = [];
+      const bucketHot = [];
+
+      let lastTime = performance.now();
+      let simTime = 0;
+
+      function render(now) {
+        requestAnimationFrame(render);
+        if (document.hidden) {
+          lastTime = now;
+          return;
+        }
+
+        const dt = Math.min(0.05, (now - lastTime) * 0.001);
+        lastTime = now;
+
+        const speedMult =
+          appState === "thinking"
+            ? 1.3
+            : appState === "speaking"
+              ? 1.1
+              : appState === "listening"
+                ? 1.05
+                : 0.8;
+        simTime += dt * speedMult;
+
+        const targetE = updateAudioMetrics(now * 0.001);
+        energy += (targetE - energy) * Math.min(1, dt * 5);
+
+        tiltX += (targetTiltX - tiltX) * Math.min(1, dt * 3.5);
+        tiltY += (targetTiltY - tiltY) * Math.min(1, dt * 3.5);
+
+        ctx.clearRect(0, 0, W, H);
+        ctx.globalCompositeOperation = "lighter";
+
+        const m = animState.orbMorph;
+        const disp = animState.disperse;
+        const reveal = animState.introReveal;
+        const textHalfW = Math.min(W * 0.36, 320);
+        const orbR = R * animState.orbScale * (1 + energy * 0.035);
+
+        // Reactor core glow (fades in smoothly as orb forms)
+        if (animState.coreGlow > 0.01) {
+          const gSize = orbR * (2.55 + energy * 0.25);
+          ctx.globalAlpha =
+            animState.coreGlow * (0.48 + energy * 0.15) * animState.arFade;
+          ctx.drawImage(
+            coreGlowSprite,
+            cx - gSize * 0.5,
+            cy - gSize * 0.5,
+            gSize,
+            gSize,
+          );
+          ctx.globalAlpha = 1;
+        }
+
+        const rotY = simTime * 0.32 + tiltY;
+        const rotX = Math.sin(simTime * 0.21) * 0.24 + tiltX;
+        const cosY = Math.cos(rotY),
+          sinY = Math.sin(rotY);
+        const cosX = Math.cos(rotX),
+          sinX = Math.sin(rotX);
+
+        // Subtle micro-rings drawn behind/through dots once formed
+        if (m > 0.55) {
+          const ringVis = (m - 0.55) / 0.45;
+          ctx.beginPath();
+          ctx.arc(cx, cy, orbR * (0.16 + energy * 0.045), 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(255, 195, 205, ${ringVis * (0.35 + energy * 0.45) * animState.arFade})`;
+          ctx.lineWidth = 1.25;
+          ctx.stroke();
+
+          // Precision outer caliper ticks
+          const ticks = 48;
+          const calR = orbR * (1.16 + energy * 0.07);
+          ctx.beginPath();
+          for (let k = 0; k < ticks; k++) {
+            const a = (k / ticks) * Math.PI * 2 + simTime * 0.08;
+            const len = k % 4 === 0 ? 9 : 4;
+            const ca = Math.cos(a),
+              sa = Math.sin(a);
+            ctx.moveTo(cx + ca * calR, cy + sa * calR);
+            ctx.lineTo(cx + ca * (calR + len), cy + sa * (calR + len));
+          }
+          ctx.strokeStyle = `rgba(255, 65, 82, ${ringVis * (0.18 + energy * 0.24) * animState.arFade})`;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+
+        bucketDim.length = 0;
+        bucketMid.length = 0;
+        bucketBright.length = 0;
+        bucketHot.length = 0;
+
+        const invM = 1 - m;
+        const voiceAmp = energy * m * 0.4;
+
+        for (let i = 0; i < PARTICLE_COUNT; i++) {
+          const p = particles[i];
+
+          // 1. NOESIS AXON Text World Position (with subtle living depth shimmer)
+          let tx = p.tnx * textHalfW;
+          let ty =
+            p.tny * textHalfW + Math.sin(simTime * 2.4 + p.phase) * 1.4 * invM;
+          let tz = p.tnz * textHalfW;
+
+          // Spawn convergence offset during introReveal (0 -> 1)
+          if (reveal < 1) {
+            const spread = (1 - reveal) * 1.65;
+            tx += p.sx * textHalfW * spread;
+            ty += p.sy * textHalfW * spread;
+            tz += p.sz * 280 * spread;
+          }
+
+          // 2. Hyper-Detailed 3D Orb Position + Voice Vibration & Harmonic Shift
+          let ox = p.ox;
+          let oy = p.oy;
+          let oz = p.oz;
+
+          if (m > 0.001) {
+            // Independent ring spin for Layer 2
+            if (p.layer === 2) {
+              const rd = ringDefs[p.ringIdx];
+              const spin = simTime * rd.speed;
+              const cs = Math.cos(spin),
+                ss = Math.sin(spin);
+              const nx = ox * cs - oz * ss;
+              const nz = ox * ss + oz * cs;
+              ox = nx;
+              oz = nz;
+            }
+
+            // Voice-reactive 3D spherical harmonic vibration & frequency shift
+            const bandE = freqEnergy[p.band];
+            const ripple =
+              Math.sin(p.phi * 4 + simTime * 4) *
+              Math.cos(p.theta * 3 - simTime * 3.2) *
+              (0.012 + voiceAmp * 0.075 + bandE * 0.04);
+
+            const jitter =
+              voiceAmp > 0.3
+                ? Math.sin(simTime * 12 + p.phase * 3) * voiceAmp * 0.008
+                : 0;
+
+            const radialMult =
+              1 + ripple + jitter + (p.layer === 3 ? voiceAmp * 0.06 : 0);
+            ox *= radialMult;
+            oy *= radialMult;
+            oz *= radialMult;
+
+            // Global 3D rotation
+            const rx1 = ox * cosY - oz * sinY;
+            const rz1 = ox * sinY + oz * cosY;
+            const ry2 = oy * cosX - rz1 * sinX;
+            const rz2 = oy * sinX + rz1 * cosX;
+
+            ox = rx1 * orbR;
+            oy = ry2 * orbR;
+            oz = rz2 * orbR;
+          }
+
+          // 3. Interpolate NOESIS AXON Text -> Dispersion Explosion -> 3D Orb
+          let wx = tx * invM + ox * m;
+          let wy = ty * invM + oy * m;
+          let wz = tz * invM + oz * m;
+
+          if (disp > 0.001) {
+            const burst = disp * Math.min(W, H) * 0.34;
+            wx += p.sx * burst;
+            wy += p.sy * burst;
+            wz += p.sz * burst;
+          }
+
+          // Perspective projection
+          const proj = FOV / (FOV + wz + 140);
+          if (proj <= 0.05) continue;
+
+          const sx = cx + wx * proj;
+          const sy = cy + wy * proj;
+          const sz = p.size * proj * (1 + voiceAmp * 0.12);
+
+          // Scanline highlight during NOESIS AXON text intro
+          const scanHighlight =
+            invM > 0.2 && Math.abs(p.tnx - animState.scanX) < 0.12;
+
+          if (
+            p.hot ||
+            scanHighlight ||
+            (p.layer === 0 && voiceAmp > 0.45 && i % 3 === 0)
+          ) {
+            bucketHot.push(sx, sy, sz);
+          } else if (proj > 0.92 || p.layer === 0) {
+            bucketBright.push(sx, sy, sz);
+          } else if (proj > 0.72) {
+            bucketMid.push(sx, sy, sz);
+          } else {
+            bucketDim.push(sx, sy, sz);
+          }
+        }
+
+        const listenShift = appState === "listening";
+        const alphaScale = reveal * animState.arFade;
+
+        // Pass 1: Deep crimson back-hemisphere dots
+        ctx.fillStyle = `rgba(175, 16, 36, ${0.42 * alphaScale})`;
+        for (let i = 0; i < bucketDim.length; i += 3) {
+          const s = bucketDim[i + 2];
+          ctx.fillRect(
+            bucketDim[i] - s * 0.5,
+            bucketDim[i + 1] - s * 0.5,
+            s,
+            s,
+          );
+        }
+
+        // Pass 2: Mid-depth glowing red dots
+        ctx.fillStyle = listenShift
+          ? `rgba(255, 72, 108, ${0.72 * alphaScale})`
+          : `rgba(255, 34, 54, ${0.72 * alphaScale})`;
+        for (let i = 0; i < bucketMid.length; i += 3) {
+          const s = bucketMid[i + 2];
+          ctx.fillRect(
+            bucketMid[i] - s * 0.5,
+            bucketMid[i + 1] - s * 0.5,
+            s,
+            s,
+          );
+        }
+
+        // Pass 3: Foreground crisp crimson-coral dots
+        ctx.fillStyle = listenShift
+          ? `rgba(155, 255, 215, ${0.9 * alphaScale})`
+          : `rgba(255, 118, 130, ${0.92 * alphaScale})`;
+        for (let i = 0; i < bucketBright.length; i += 3) {
+          const s = bucketBright[i + 2];
+          ctx.fillRect(
+            bucketBright[i] - s * 0.5,
+            bucketBright[i + 1] - s * 0.5,
+            s,
+            s,
+          );
+        }
+
+        // Pass 4: Luminous white-red anchor dots (pre-rendered sprite)
+        ctx.globalAlpha = Math.min(1, 0.88 * alphaScale);
+        for (let i = 0; i < bucketHot.length; i += 3) {
+          const s = bucketHot[i + 2] * 3.8;
+          ctx.drawImage(
+            hotDotSprite,
+            bucketHot[i] - s * 0.5,
+            bucketHot[i + 1] - s * 0.5,
+            s,
+            s,
+          );
+        }
+        ctx.globalAlpha = 1;
+      }
+      requestAnimationFrame(render);
+
+      /* =========================================================================
+    2. ANIME.JS CHOREOGRAPHY (INTRO MORPH + UI + STATE SPRINGS)
+    ========================================================================= */
+      let introHeld = true;
+      let introReleased = false;
+      let introTimeline = null;
+      const hasAnime = typeof window.anime === "function";
+      let pageReady = false;
+      let aiBootDone = false;
+      let minHoldDone = false;
+      const MIN_HOLD_MS = 2800; // Change this to hold the text longer/shorter
+
+      function holdIntroText(includeUi = false) {
+        if (introTimeline && introTimeline.pause) introTimeline.pause();
+
+        animState.introReveal = 0;
+        animState.scanX = -1.35;
+        animState.disperse = 0;
+        animState.orbMorph = 0;
+        animState.coreGlow = 0;
+        animState.orbScale = 1;
+        introHeld = true;
+        introReleased = false;
+        minHoldDone = false;
+
+        if (!hasAnime) {
+          animState.introReveal = 1;
+          setTimeout(() => {
+            minHoldDone = true;
+            maybeReleaseIntro();
+          }, MIN_HOLD_MS);
+          return;
+        }
+
+        introTimeline = window.anime.timeline({ autoplay: true });
+
+        // 1. Assemble "NOESIS AXON" dots
+        introTimeline.add({
+          targets: animState,
+          introReveal: [0, 1],
+          duration: 950,
+          easing: "easeOutExpo",
+        });
+
+        // 2. Scan sweep across the letters
+        introTimeline.add(
+          {
+            targets: animState,
+            scanX: [-1.35, 1.35],
+            duration: 1100,
+            easing: "easeInOutSine",
+          },
+          "-=150",
+        );
+
+        if (includeUi) {
+          ["#topbar", "#transcriptArea", "#promptForm", "#hintBar"].forEach(
+            (sel) => {
+              const el = document.querySelector(sel);
+              if (el) el.style.opacity = "0";
+            },
+          );
+        }
+
+        setTimeout(() => {
+          minHoldDone = true;
+          maybeReleaseIntro();
+        }, MIN_HOLD_MS);
+      }
+
+      function releaseIntroToOrb() {
+        if (introReleased) return;
+        introReleased = true;
+        introHeld = false;
+
+        if (!hasAnime) {
+          animState.introReveal = 1;
+          animState.orbMorph = 1;
+          animState.coreGlow = 1;
+          ["topbar", "transcriptArea", "promptForm", "hintBar"].forEach(
+            (id) => {
+              document.getElementById(id).style.opacity = "1";
+            },
+          );
+          return;
+        }
+
+        window.anime
+          .timeline({ autoplay: true })
+          .add({
+            targets: animState,
+            disperse: [
+              { value: 0.92, duration: 520, easing: "easeOutQuad" },
+              { value: 0, duration: 1150, easing: "easeInOutExpo" },
+            ],
+            orbMorph: [
+              { value: 1, duration: 1550, delay: 160, easing: "easeInOutExpo" },
+            ],
+            coreGlow: [
+              { value: 1, duration: 950, delay: 650, easing: "easeOutCubic" },
+            ],
+          })
+          .add(
+            {
+              targets: "#topbar",
+              opacity: [0, 1],
+              translateY: [-18, 0],
+              translateX: ["-50%", "-50%"],
+              duration: 750,
+              easing: "easeOutExpo",
+            },
+            350,
+          )
+          .add(
+            {
+              targets: ["#transcriptArea", "#promptForm", "#hintBar"],
+              opacity: [0, 1],
+              translateY: [20, 0],
+              translateX: ["-50%", "-50%"],
+              duration: 850,
+              delay: window.anime.stagger(100),
+              easing: "easeOutExpo",
+            },
+            550,
+          );
+      }
+
+      function maybeReleaseIntro() {
+        // Only release once page is loaded, AI init finished, AND minimum hold elapsed
+        if (pageReady && aiBootDone && minHoldDone) {
+          releaseIntroToOrb();
+        }
+      }
+
+      document
+        .getElementById("replayIntroBtn")
+        .addEventListener("click", () => {
+          if (camActive) stopCamera(true);
+          playTelemetryTone(240, 480, 0.1, 0.05);
+          holdIntroText(false);
+          setTimeout(releaseIntroToOrb, 1450);
+        });
+
+      /* =========================================================================
+    3. DEEP METALLIC ROBOTIC VOICE ENGINE
+    ========================================================================= */
+      let audioCtx = null;
+      let voiceProfile = "deep"; // 'deep' | 'mech' | 'muted'
+      let cachedVoices = [];
+      let robotNodes = null;
+
+      function getAudioCtx() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playTelemetryTone(f1, f2, dur = 0.085, vol = 0.05) {
+        if (voiceProfile === "muted") return;
+        try {
+          const ac = getAudioCtx();
+          if (!ac) return;
+          const now = ac.currentTime;
+          const osc = ac.createOscillator();
+          const mod = ac.createOscillator();
+          const modGain = ac.createGain();
+          const gain = ac.createGain();
+
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(f1, now);
+          osc.frequency.exponentialRampToValueAtTime(f2, now + dur);
+
+          mod.type = "sine";
+          mod.frequency.setValueAtTime(f1 * 1.414, now);
+          modGain.gain.setValueAtTime(f1 * 0.36, now);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(vol, now + 0.014);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+
+          mod.connect(modGain);
+          modGain.connect(osc.frequency);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+
+          osc.start(now);
+          mod.start(now);
+          osc.stop(now + dur + 0.02);
+          mod.stop(now + dur + 0.02);
+        } catch {
+          /* ignore */
+        }
+      }
+
+      function startMetallicResonator() {
+        stopMetallicResonator();
+        if (voiceProfile === "muted") return;
+        try {
+          const ac = getAudioCtx();
+          if (!ac) return;
+          const now = ac.currentTime;
+
+          const carrier = ac.createOscillator();
+          const sub = ac.createOscillator();
+          const fm = ac.createOscillator();
+          const fmGain = ac.createGain();
+          const filter = ac.createBiquadFilter();
+          const master = ac.createGain();
+
+          carrier.type = "sawtooth";
+          carrier.frequency.setValueAtTime(
+            voiceProfile === "mech" ? 68 : 80,
+            now,
+          );
+
+          sub.type = "sine";
+          sub.frequency.setValueAtTime(40, now);
+
+          fm.type = "sine";
+          fm.frequency.setValueAtTime(voiceProfile === "mech" ? 190 : 138, now);
+          fmGain.gain.setValueAtTime(voiceProfile === "mech" ? 54 : 26, now);
+
+          filter.type = "bandpass";
+          filter.frequency.setValueAtTime(
+            voiceProfile === "mech" ? 410 : 300,
+            now,
+          );
+          filter.Q.setValueAtTime(5.5, now);
+
+          master.gain.setValueAtTime(0.0001, now);
+          master.gain.linearRampToValueAtTime(0.022, now + 0.07);
+
+          fm.connect(fmGain);
+          fmGain.connect(carrier.frequency);
+          carrier.connect(filter);
+          sub.connect(filter);
+          filter.connect(master);
+          master.connect(ac.destination);
+
+          carrier.start(now);
+          sub.start(now);
+          fm.start(now);
+
+          robotNodes = { carrier, sub, fm, filter, master };
+        } catch {
+          /* ignore */
+        }
+      }
+
+      function pulseMetallicResonator() {
+        speechPulse = 1.0;
+        if (!robotNodes || !audioCtx) return;
+        try {
+          const now = audioCtx.currentTime;
+          robotNodes.filter.frequency.cancelScheduledValues(now);
+          robotNodes.filter.frequency.setValueAtTime(
+            voiceProfile === "mech" ? 520 : 380,
+            now,
+          );
+          robotNodes.filter.frequency.exponentialRampToValueAtTime(
+            220,
+            now + 0.13,
+          );
+        } catch {
+          /* ignore */
+        }
+      }
+
+      function stopMetallicResonator() {
+        if (!robotNodes || !audioCtx) return;
+        try {
+          const now = audioCtx.currentTime;
+          robotNodes.master.gain.cancelScheduledValues(now);
+          robotNodes.master.gain.setValueAtTime(
+            Math.max(0.0001, robotNodes.master.gain.value),
+            now,
+          );
+          robotNodes.master.gain.exponentialRampToValueAtTime(
+            0.0001,
+            now + 0.07,
+          );
+          const n = robotNodes;
+          setTimeout(() => {
+            try {
+              n.carrier.stop();
+              n.sub.stop();
+              n.fm.stop();
+            } catch {}
+          }, 110);
+        } catch {
+          /* ignore */
+        }
+        robotNodes = null;
+      }
+
+      function loadVoices() {
+        if (!("speechSynthesis" in window)) return;
+        cachedVoices = window.speechSynthesis.getVoices();
+      }
+      loadVoices();
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+      }
+
+      function selectRoboticVoice() {
+        if (!cachedVoices.length) loadVoices();
+        const en = cachedVoices.filter((v) => /^en/i.test(v.lang));
+        if (voiceProfile === "mech") {
+          const m = en.find((v) =>
+            /Zarvox|Trinoids|Fred|Ralph|Reed|Albert|Daniel/i.test(v.name),
+          );
+          if (m) return m;
+        }
+        return (
+          en.find((v) =>
+            /\b(Daniel|Arthur|Alex|Aaron|Reed|Fred|Gordon|Oliver)\b/i.test(
+              v.name,
+            ),
+          ) ||
+          en.find((v) => /Male|UK English/i.test(v.name)) ||
+          en[0] ||
+          null
+        );
+      }
+
+      // UI References
+      const statusDot = document.getElementById("statusDot");
+      const statusText = document.getElementById("statusText");
+      const userLine = document.getElementById("userLine");
+      const aiLine = document.getElementById("aiLine");
+      const micBtn = document.getElementById("micBtn");
+      const camBtn = document.getElementById("camBtn");
+      const loadAiBtn = document.getElementById("loadAiBtn");
+      const loadAiLabel = document.getElementById("loadAiLabel");
+      const voiceModeBtn = document.getElementById("voiceModeBtn");
+      const voiceModeLabel = document.getElementById("voiceModeLabel");
+      const promptForm = document.getElementById("promptForm");
+      const promptInput = document.getElementById("promptInput");
+      const actionToast = document.getElementById("actionToast");
+      const toastMsg = document.getElementById("toastMsg");
+      const toastLink = document.getElementById("toastLink");
+
+      let aiEngine = null;
+      let toastTimer = null;
+
+      let currentToastUrl = "";
+
+      function validateWebUrl(rawUrl) {
+        if (typeof rawUrl !== "string" || !rawUrl.trim()) return null;
+        const candidate = /^https?:\/\//i.test(rawUrl.trim())
+          ? rawUrl.trim()
+          : `https://${rawUrl.trim()}`;
+        try {
+          const parsed = new URL(candidate);
+          if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+            return parsed;
+          }
+        } catch {}
+        return null;
+      }
+
+      function showActionToast(message, url, btnText = "Open ↗") {
+        const parsed = validateWebUrl(url);
+        if (!parsed) return;
+        clearTimeout(toastTimer);
+        currentToastUrl = parsed.href;
+        toastMsg.textContent = message;
+        toastLink.href = parsed.href;
+        toastLink.textContent = btnText;
+        if (hasAnime) window.anime.remove(actionToast);
+        actionToast.style.opacity = "1";
+        actionToast.style.transform = "translateX(-50%)";
+        actionToast.classList.add("visible");
+
+        toastTimer = setTimeout(() => {
+          if (!document.hidden) hideActionToast();
+        }, 15000);
+      }
+
+      toastLink.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (currentToastUrl) {
+          openWebsiteSafely(currentToastUrl, "link");
+        }
+        hideActionToast();
+      });
+
+      function hideActionToast() {
+        clearTimeout(toastTimer);
+        if (hasAnime) window.anime.remove(actionToast);
+        actionToast.classList.remove("visible");
+        actionToast.style.opacity = "";
+      }
+
+      actionToast.addEventListener("pointerdown", (e) => e.stopPropagation());
+      actionToast.addEventListener("click", (e) => e.stopPropagation());
+
+      document.getElementById("toastClose")?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        hideActionToast();
+      });
+
+      function setState(state, label) {
+        appState = state;
+        postAxonBus({ type: "AXON_STATE", state });
+        statusDot.className =
+          "status-dot" + (state !== "idle" ? " " + state : "");
+        statusText.textContent =
+          label ||
+          (state === "idle" ? (aiEngine ? "Core Ready" : "Standby") : state);
+        micBtn.classList.toggle("active", state === "listening");
+
+        if (hasAnime && animState.orbMorph > 0.8) {
+          const targetScale =
+            state === "listening"
+              ? 1.07
+              : state === "speaking"
+                ? 1.04
+                : state === "thinking"
+                  ? 0.94
+                  : 1.0;
+          window.anime({
+            targets: animState,
+            orbScale: targetScale,
+            duration: 500,
+            easing: "easeOutElastic(1, 0.7)",
+          });
+        }
+      }
+
+      function speak(text, url = "") {
+        aiLine.textContent = text;
+        postAxonBus({ type: "AXON_REPLY", text, ...(url ? { url } : {}) });
+        if (voiceProfile === "muted" || !("speechSynthesis" in window)) {
+          setState("idle");
+          return;
+        }
+
+        window.speechSynthesis.cancel();
+        stopMetallicResonator();
+
+        const utter = new SpeechSynthesisUtterance(text);
+        const v = selectRoboticVoice();
+        if (v) utter.voice = v;
+
+        if (voiceProfile === "mech") {
+          utter.pitch = 0.42;
+          utter.rate = 0.91;
+        } else {
+          utter.pitch = 0.56;
+          utter.rate = 0.96;
+        }
+
+        utter.onstart = () => {
+          setState("speaking", "Speaking");
+          playTelemetryTone(210, 420, 0.07, 0.045);
+          startMetallicResonator();
+        };
+        utter.onboundary = () => pulseMetallicResonator();
+        utter.onend = () => {
+          stopMetallicResonator();
+          playTelemetryTone(340, 175, 0.07, 0.035);
+          setState("idle", wakeEnabled ? "Wake Armed" : undefined);
+          if (wakeEnabled) scheduleWakeRestart(250);
+        };
+        utter.onerror = () => {
+          stopMetallicResonator();
+          setState("idle", wakeEnabled ? "Wake Armed" : undefined);
+          if (wakeEnabled) scheduleWakeRestart(250);
+        };
+
+        window.speechSynthesis.speak(utter);
+      }
+
+      voiceModeBtn.addEventListener("click", () => {
+        if (voiceProfile === "deep") {
+          voiceProfile = "mech";
+          voiceModeLabel.textContent = "Mech Synth";
+          speak("Mechanical synthesizer voice engaged.");
+        } else if (voiceProfile === "mech") {
+          voiceProfile = "muted";
+          voiceModeLabel.textContent = "Muted";
+          window.speechSynthesis?.cancel();
+          stopMetallicResonator();
+          aiLine.textContent = "Audio output muted.";
+        } else {
+          voiceProfile = "deep";
+          voiceModeLabel.textContent = "Robot Deep";
+          speak("Deep robotic voice engaged.");
+        }
+      });
+
+      /* =========================================================================
+    4. FULL-SCREEN ANIMATED MAC CAMERA & AR OBJECT VISION (COCO-SSD)
+    ========================================================================= */
+      const cameraLayer = document.getElementById("cameraLayer");
+      const camControls = document.getElementById("camControls");
+      const camVideo = document.getElementById("camVideo");
+      const visionCanvas = document.getElementById("visionCanvas");
+      const vCtx = visionCanvas.getContext("2d");
+      const camStatus = document.getElementById("camStatus");
+      const camFlash = document.getElementById("camFlash");
+
+      let camStream = null;
+      let cocoModel = null;
+      let cocoLoading = false;
+      let latestDetections = [];
+      let visionTimer = null;
+      let cameraStarting = false;
+      let cameraTransitioning = false;
+
+      // Lightweight motion tracking canvas
+      const motionCanvas = document.createElement("canvas");
+      motionCanvas.width = 32;
+      motionCanvas.height = 24;
+      const mCtx = motionCanvas.getContext("2d", { willReadFrequently: true });
+      let prevFrame = null;
+
+      const VISION_CDN = {
+        tfjs: {
+          src: "https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js",
+          integrity:
+            "sha384-xc4sZTUOM2obsQR75Be0zGbt7Gb6mOVFJN4yBm30Xn0YQLDWIY+yrtFmLmIank6w",
+        },
+        coco: {
+          src: "https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js",
+          integrity:
+            "sha384-7qLdgfEQyO9ZQi9ArRHigK+IBto4XPk468jAqc+fnsXaZIcMAhQeLwzggRK7aESl",
+        },
+      };
+
+      function loadScriptOnce(src, integrity = "") {
+        return new Promise((resolve, reject) => {
+          if (document.querySelector(`script[src="${src}"]`)) return resolve();
+          const s = document.createElement("script");
+          s.src = src;
+          s.async = true;
+          s.crossOrigin = "anonymous";
+          s.referrerPolicy = "no-referrer";
+          if (integrity) s.integrity = integrity;
+          s.onload = resolve;
+          s.onerror = reject;
+          document.head.appendChild(s);
+        });
+      }
+
+      async function ensureVisionModel() {
+        if (cocoModel || cocoLoading) return;
+        cocoLoading = true;
+        camStatus.textContent = "NOESIS AXON OPTICAL MATRIX // LOADING VISION...";
+        try {
+          await loadScriptOnce(VISION_CDN.tfjs.src, VISION_CDN.tfjs.integrity);
+          await loadScriptOnce(VISION_CDN.coco.src, VISION_CDN.coco.integrity);
+          cocoModel = await window.cocoSsd.load({ base: "lite_mobilenet_v2" });
+          camStatus.textContent = "NOESIS AXON OPTICAL MATRIX // OBJECT TRACKING ACTIVE";
+        } catch (err) {
+          console.warn("Vision load failed:", err);
+          camStatus.textContent = "NOESIS AXON OPTICAL MATRIX // LIVE";
+        } finally {
+          cocoLoading = false;
+        }
+      }
+
+      function updateMotionTracking() {
+        if (!camActive || camVideo.readyState < 2) return;
+        mCtx.drawImage(camVideo, 0, 0, 32, 24);
+        const data = mCtx.getImageData(0, 0, 32, 24).data;
+        if (prevFrame) {
+          let sumX = 0,
+            sumY = 0,
+            count = 0;
+          for (let i = 0; i < data.length; i += 4) {
+            const diff =
+              Math.abs(data[i] - prevFrame[i]) +
+              Math.abs(data[i + 1] - prevFrame[i + 1]);
+            if (diff > 50) {
+              const idx = i / 4;
+              sumX += idx % 32;
+              sumY += Math.floor(idx / 32);
+              count++;
+            }
+          }
+          if (count > 8) {
+            const nx = 1 - sumX / count / 32;
+            const ny = sumY / count / 24;
+            targetTiltY = (nx - 0.5) * 0.28;
+            targetTiltX = -(ny - 0.5) * 0.22;
+          }
+        }
+        prevFrame = new Uint8ClampedArray(data);
+      }
+
+      // Pixel-perfect bounding boxes matching full-screen object-fit: cover + mirrored video
+      function drawVisionOverlay(preds) {
+        const sw = window.innerWidth;
+        const sh = window.innerHeight;
+        if (visionCanvas.width !== sw || visionCanvas.height !== sh) {
+          visionCanvas.width = sw;
+          visionCanvas.height = sh;
+        }
+        vCtx.clearRect(0, 0, sw, sh);
+
+        const vw = camVideo.videoWidth;
+        const vh = camVideo.videoHeight;
+        if (!vw || !vh || !preds.length) return;
+
+        const scale = Math.max(sw / vw, sh / vh);
+        const offsetX = (sw - vw * scale) * 0.5;
+        const offsetY = (sh - vh * scale) * 0.5;
+
+        vCtx.lineWidth = 1.6;
+        vCtx.font =
+          '600 12px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
+
+        for (const p of preds) {
+          const [x, y, w, h] = p.bbox;
+          const mx = vw - x - w; // mirror X
+          const bx = mx * scale + offsetX;
+          const by = y * scale + offsetY;
+          const bw = w * scale;
+          const bh = h * scale;
+          const corner = Math.min(20, bw * 0.2, bh * 0.2);
+
+          // Tactical corner brackets instead of clunky full boxes
+          vCtx.strokeStyle = "rgba(255, 62, 80, 0.92)";
+          vCtx.beginPath();
+          // TL
+          vCtx.moveTo(bx, by + corner);
+          vCtx.lineTo(bx, by);
+          vCtx.lineTo(bx + corner, by);
+          // TR
+          vCtx.moveTo(bx + bw - corner, by);
+          vCtx.lineTo(bx + bw, by);
+          vCtx.lineTo(bx + bw, by + corner);
+          // BL
+          vCtx.moveTo(bx, by + bh - corner);
+          vCtx.lineTo(bx, by + bh);
+          vCtx.lineTo(bx + corner, by + bh);
+          // BR
+          vCtx.moveTo(bx + bw - corner, by + bh);
+          vCtx.lineTo(bx + bw, by + bh);
+          vCtx.lineTo(bx + bw, by + bh - corner);
+          vCtx.stroke();
+
+          const label = `${p.class.toUpperCase()}  ${Math.round(p.score * 100)}%`;
+          const tw = vCtx.measureText(label).width + 14;
+          const ly = Math.max(26, by - 8);
+          vCtx.fillStyle = "rgba(20, 3, 6, 0.82)";
+          vCtx.fillRect(bx, ly - 20, tw, 20);
+          vCtx.fillStyle = "#ffe6e9";
+          vCtx.fillText(label, bx + 7, ly - 6);
+        }
+      }
+
+      async function runVisionTick() {
+        if (!camActive) return;
+        updateMotionTracking();
+        if (cocoModel && camVideo.readyState >= 2) {
+          try {
+            const preds = await cocoModel.detect(camVideo, 6, 0.45);
+            latestDetections = preds;
+            drawVisionOverlay(preds);
+          } catch {
+            /* ignore frame error */
+          }
+        }
+        visionTimer = setTimeout(runVisionTick, 360);
+      }
+
+      function transitionCamera(opening, onComplete = () => {}) {
+        const finish = () => {
+          cameraTransitioning = false;
+          onComplete();
+        };
+
+        if (!hasAnime) {
+          cameraLayer.style.opacity = opening ? "1" : "0";
+          cameraLayer.style.clipPath = opening
+            ? "circle(150% at 50% 45%)"
+            : "circle(0% at 50% 45%)";
+          camControls.style.opacity = opening ? "1" : "0";
+          camControls.style.transform = "translateX(-50%)";
+          animState.arFade = opening ? 0.42 : 1;
+          animState.orbScale = 1;
+          finish();
+          return;
+        }
+
+        cameraTransitioning = true;
+        window.anime.remove([cameraLayer, camControls, animState]);
+        window.anime
+          .timeline({
+            complete: finish,
+          })
+          .add(
+            {
+              targets: cameraLayer,
+              opacity: opening ? 1 : 0,
+              clipPath: opening
+                ? "circle(150% at 50% 45%)"
+                : "circle(0% at 50% 45%)",
+              duration: 650,
+              easing: "easeInOutCubic",
+            },
+            0,
+          )
+          .add(
+            {
+              targets: animState,
+              arFade: opening ? 0.42 : 1,
+              orbScale: opening ? 0.72 : 1,
+              duration: 650,
+              easing: "easeInOutCubic",
+            },
+            0,
+          )
+          .add(
+            {
+              targets: camControls,
+              opacity: opening ? 1 : 0,
+              translateY: opening ? 0 : -8,
+              duration: opening ? 420 : 260,
+              delay: opening ? 120 : 0,
+              easing: opening ? "easeOutCubic" : "easeInCubic",
+            },
+            0,
+          );
+      }
+
+      async function startCamera(silent = false) {
+        if (camActive) return true;
+        if (cameraStarting || cameraTransitioning) return false;
+        cameraStarting = true;
+        try {
+          camStream = await navigator.mediaDevices.getUserMedia({
+            video: {
+              width: { ideal: 1280 },
+              height: { ideal: 720 },
+              facingMode: "user",
+            },
+            audio: false,
+          });
+          camVideo.srcObject = camStream;
+          await camVideo.play();
+
+          camActive = true;
+          prevFrame = null;
+          cameraLayer.classList.add("active");
+          camControls.classList.add("active");
+          camBtn.classList.add("cam-active");
+          canvas.classList.add("ar-overlay");
+          playTelemetryTone(280, 620, 0.11, 0.055);
+
+          transitionCamera(true);
+
+          ensureVisionModel();
+          runVisionTick();
+          if (!silent) speak("Full-screen optical matrix engaged.");
+          return true;
+        } catch (err) {
+          console.error(err);
+          if (camStream) {
+            camStream.getTracks().forEach((track) => track.stop());
+            camStream = null;
+          }
+          camVideo.srcObject = null;
+          cameraLayer.classList.remove("active");
+          camControls.classList.remove("active");
+          camBtn.classList.remove("cam-active");
+          canvas.classList.remove("ar-overlay");
+          speak(
+            "Unable to access the Mac camera. Allow camera access on localhost.",
+          );
+          return false;
+        } finally {
+          cameraStarting = false;
+        }
+      }
+
+      function stopCamera(silent = false) {
+        if (!camActive) return;
+        camActive = false;
+        clearTimeout(visionTimer);
+        latestDetections = [];
+        vCtx.clearRect(0, 0, visionCanvas.width, visionCanvas.height);
+
+        camBtn.classList.remove("cam-active");
+        camControls.classList.remove("active");
+        playTelemetryTone(480, 190, 0.1, 0.05);
+
+        const finishStop = () => {
+          if (camStream) {
+            camStream.getTracks().forEach((t) => t.stop());
+            camStream = null;
+          }
+          camVideo.srcObject = null;
+          cameraLayer.classList.remove("active");
+          canvas.classList.remove("ar-overlay");
+        };
+
+        transitionCamera(false, finishStop);
+
+        if (!silent) speak("Optical matrix disengaged.");
+      }
+
+      function describeCameraScene() {
+        if (!camActive) {
+          return "Optical matrix is offline. Say open camera to activate it.";
+        }
+        if (cocoLoading) {
+          return "Optical vision model is still loading. Ask again in two seconds.";
+        }
+        if (!latestDetections.length) {
+          return "Optical feed is active, but no distinct objects are clearly locked in frame.";
+        }
+        const counts = {};
+        for (const d of latestDetections)
+          counts[d.class] = (counts[d.class] || 0) + 1;
+        const items = Object.entries(counts).map(([k, n]) =>
+          n > 1 ? `${n} ${k}s` : `a ${k}`,
+        );
+        return `Optical scan complete. I detect ${items.join(", ")}.`;
+      }
+
+      function takeCameraSnapshot() {
+        if (!camActive || camVideo.readyState < 2) {
+          speak("Open the camera first to take a snapshot.");
+          return;
+        }
+        const snap = document.createElement("canvas");
+        snap.width = camVideo.videoWidth;
+        snap.height = camVideo.videoHeight;
+        const sctx = snap.getContext("2d");
+        sctx.translate(snap.width, 0);
+        sctx.scale(-1, 1);
+        sctx.drawImage(camVideo, 0, 0);
+
+        if (hasAnime) {
+          window.anime({
+            targets: camFlash,
+            opacity: [0.9, 0],
+            duration: 360,
+            easing: "easeOutQuad",
+          });
+        }
+        playTelemetryTone(720, 300, 0.08, 0.06);
+
+        const link = document.createElement("a");
+        link.download = `NOESIS AXON-capture-${Date.now()}.png`;
+        link.href = snap.toDataURL("image/png");
+        link.click();
+        speak("Snapshot saved to your Downloads folder.");
+      }
+
+      camBtn.addEventListener("click", () =>
+        camActive ? stopCamera() : startCamera(),
+      );
+      document
+        .getElementById("closeCamBtn")
+        .addEventListener("click", () => stopCamera());
+      document
+        .getElementById("snapBtn")
+        .addEventListener("click", takeCameraSnapshot);
+      document
+        .getElementById("scanBtn")
+        .addEventListener("click", () => speak(describeCameraScene()));
+
+      /* =========================================================================
+    5. FIXED WEBSITE LAUNCHER + MACOS APPS + FIXED VOLUME (0.00 - 1.00)
+    ========================================================================= */
+      const MAC_APPS = {
+        notes: "notes://",
+        whatsapp: "whatsapp://",
+        music: "music://",
+        "apple music": "music://",
+        mail: "mailto:",
+        calendar: "calshow://",
+        messages: "sms:",
+        facetime: "facetime://",
+        maps: "maps://",
+        settings: "x-apple.systempreferences:",
+        "system settings": "x-apple.systempreferences:",
+        "system preferences": "x-apple.systempreferences:",
+        reminders: "x-apple-reminderkit://",
+        photos: "photos-redirect://",
+      };
+
+      /* =========================================================================
+         PERMISSIONS STORE (FIRST-RUN CHECKLIST + PROMPT-INJECTION GUARD)
+         ========================================================================= */
+      const PERMS_KEY = "noesis-permissions-v1";
+      const PERM_KEYS = Object.freeze([
+        "macApps",
+        "macShortcuts",
+        "whatsapp",
+        "bridgeAutoRun",
+        "cloudCompiler",
+        "aiAutoActions",
+      ]);
+      const SAFE_AI_SHORTCUTS = new Set([
+        "set volume",
+        "toggle dark mode",
+        "lock screen",
+        "create note",
+        "play youtube",
+      ]);
+
+      function defaultPermissions() {
+        const map = Object.create(null);
+        for (const k of PERM_KEYS) map[k] = false;
+        return { onboarded: false, grants: map };
+      }
+
+      function loadPermissions() {
+        const base = defaultPermissions();
+        try {
+          const raw = localStorage.getItem(PERMS_KEY);
+          if (!raw) return base;
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return base;
+          base.onboarded = parsed.onboarded === true;
+          if (parsed.grants && typeof parsed.grants === "object") {
+            for (const k of PERM_KEYS) {
+              if (Object.prototype.hasOwnProperty.call(parsed.grants, k)) {
+                base.grants[k] = parsed.grants[k] === true;
+              }
+            }
+          }
+        } catch {
+          return base;
+        }
+        return base;
+      }
+
+      let permissionsState = loadPermissions();
+
+      function savePermissions(nextGrants, onboarded = true) {
+        const clean = Object.create(null);
+        for (const k of PERM_KEYS) clean[k] = nextGrants[k] === true;
+        permissionsState = { onboarded: Boolean(onboarded), grants: clean };
+        try {
+          const serializable = {};
+          for (const k of PERM_KEYS) serializable[k] = clean[k];
+          localStorage.setItem(
+            PERMS_KEY,
+            JSON.stringify({ onboarded: permissionsState.onboarded, grants: serializable }),
+          );
+        } catch (err) {
+          console.warn("Could not save permissions:", err);
+        }
+      }
+
+      function hasPermission(key) {
+        return PERM_KEYS.includes(key) && permissionsState.grants[key] === true;
+      }
+
+      const permsBackdrop = document.getElementById("permsBackdrop");
+      const permCheckboxes = {
+        macApps: document.getElementById("permMacApps"),
+        macShortcuts: document.getElementById("permMacShortcuts"),
+        whatsapp: document.getElementById("permWhatsapp"),
+        bridgeAutoRun: document.getElementById("permBridgeAutoRun"),
+        cloudCompiler: document.getElementById("permCloudCompiler"),
+        aiAutoActions: document.getElementById("permAiAutoActions"),
+      };
+
+      function openPermsModal() {
+        for (const k of PERM_KEYS) {
+          if (permCheckboxes[k]) permCheckboxes[k].checked = hasPermission(k);
+        }
+        permsBackdrop.classList.add("open");
+      }
+
+      function closePermsModal() {
+        permsBackdrop.classList.remove("open");
+      }
+
+      document.getElementById("permsModal").addEventListener("pointerdown", (e) => e.stopPropagation());
+      document.getElementById("permsModal").addEventListener("click", (e) => e.stopPropagation());
+      permsBackdrop.addEventListener("click", (e) => {
+        if (e.target === permsBackdrop) closePermsModal();
+      });
+      document.getElementById("permsBtn").addEventListener("click", openPermsModal);
+      document.getElementById("closePermsBtn").addEventListener("click", () => {
+        if (!permissionsState.onboarded) savePermissions(permissionsState.grants, true);
+        closePermsModal();
+      });
+      document.getElementById("permSelectSafeBtn").addEventListener("click", () => {
+        permCheckboxes.macApps.checked = true;
+        permCheckboxes.macShortcuts.checked = true;
+        permCheckboxes.whatsapp.checked = true;
+        permCheckboxes.bridgeAutoRun.checked = true;
+        permCheckboxes.cloudCompiler.checked = false;
+        permCheckboxes.aiAutoActions.checked = false;
+      });
+      document.getElementById("permRevokeAllBtn").addEventListener("click", () => {
+        for (const k of PERM_KEYS) permCheckboxes[k].checked = false;
+      });
+      document.getElementById("permSaveBtn").addEventListener("click", () => {
+        const next = Object.create(null);
+        for (const k of PERM_KEYS) next[k] = Boolean(permCheckboxes[k]?.checked);
+        savePermissions(next, true);
+        closePermsModal();
+        aiLine.textContent = "Access permissions updated.";
+      });
+
+      /* =========================================================================
+         MANUAL LOCAL CONTACTS MANAGER (XSS-SAFE & PROTOTYPE-POLLUTION-SAFE)
+         ========================================================================= */
+      const CONTACTS_KEY = "noesis-wa-contacts";
+      const FORBIDDEN_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+      const WHATSAPP_CONTACTS = Object.create(null);
+
+      function normalizeContactName(raw) {
+        const clean = String(raw || "")
+          .trim()
+          .replace(/\s+/g, " ")
+          .slice(0, 40);
+        if (!clean || !/^[a-zA-Z0-9 ._-]{1,40}$/.test(clean)) return "";
+        if (FORBIDDEN_KEYS.has(clean.toLowerCase())) return "";
+        return clean;
+      }
+
+      function normalizePhoneDigits(raw) {
+        const digits = String(raw || "").replace(/\D/g, "");
+        if (digits.length < 7 || digits.length > 15) return "";
+        return digits;
+      }
+
+      function persistContacts() {
+        const out = {};
+        for (const key of Object.keys(WHATSAPP_CONTACTS)) out[key] = WHATSAPP_CONTACTS[key];
+        try {
+          localStorage.setItem(CONTACTS_KEY, JSON.stringify(out));
+        } catch (err) {
+          console.warn("Could not save contacts:", err);
+        }
+      }
+
+      function maskPhone(digits) {
+        if (digits.length <= 4) return digits;
+        return `${digits.slice(0, 2)}••••${digits.slice(-4)}`;
+      }
+
+      function renderContactsList() {
+        const listEl = document.getElementById("contactList");
+        if (!listEl) return;
+        listEl.replaceChildren();
+
+        const entries = Object.keys(WHATSAPP_CONTACTS).sort();
+        if (!entries.length) {
+          const empty = document.createElement("div");
+          empty.className = "noesis-modal-desc";
+          empty.textContent = "No contacts saved yet. Add a contact above to message them by voice or text.";
+          listEl.appendChild(empty);
+          return;
+        }
+
+        for (const nameKey of entries) {
+          const phone = WHATSAPP_CONTACTS[nameKey];
+          const row = document.createElement("div");
+          row.className = "contact-row";
+          const meta = document.createElement("div");
+          meta.className = "contact-row-meta";
+          const nameEl = document.createElement("span");
+          nameEl.className = "contact-row-name";
+          nameEl.textContent = nameKey.replace(/\b\w/g, (ch) => ch.toUpperCase());
+          const phoneEl = document.createElement("span");
+          phoneEl.className = "contact-row-phone";
+          phoneEl.textContent = `+${maskPhone(phone)}`;
+          phoneEl.title = "Stored locally in your browser";
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "pill-btn";
+          delBtn.textContent = "Remove";
+          delBtn.setAttribute("aria-label", `Remove ${nameKey}`);
+          delBtn.addEventListener("click", () => {
+            delete WHATSAPP_CONTACTS[nameKey];
+            persistContacts();
+            renderContactsList();
+          });
+          meta.append(nameEl, phoneEl);
+          row.append(meta, delBtn);
+          listEl.appendChild(row);
+        }
+      }
+
+      (async function loadLocalContacts() {
+        let hasStoredMap = false;
+        try {
+          const raw = localStorage.getItem(CONTACTS_KEY);
+          if (raw !== null) {
+            hasStoredMap = true;
+            const stored = JSON.parse(raw);
+            if (stored && typeof stored === "object" && !Array.isArray(stored)) {
+              for (const [k, v] of Object.entries(stored)) {
+                const cleanName = normalizeContactName(k);
+                const digits = normalizePhoneDigits(v);
+                if (cleanName && digits) WHATSAPP_CONTACTS[cleanName.toLowerCase()] = digits;
+              }
+            }
+          }
+        } catch {}
+
+        if (!hasStoredMap && window.location.protocol !== "file:") {
+          try {
+            const res = await fetch("./local-contacts.json", { cache: "no-store" });
+            if (res.ok) {
+              const data = await res.json();
+              if (data && typeof data === "object" && !Array.isArray(data)) {
+                for (const [k, v] of Object.entries(data)) {
+                  const cleanName = normalizeContactName(k);
+                  const digits = normalizePhoneDigits(v);
+                  if (cleanName && digits) WHATSAPP_CONTACTS[cleanName.toLowerCase()] = digits;
+                }
+              }
+            }
+          } catch {}
+        }
+        renderContactsList();
+      })();
+
+      const contactsBackdrop = document.getElementById("contactsBackdrop");
+      const contactNameInput = document.getElementById("contactNameInput");
+      const contactPhoneInput = document.getElementById("contactPhoneInput");
+      const contactError = document.getElementById("contactError");
+
+      function openContactsModal() {
+        contactError.textContent = "";
+        renderContactsList();
+        contactsBackdrop.classList.add("open");
+        setTimeout(() => contactNameInput.focus(), 40);
+      }
+
+      function closeContactsModal() {
+        contactsBackdrop.classList.remove("open");
+      }
+
+      document.getElementById("contactsModal").addEventListener("pointerdown", (e) => e.stopPropagation());
+      document.getElementById("contactsModal").addEventListener("click", (e) => e.stopPropagation());
+      contactsBackdrop.addEventListener("click", (e) => {
+        if (e.target === contactsBackdrop) closeContactsModal();
+      });
+      document.getElementById("contactsBtn").addEventListener("click", openContactsModal);
+      document.getElementById("closeContactsBtn").addEventListener("click", closeContactsModal);
+      document.getElementById("addContactForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        contactError.textContent = "";
+        const cleanName = normalizeContactName(contactNameInput.value);
+        const digits = normalizePhoneDigits(contactPhoneInput.value);
+        if (!cleanName) {
+          contactError.textContent = "Enter a valid name (letters, numbers, spaces, . _ -).";
+          return;
+        }
+        if (!digits) {
+          contactError.textContent = "Enter a valid phone number with country code (7–15 digits).";
+          return;
+        }
+        WHATSAPP_CONTACTS[cleanName.toLowerCase()] = digits;
+        persistContacts();
+        contactNameInput.value = "";
+        contactPhoneInput.value = "";
+        renderContactsList();
+        aiLine.textContent = `Saved contact "${cleanName}" locally.`;
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape") return;
+        if (contactsBackdrop.classList.contains("open")) closeContactsModal();
+        else if (permsBackdrop.classList.contains("open")) {
+          if (!permissionsState.onboarded) savePermissions(permissionsState.grants, true);
+          closePermsModal();
+        }
+      });
+
+      // Validate protocol and detach opener BEFORE navigating external origins
+      function openWebsiteSafely(url, label) {
+        const parsed = validateWebUrl(url);
+        if (!parsed) {
+          return { opened: false, reply: `Blocked invalid or unsafe URL for ${label}.` };
+        }
+
+        const isSameOrigin = parsed.origin === window.location.origin;
+        let win = null;
+        try {
+          win = window.open("about:blank", "_blank");
+        } catch {
+          win = null;
+        }
+
+        if (!win) {
+          showActionToast(`Popup blocked for ${label}`, parsed.href, `Open ${label} ↗`);
+          return {
+            opened: false,
+            blockedUrl: parsed.href,
+            reply: `Your browser blocked the popup for ${label}. Click the button on screen or allow popups for localhost.`,
+          };
+        }
+
+        if (!isSameOrigin) {
+          try {
+            win.opener = null;
+          } catch {}
+        }
+        win.location.replace(parsed.href);
+        return { opened: true, win: isSameOrigin ? win : null, reply: `Opening ${label}.` };
+      }
+
+      const ALLOWED_EXTERNAL_SCHEMES = new Set([
+        "notes:",
+        "whatsapp:",
+        "music:",
+        "mailto:",
+        "calshow:",
+        "sms:",
+        "facetime:",
+        "maps:",
+        "x-apple.systempreferences:",
+        "x-apple-reminderkit:",
+        "photos-redirect:",
+        "shortcuts:",
+      ]);
+
+      function triggerScheme(
+        url,
+        description = "external macOS app",
+        { permissionKey = "macApps", source = "user", shortcutName = "" } = {},
+      ) {
+        const isLocalOrigin =
+          window.location.protocol === "file:" ||
+          window.location.hostname === "localhost" ||
+          window.location.hostname === "127.0.0.1" ||
+          window.location.hostname === "[::1]";
+        if (!isLocalOrigin) {
+          console.warn("Blocked macOS URI scheme on non-local host:", window.location.hostname);
+          return false;
+        }
+        let parsed;
+        try {
+          parsed = new URL(url);
+        } catch {
+          return false;
+        }
+        if (!ALLOWED_EXTERNAL_SCHEMES.has(parsed.protocol)) {
+          console.warn("Blocked disallowed URI scheme:", parsed.protocol);
+          return false;
+        }
+
+        const baseAllowed = hasPermission(permissionKey);
+        const aiAllowed =
+          source !== "ai" ||
+          (hasPermission("aiAutoActions") &&
+            (permissionKey !== "macShortcuts" ||
+              SAFE_AI_SHORTCUTS.has(shortcutName.toLowerCase().trim())));
+
+        if (!baseAllowed) {
+          openPermsModal();
+          return false;
+        }
+        if (!aiAllowed) {
+          const paramsSummary = [...parsed.searchParams.entries()]
+            .map(([k, v]) => `  ${k}: ${v.slice(0, 140)}${v.length > 140 ? "…" : ""}`)
+            .join("\n");
+          const detailLine = paramsSummary
+            ? `${parsed.protocol}//${parsed.host}${parsed.pathname}\n${paramsSummary}`
+            : `${parsed.protocol}//${parsed.host}${parsed.pathname}`;
+          const ok = window.confirm(
+            `AI requested to launch ${description}:\n\n${detailLine}\n\nAllow this AI-initiated action?`,
+          );
+          if (!ok) return false;
+        }
+
+        const a = document.createElement("a");
+        a.href = parsed.href;
+        a.rel = "noopener noreferrer";
+        a.style.display = "none";
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => a.remove(), 120);
+        return true;
+      }
+
+      function runMacShortcut(name, input = "", source = "user") {
+        const cleanName = String(name || "").trim();
+        if (!cleanName || cleanName.length > 80) return false;
+        let url = `shortcuts://run-shortcut?name=${encodeURIComponent(cleanName)}`;
+        if (input !== "" && input !== null && input !== undefined) {
+          url += `&input=text&text=${encodeURIComponent(String(input).trim().slice(0, 1000))}`;
+        }
+        return triggerScheme(url, `macOS Shortcut "${cleanName}"`, {
+          permissionKey: "macShortcuts",
+          source,
+          shortcutName: cleanName,
+        });
+      }
+
+      const WEB_SITES = {
+        youtube: "https://www.youtube.com",
+        google: "https://www.google.com",
+        gmail: "https://mail.google.com",
+        github: "https://github.com",
+        spotify: "https://open.spotify.com",
+        netflix: "https://www.netflix.com",
+        reddit: "https://www.reddit.com",
+        instagram: "https://www.instagram.com",
+        twitter: "https://x.com",
+        x: "https://x.com",
+        facebook: "https://www.facebook.com",
+        linkedin: "https://www.linkedin.com",
+        "whatsapp web": "https://web.whatsapp.com",
+        amazon: "https://www.amazon.com",
+        wikipedia: "https://www.wikipedia.org",
+        chatgpt: "https://chatgpt.com",
+        claude: "https://claude.ai",
+        gemini: "https://gemini.google.com",
+        notion: "https://www.notion.so",
+        figma: "https://www.figma.com",
+        discord: "https://discord.com/app",
+        twitch: "https://www.twitch.tv",
+        drive: "https://drive.google.com",
+        "google drive": "https://drive.google.com",
+        docs: "https://docs.google.com",
+        sheets: "https://sheets.google.com",
+        icloud: "https://www.icloud.com",
+        apple: "https://www.apple.com",
+        canva: "https://www.canva.com",
+        vercel: "https://vercel.com",
+        "stack overflow": "https://stackoverflow.com",
+        stackoverflow: "https://stackoverflow.com",
+        pinterest: "https://www.pinterest.com",
+        prime: "https://www.primevideo.com",
+        "prime video": "https://www.primevideo.com",
+      };
+
+      // Legacy duplicate launcher definitions removed so hardened validators above remain active.
+
+      // Parse both numeric and spoken percentages ("thirty" -> 30, "half" -> 50)
+      const WORD_NUMS = {
+        zero: 0,
+        mute: 0,
+        silent: 0,
+        off: 0,
+        five: 5,
+        ten: 10,
+        fifteen: 15,
+        twenty: 20,
+        twentyfive: 25,
+        "twenty-five": 25,
+        "twenty five": 25,
+        thirty: 30,
+        forty: 40,
+        half: 50,
+        fifty: 50,
+        sixty: 60,
+        seventy: 70,
+        eighty: 80,
+        ninety: 90,
+        full: 100,
+        max: 100,
+        maximum: 100,
+        hundred: 100,
+      };
+
+      function parseVolumePercent(lower) {
+        if (/\b(mute|unmute)\b/.test(lower)) {
+          return /\bunmute\b/.test(lower) ? 50 : 0;
+        }
+        const digitMatch = lower.match(
+          /(?:volume|sound)\s*(?:to|at|level)?\s*(\d{1,3})\s*%?/,
+        );
+        if (digitMatch)
+          return Math.max(0, Math.min(100, parseInt(digitMatch[1], 10)));
+
+        const revDigitMatch = lower.match(
+          /(?:set|change|turn|put)\s+(?:the\s+)?(?:mac\s+)?(?:volume|sound)\s+(?:to\s+)?(\d{1,3})/,
+        );
+        if (revDigitMatch)
+          return Math.max(0, Math.min(100, parseInt(revDigitMatch[1], 10)));
+
+        if (/\b(volume|sound)\b/.test(lower)) {
+          for (const [word, val] of Object.entries(WORD_NUMS)) {
+            if (new RegExp(`\\b${word}\\b`).test(lower)) return val;
+          }
+        }
+        return null;
+      }
+
+      /* =========================================================================
+       NOESIS SUITE LIVE CONTROLLER (BroadcastChannel + Cold-Start Queue)
+       ========================================================================= */
+      const NOESIS_APPS = {
+        graph: { file: "NOESIS_graph.html", label: "NOESIS Graph" },
+        compile: { file: "NOESIS_compile.html", label: "NOESIS Compile" },
+        note: { file: "NOESIS_note.html", label: "NOESIS Notes" },
+        physics: { file: "NOESIS_physics.html", label: "NOESIS Physics" },
+        pomodoro: { file: "NOESIS_pomodoro.html", label: "NOESIS Pomo" },
+        simulate: { file: "NOESIS_simulate.html", label: "NOESIS Simulate" },
+      };
+
+      const TOKEN_KEY = "noesis-bus-session-token";
+      function getBusToken() {
+        try {
+          let tok =
+            sessionStorage.getItem(TOKEN_KEY) || localStorage.getItem(TOKEN_KEY);
+          if (!tok) {
+            const bytes = new Uint8Array(16);
+            crypto.getRandomValues(bytes);
+            tok = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+            localStorage.setItem(TOKEN_KEY, tok);
+          }
+          sessionStorage.setItem(TOKEN_KEY, tok);
+          return tok;
+        } catch {
+          return null;
+        }
+      }
+      const BUS_TOKEN = getBusToken();
+      const VALID_APPS = new Set(Object.keys(NOESIS_APPS));
+
+      let noesisBus = null;
+      try {
+        if (BUS_TOKEN && "BroadcastChannel" in window) {
+          noesisBus = new BroadcastChannel("noesis-axon-bus");
+        }
+      } catch {
+        noesisBus = null;
+      }
+      const openNoesisApps = new Set();
+      const activeAppContext = {
+        note: null,
+        compile: null,
+      };
+
+      function postAxonBus(msg) {
+        noesisBus?.postMessage({ ...msg, token: BUS_TOKEN });
+      }
+
+      if (noesisBus) {
+        noesisBus.addEventListener("message", (e) => {
+          const msg = e.data;
+          if (
+            !msg ||
+            typeof msg !== "object" ||
+            Array.isArray(msg) ||
+            msg.token !== BUS_TOKEN
+          )
+            return;
+          if (msg.type === "ALIVE" && VALID_APPS.has(msg.app))
+            openNoesisApps.add(msg.app);
+          if (msg.type === "BYE" && VALID_APPS.has(msg.app)) {
+            openNoesisApps.delete(msg.app);
+            if (msg.app === "note") activeAppContext.note = null;
+            if (msg.app === "compile") activeAppContext.compile = null;
+          }
+          if (
+            msg.type === "ACTIVE_CONTEXT" &&
+            msg.context &&
+            typeof msg.context === "object" &&
+            !Array.isArray(msg.context)
+          ) {
+            if (msg.app === "note") {
+              activeAppContext.note = {
+                activeId: typeof msg.context.activeId === "string" ? msg.context.activeId.slice(0, 64) : "",
+                title: typeof msg.context.title === "string" ? msg.context.title.slice(0, 120) : "",
+              };
+            } else if (msg.app === "compile") {
+              activeAppContext.compile = {
+                activeFile: typeof msg.context.activeFile === "string" ? msg.context.activeFile.slice(0, 128) : "",
+              };
+            }
+          }
+          if (msg.type === "WHO_IS_AXON")
+            postAxonBus({ type: "AXON_ALIVE" });
+          if (
+            msg.type === "PROMPT" &&
+            typeof msg.text === "string" &&
+            msg.text.trim().length > 0 &&
+            msg.text.length <= 4000
+          ) {
+            const srcApp = VALID_APPS.has(msg.from) ? msg.from : null;
+            handlePrompt(msg.text, srcApp);
+          }
+        });
+
+        postAxonBus({ type: "AXON_ALIVE" });
+        postAxonBus({ type: "WHO_IS_OPEN" });
+        window.addEventListener("beforeunload", () => {
+          postAxonBus({ type: "AXON_BYE" });
+        });
+      }
+
+      // Prefill (do NOT auto-execute) any prompt queued by a mini-orb before AXON was opened
+      function loadQueuedMiniOrbPrompt() {
+        try {
+          const raw = localStorage.getItem("noesis-pending-axon");
+          if (raw) {
+            localStorage.removeItem("noesis-pending-axon");
+            const queued = JSON.parse(raw);
+            if (
+              queued &&
+              typeof queued.text === "string" &&
+              queued.text.trim() &&
+              typeof queued.ts === "number" &&
+              Date.now() - queued.ts < 30000
+            ) {
+              promptInput.value = queued.text.trim().slice(0, 4000);
+              aiLine.textContent = "Queued command loaded — press Enter to run.";
+            }
+          }
+        } catch {}
+      }
+      if (document.readyState === "complete") loadQueuedMiniOrbPrompt();
+      else window.addEventListener("load", loadQueuedMiniOrbPrompt, { once: true });
+
+      const noesisWinRefs = {};
+
+      function normalizeMathSpeech(raw) {
+        return raw
+          .trim()
+          .replace(/[.?!]+$/, "")
+          .replace(/\bequals\b/gi, "=")
+          .replace(/\bplus\b/gi, "+")
+          .replace(/\bminus\b/gi, "-")
+          .replace(/\b(?:times|multiplied\s+by)\b/gi, "*")
+          .replace(/\b(?:divided\s+by|over)\b/gi, "/")
+          .replace(/\bsquare\s+root\s+of\s+([a-z0-9.()]+)/gi, "sqrt($1)")
+          .replace(/\b(sine|sin)\s+(?:of\s+)?([a-z0-9.]+)\b/gi, "sin($2)")
+          .replace(/\b(cosine|cos)\s+(?:of\s+)?([a-z0-9.]+)\b/gi, "cos($2)")
+          .replace(/\b(tangent|tan)\s+(?:of\s+)?([a-z0-9.]+)\b/gi, "tan($2)")
+          .replace(/([a-z0-9)]+)\s+squared\b/gi, "$1^2")
+          .replace(/([a-z0-9)]+)\s+cubed\b/gi, "$1^3")
+          .replace(/\s+(?:to\s+the\s+power\s+of|raised\s+to)\s+/gi, "^")
+          .trim();
+      }
+
+      function parseMultipleMathExprs(rawList) {
+        const chunks = [];
+        let depth = 0;
+        let buf = "";
+        const cleaned = rawList.trim().replace(/[.?!]+$/, "");
+
+        for (let i = 0; i < cleaned.length; i++) {
+          const ch = cleaned[i];
+          if (ch === "(" || ch === "[" || ch === "⟨") depth++;
+          else if (ch === ")" || ch === "]" || ch === "⟩")
+            depth = Math.max(0, depth - 1);
+
+          if (depth === 0 && (ch === "," || ch === ";")) {
+            if (buf.trim()) chunks.push(buf.trim());
+            buf = "";
+            continue;
+          }
+          buf += ch;
+        }
+        if (buf.trim()) chunks.push(buf.trim());
+
+        return chunks
+          .flatMap((part) => part.split(/\s+\band\b\s+/i))
+          .map((part) =>
+            normalizeMathSpeech(
+              part.replace(/^(?:also\s+)?(?:plot|graph)\s+/i, ""),
+            ),
+          )
+          .filter(Boolean);
+      }
+
+      function escapeNoteHtml(str) {
+        return String(str || "")
+          .replace(
+            /[&<>"']/g,
+            (c) =>
+              ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;",
+              })[c],
+          )
+          .replace(/\n/g, "<br>");
+      }
+
+      function upsertNoesisNote(id, title, plainBody, openTab = true) {
+        const noteId = id || "axon_" + Date.now().toString(36);
+
+        // 1. If NOESIS Notes is open, update it live via BroadcastChannel
+        if (noesisBus && openNoesisApps.has("note")) {
+          postAxonBus({
+            type: "CMD",
+            target: "note",
+            action: "upsert",
+            payload: { id: noteId, title, body: plainBody },
+          });
+          if (openTab) {
+            try {
+              noesisWinRefs.note?.focus();
+            } catch {}
+          }
+          return { opened: true, id: noteId };
+        }
+
+        // 2. Otherwise write directly into NOESIS_note.html's localStorage key ("just-notes-v7")
+        try {
+          const STORE_KEY = "just-notes-v7";
+          const existing = JSON.parse(localStorage.getItem(STORE_KEY) || "[]");
+          const list = Array.isArray(existing) ? existing : [];
+          const htmlBody = escapeNoteHtml(plainBody);
+          const idx = list.findIndex((n) => n.id === noteId);
+
+          if (idx >= 0) {
+            list[idx].title = title;
+            list[idx].body = htmlBody;
+            list[idx].updatedAt = Date.now();
+          } else {
+            list.unshift({
+              id: noteId,
+              title,
+              body: htmlBody,
+              tags: ["axon"],
+              pinned: false,
+              updatedAt: Date.now(),
+              items: [],
+              links: [],
+              strokes: [],
+            });
+          }
+          localStorage.setItem(STORE_KEY, JSON.stringify(list));
+        } catch (err) {
+          console.warn("Direct NOESIS Notes storage write failed:", err);
+        }
+
+        // Also broadcast in case a newly opened Notes tab just finished booting
+        postAxonBus({
+          type: "CMD",
+          target: "note",
+          action: "upsert",
+          payload: { id: noteId, title, body: plainBody },
+        });
+
+        if (!openTab) return { opened: true, id: noteId };
+
+        const fullUrl = new URL(NOESIS_APPS.note.file, window.location.href);
+        if (window.location.protocol !== "file:") fullUrl.searchParams.set("_cb", String(Date.now()));
+        const res = openWebsiteSafely(fullUrl.href, NOESIS_APPS.note.label);
+        if (res.win) noesisWinRefs.note = res.win;
+        return { ...res, id: noteId };
+      }
+
+      function appendNoesisNote(heading, plainBody, openTab = false) {
+        const cleanBody = String(plainBody || "").trim();
+        if (!cleanBody) return { opened: false, reply: "Nothing to append." };
+        const cleanHeading = String(heading || "").trim().slice(0, 120);
+
+        if (noesisBus && openNoesisApps.has("note")) {
+          postAxonBus({
+            type: "CMD",
+            target: "note",
+            action: "append",
+            payload: {
+              id: activeAppContext.note?.activeId || null,
+              heading: cleanHeading,
+              body: cleanBody,
+            },
+          });
+          if (openTab) {
+            try {
+              noesisWinRefs.note?.focus();
+            } catch {}
+          }
+          return { opened: true, live: true };
+        }
+
+        // Offline localStorage fallback: append to active/most-recent note
+        try {
+          const STORE_KEY = "just-notes-v7";
+          const existing = JSON.parse(localStorage.getItem(STORE_KEY) || "[]");
+          const list = Array.isArray(existing) ? existing : [];
+          const sectionHtml =
+            (cleanHeading ? `<div><strong>${escapeNoteHtml(cleanHeading)}</strong></div>` : "") +
+            `<div>${escapeNoteHtml(cleanBody)}</div>`;
+          const activeId = activeAppContext.note?.activeId || "";
+          const target =
+            (activeId && list.find((n) => n.id === activeId)) || list[0] || null;
+          if (target) {
+            const sep = (target.body || "").trim() ? "<br><br>" : "";
+            target.body = `${target.body || ""}${sep}${sectionHtml}`;
+            target.updatedAt = Date.now();
+          } else {
+            list.unshift({
+              id: "axon_" + Date.now().toString(36),
+              title: cleanHeading || "AXON Note",
+              body: sectionHtml,
+              tags: ["axon"],
+              pinned: false,
+              updatedAt: Date.now(),
+              items: [],
+              links: [],
+              strokes: [],
+            });
+          }
+          localStorage.setItem(STORE_KEY, JSON.stringify(list));
+        } catch (err) {
+          console.warn("Direct NOESIS Notes append failed:", err);
+        }
+
+        if (!openTab) return { opened: true };
+        const fullUrl = new URL(NOESIS_APPS.note.file, window.location.href);
+        if (window.location.protocol !== "file:") fullUrl.searchParams.set("_cb", String(Date.now()));
+        const res = openWebsiteSafely(fullUrl.href, NOESIS_APPS.note.label);
+        if (res.win) noesisWinRefs.note = res.win;
+        return res;
+      }
+
+      function renameNoesisNote(newTitle, fromTitle = "", openTab = false) {
+        const cleanTitle = String(newTitle || "").trim().slice(0, 120);
+        if (!cleanTitle) return { ok: false, reply: "Please specify a new title for the note." };
+
+        if (noesisBus && openNoesisApps.has("note")) {
+          postAxonBus({
+            type: "CMD",
+            target: "note",
+            action: "rename",
+            payload: { title: cleanTitle, fromTitle: String(fromTitle || "").trim() },
+          });
+          return { ok: true, live: true };
+        }
+
+        try {
+          const STORE_KEY = "just-notes-v7";
+          const existing = JSON.parse(localStorage.getItem(STORE_KEY) || "[]");
+          const list = Array.isArray(existing) ? existing : [];
+          const fromLower = String(fromTitle || "").trim().toLowerCase();
+          const target =
+            (fromLower &&
+              list.find((n) => (n.title || "").trim().toLowerCase() === fromLower)) ||
+            list[0] ||
+            null;
+          if (!target) return { ok: false, reply: "No note found to rename." };
+          target.title = cleanTitle;
+          target.updatedAt = Date.now();
+          localStorage.setItem(STORE_KEY, JSON.stringify(list));
+        } catch (err) {
+          console.warn("Direct NOESIS Notes rename failed:", err);
+          return { ok: false, reply: "Could not rename the note in browser storage." };
+        }
+
+        if (openTab) sendToNoesisApp("note", null);
+        return { ok: true };
+      }
+
+      const COMPILE_LANG_ALIASES = {
+        python: "py",
+        py: "py",
+        javascript: "js",
+        js: "js",
+        typescript: "ts",
+        ts: "ts",
+        html: "html",
+        webpage: "html",
+        page: "html",
+        css: "css",
+        "c++": "cpp",
+        cpp: "cpp",
+        c: "c",
+        java: "java",
+        go: "go",
+        golang: "go",
+        rust: "rs",
+        rs: "rs",
+        ruby: "rb",
+        php: "php",
+        sql: "sql",
+        json: "json",
+      };
+
+      const COMPILE_LANG_NAMES = {
+        py: "Python",
+        js: "JavaScript",
+        ts: "TypeScript",
+        html: "HTML",
+        css: "CSS",
+        c: "C",
+        cpp: "C++",
+        java: "Java",
+        go: "Go",
+        rs: "Rust",
+        rb: "Ruby",
+        php: "PHP",
+        sql: "SQL",
+        json: "JSON",
+      };
+
+      function buildCodeFilename(topic, ext) {
+        if (ext === "java") return "Main.java";
+        const stop = new Set([
+          "a",
+          "an",
+          "the",
+          "to",
+          "for",
+          "about",
+          "of",
+          "on",
+          "in",
+          "with",
+          "that",
+          "print",
+          "show",
+          "find",
+          "calculate",
+          "compute",
+          "check",
+          "program",
+          "script",
+          "code",
+          "function",
+        ]);
+        const slug = topic
+          .toLowerCase()
+          .replace(/[^a-z0-9\s]/g, " ")
+          .split(/\s+/)
+          .filter((w) => w.length > 1 && !stop.has(w))
+          .slice(0, 3)
+          .join("_");
+        return `${slug || "axon_script"}.${ext}`;
+      }
+
+      function makeCodePlaceholder(topic, ext) {
+        const msg = `Generating ${COMPILE_LANG_NAMES[ext] || ext} code for ${topic}...`;
+        if (ext === "py" || ext === "rb") return `# ${msg}\n`;
+        if (ext === "html") return `<!-- ${msg} -->\n`;
+        if (ext === "css") return `/* ${msg} */\n`;
+        if (ext === "sql") return `-- ${msg}\n`;
+        if (ext === "json") return `{\n  "status": "${msg}"\n}\n`;
+        return `// ${msg}\n`;
+      }
+
+      function extractCleanCode(raw) {
+        const text = String(raw || "").trim();
+        const fenced = text.match(/```[a-zA-Z0-9+#-]*\s*\n([\s\S]*?)```/);
+        if (fenced && fenced[1].trim()) return fenced[1].trim();
+        return text
+          .replace(/^```[a-zA-Z0-9+#-]*\s*/i, "")
+          .replace(/```$/i, "")
+          .replace(/^(?:here(?:'s| is)\s+[^\n:]*:\s*\n+)/i, "")
+          .trim();
+      }
+
+      function upsertNoesisCompileFile(
+        name,
+        code,
+        { openTab = true, autoRun = false } = {},
+      ) {
+        // 1. Always persist into NOESIS_compile.html's localStorage key
+        try {
+          const STORE_FILES = "NOESIS-compile-files-v2";
+          const existing = JSON.parse(
+            localStorage.getItem(STORE_FILES) || "{}",
+          );
+          const map = existing && typeof existing === "object" ? existing : {};
+          map[name] = code;
+          localStorage.setItem(STORE_FILES, JSON.stringify(map));
+        } catch (err) {
+          console.warn("Direct NOESIS Compile storage write failed:", err);
+        }
+
+        // 2. If NOESIS Compile is open, push live and optionally run
+        if (noesisBus && openNoesisApps.has("compile")) {
+          postAxonBus({
+            type: "CMD",
+            target: "compile",
+            action: "upsertFile",
+            payload: { name, code, autoRun },
+          });
+          if (openTab) {
+            try {
+              noesisWinRefs.compile?.focus();
+            } catch {}
+          }
+          return { opened: true, live: true };
+        }
+
+        // 3. Queue for cold-start pickup if the tab hasn't announced ALIVE yet
+        if (!openTab || autoRun) {
+          try {
+            localStorage.setItem(
+              "noesis-pending-compile",
+              JSON.stringify({
+                action: "upsertFile",
+                payload: { name, code, autoRun },
+                ts: Date.now(),
+              }),
+            );
+          } catch {}
+        }
+
+        // Also broadcast in case Compile finished booting just before this call
+        postAxonBus({
+          type: "CMD",
+          target: "compile",
+          action: "upsertFile",
+          payload: { name, code, autoRun },
+        });
+
+        if (!openTab) return { opened: true };
+
+        const fullUrl = new URL(NOESIS_APPS.compile.file, window.location.href);
+        fullUrl.searchParams.set("file", name);
+        if (window.location.protocol !== "file:") fullUrl.searchParams.set("_cb", String(Date.now()));
+        const res = openWebsiteSafely(fullUrl.href, NOESIS_APPS.compile.label);
+        if (res.win) noesisWinRefs.compile = res.win;
+        return res;
+      }
+
+      function isSafeCompileFilename(name) {
+        return (
+          typeof name === "string" &&
+          name.length > 0 &&
+          name.length <= 128 &&
+          !["__proto__", "constructor", "prototype", ".", ".."].includes(name) &&
+          !/[\/\\]/.test(name) &&
+          !name.includes("..")
+        );
+      }
+
+      function appendNoesisCompileCode(code, { name = "", openTab = false, autoRun = false } = {}) {
+        const snippet = String(code || "").trim();
+        if (!snippet) return { opened: false };
+
+        if (noesisBus && openNoesisApps.has("compile")) {
+          postAxonBus({
+            type: "CMD",
+            target: "compile",
+            action: "appendCode",
+            payload: { name, code: snippet, autoRun },
+          });
+          if (openTab) {
+            try {
+              noesisWinRefs.compile?.focus();
+            } catch {}
+          }
+          return { opened: true, live: true };
+        }
+
+        let targetName = name || activeAppContext.compile?.activeFile || "";
+        try {
+          const STORE_FILES = "NOESIS-compile-files-v2";
+          const existing = JSON.parse(localStorage.getItem(STORE_FILES) || "{}");
+          const map = existing && typeof existing === "object" && !Array.isArray(existing) ? existing : {};
+          if (!targetName || !Object.prototype.hasOwnProperty.call(map, targetName)) {
+            targetName = Object.keys(map)[0] || "axon_script.py";
+          }
+          const prev = String(map[targetName] || "").trimEnd();
+          map[targetName] = prev ? `${prev}\n\n${snippet}\n` : `${snippet}\n`;
+          localStorage.setItem(STORE_FILES, JSON.stringify(map));
+        } catch (err) {
+          console.warn("Direct NOESIS Compile append failed:", err);
+        }
+
+        if (!openTab) return { opened: true, name: targetName };
+        const fullUrl = new URL(NOESIS_APPS.compile.file, window.location.href);
+        if (targetName) fullUrl.searchParams.set("file", targetName);
+        if (window.location.protocol !== "file:") fullUrl.searchParams.set("_cb", String(Date.now()));
+        const res = openWebsiteSafely(fullUrl.href, NOESIS_APPS.compile.label);
+        if (res.win) noesisWinRefs.compile = res.win;
+        return { ...res, name: targetName };
+      }
+
+      function renameNoesisCompileFile(oldName, newName) {
+        const cleanNew = String(newName || "").trim();
+        if (!isSafeCompileFilename(cleanNew)) {
+          return { ok: false, reply: "Invalid filename." };
+        }
+
+        if (noesisBus && openNoesisApps.has("compile")) {
+          postAxonBus({
+            type: "CMD",
+            target: "compile",
+            action: "renameFile",
+            payload: { oldName: String(oldName || "").trim(), newName: cleanNew },
+          });
+          return { ok: true, live: true };
+        }
+
+        try {
+          const STORE_FILES = "NOESIS-compile-files-v2";
+          const existing = JSON.parse(localStorage.getItem(STORE_FILES) || "{}");
+          const map = existing && typeof existing === "object" && !Array.isArray(existing) ? existing : {};
+          const src =
+            (oldName && Object.prototype.hasOwnProperty.call(map, oldName) && oldName) ||
+            activeAppContext.compile?.activeFile ||
+            Object.keys(map)[0] ||
+            "";
+          if (!src || !Object.prototype.hasOwnProperty.call(map, src)) {
+            return { ok: false, reply: "No file found in NOESIS Compile to rename." };
+          }
+          let finalName = cleanNew;
+          if (!finalName.includes(".") && src.includes(".")) {
+            finalName = `${finalName}.${src.split(".").pop()}`;
+          }
+          if (Object.prototype.hasOwnProperty.call(map, finalName)) {
+            return { ok: false, reply: `A file named ${finalName} already exists.` };
+          }
+          map[finalName] = map[src];
+          delete map[src];
+          localStorage.setItem(STORE_FILES, JSON.stringify(map));
+          return { ok: true, finalName };
+        } catch {
+          return { ok: false, reply: "Could not rename file in browser storage." };
+        }
+      }
+
+      function sendToNoesisApp(appId, action, payload = {}) {
+        const app = NOESIS_APPS[appId];
+        if (!app)
+          return { opened: false, reply: `Unknown NOESIS app: ${appId}.` };
+
+        if (action && noesisBus && openNoesisApps.has(appId)) {
+          postAxonBus({
+            type: "CMD",
+            target: appId,
+            action,
+            payload,
+          });
+          try {
+            noesisWinRefs[appId]?.focus();
+          } catch {}
+          return { opened: true, live: true };
+        }
+
+        if (
+          !action &&
+          openNoesisApps.has(appId) &&
+          noesisWinRefs[appId] &&
+          !noesisWinRefs[appId].closed
+        ) {
+          try {
+            noesisWinRefs[appId].focus();
+          } catch {}
+          return { opened: true, live: true };
+        }
+
+        const fullUrl = new URL(app.file, window.location.href);
+        // Always cache-bust local suite pages so updated files in the current directory load immediately
+        if (window.location.protocol !== "file:") {
+          fullUrl.searchParams.set("_cb", String(Date.now()));
+        }
+        if (action) {
+          try {
+            localStorage.setItem(
+              `noesis-pending-${appId === "pomo" ? "pomodoro" : appId}`,
+              JSON.stringify({ action, payload, ts: Date.now() }),
+            );
+          } catch (error) {
+            console.error(
+              `Could not queue command for NOESIS ${appId}.`,
+              error,
+            );
+            return {
+              opened: false,
+              reply: `Could not queue a command for ${app.label}; browser storage is unavailable.`,
+            };
+          }
+
+          // Pass 1 or multiple equations via ?plot=... for guaranteed cold-start plotting
+          if (appId === "graph" && action === "plot") {
+            const list = Array.isArray(payload.exprs)
+              ? payload.exprs
+              : payload.expr
+                ? [payload.expr]
+                : [];
+            list.forEach((ex) => fullUrl.searchParams.append("plot", ex));
+          }
+        }
+
+        const res = openWebsiteSafely(fullUrl.href, app.label);
+        if (res.win) noesisWinRefs[appId] = res.win;
+        return res;
+      }
+
+      function broadcastThemeToNoesis(theme) {
+        if (noesisBus) {
+          postAxonBus({
+            type: "CMD",
+            target: "*",
+            action: "theme",
+            payload: { theme },
+          });
+        }
+      }
+
+      function normalizeThemeName(raw) {
+        const theme = String(raw || "").toLowerCase().trim();
+        if (theme === "lite" || theme === "light") return "light";
+        if (theme === "dark") return "dark";
+        if (theme === "premium" || theme === "gold") return "premium";
+        if (theme === "neon" || theme === "cyber") return "neon";
+        return "";
+      }
+
+      function dispatchSuiteTheme(rawTheme) {
+        const theme = normalizeThemeName(rawTheme);
+        if (!theme) return false;
+        broadcastThemeToNoesis(theme);
+
+        let queueFailed = false;
+        for (const [appId, app] of Object.entries(NOESIS_APPS)) {
+          if (openNoesisApps.has(appId)) continue;
+          try {
+            localStorage.setItem(
+              `noesis-pending-${appId}`,
+              JSON.stringify({
+                action: "theme",
+                payload: { theme },
+                ts: Date.now(),
+              }),
+            );
+          } catch (error) {
+            queueFailed = true;
+            console.warn(`Could not queue theme for ${app.label}.`, error);
+          }
+        }
+        return !queueFailed;
+      }
+
+      // Synchronous direct command dispatcher (keeps user gesture alive for window.open!)
+      function tryDirectCommandSync(text, sourceApp = null) {
+        const lower = text
+          .toLowerCase()
+          .trim()
+          .replace(/[.?!]+$/, "");
+        const normalizedSourceApp =
+          sourceApp === "sim" ? "simulate" : sourceApp;
+
+        // 1. Camera commands (handled asynchronously right after)
+        if (
+          /(?:open|start|turn on|enable|activate|show)\s+(?:my\s+|the\s+)?(?:mac\s+)?(?:camera|webcam)/.test(
+            lower,
+          )
+        ) {
+          return { asyncAction: "openCamera" };
+        }
+        if (
+          /(?:close|stop|turn off|disable|exit|hide)\s+(?:my\s+|the\s+)?(?:mac\s+)?(?:camera|webcam)/.test(
+            lower,
+          )
+        ) {
+          stopCamera(true);
+          return { reply: "Optical matrix disengaged." };
+        }
+        if (
+          /what\s+(?:do\s+you\s+see|is\s+in\s+front)|scan\s+(?:room|me|camera|area|scene)|look\s+at\s+me/.test(
+            lower,
+          )
+        ) {
+          if (!camActive) return { asyncAction: "openCameraAndScan" };
+          return { reply: describeCameraScene() };
+        }
+        if (/take\s+(?:a\s+)?(?:photo|picture|snapshot|selfie)/.test(lower)) {
+          return { asyncAction: "takePhoto" };
+        }
+
+        // 2. FIXED Mac Volume Control (converts 0-100% into Apple Shortcuts 0.00-1.00 decimal!)
+        const volPct = parseVolumePercent(lower);
+        if (volPct !== null) {
+          const normalized =
+            volPct === 0
+              ? "0"
+              : volPct === 100
+                ? "1"
+                : (volPct / 100).toFixed(2);
+          const launched = runMacShortcut("Set Volume", normalized);
+          return {
+            reply: launched
+              ? volPct === 0
+                ? "Muting your Mac volume."
+                : `Setting Mac volume to ${volPct} percent.`
+              : "Volume change cancelled or unavailable on this host.",
+          };
+        }
+
+        // 3. Apple Shortcuts
+        const scMatch = text.match(
+          /^(?:run|trigger|execute)\s+shortcut\s+(.+?)(?:\s+with\s+(.+))?$/i,
+        );
+        if (scMatch) {
+          const ok = runMacShortcut(scMatch[1], scMatch[2] || "");
+          return {
+            reply: ok
+              ? `Executing macOS shortcut ${scMatch[1]}.`
+              : `Cancelled macOS shortcut ${scMatch[1]}.`,
+          };
+        }
+        if (/dark mode|light mode|toggle appearance/.test(lower)) {
+          const ok = runMacShortcut("Toggle Dark Mode");
+          return {
+            reply: ok
+              ? "Toggling macOS display appearance."
+              : "Display appearance toggle cancelled.",
+          };
+        }
+        if (
+          /\block\b.*\b(screen|mac|computer|laptop|pc|device)\b|\b(lock screen|sleep mac|sleep computer)\b/.test(
+            lower,
+          )
+        ) {
+          const ok = runMacShortcut("Lock Screen");
+          return {
+            reply: ok ? "Engaging Mac screen lock." : "Screen lock cancelled.",
+          };
+        }
+
+        const comboSearch = lower.match(
+          /^(?:open\s+google\s+(?:and\s+)?)?(?:search|google|look up)\s+(?:for\s+)?(.+)$/,
+        );
+        if (comboSearch) {
+          const q = comboSearch[1].trim();
+          const res = openWebsiteSafely(
+            `https://www.google.com/search?q=${encodeURIComponent(q)}`,
+            q,
+          );
+          return {
+            reply: res.opened ? `Searching Google for ${q}.` : res.reply,
+          };
+        }
+
+        // WhatsApp desktop messaging (must stay above openMatch)
+        if (/\bwhatsapp\b/i.test(lower)) {
+          const cleanCmd = text.trim().replace(/[.?!]+$/, "");
+
+          const waSayTo = cleanCmd.match(
+            /^(?:open\s+whatsapp\s+and\s+)?say\s+(.+?)\s+to\s+([a-z0-9 _.-]+?)(?:\s+(?:on|in)\s+whatsapp)?$/i,
+          );
+          const waSay = cleanCmd.match(
+            /^(?:open\s+whatsapp\s+and\s+)?say\s+(.+?)(?:\s+on\s+whatsapp)?$/i,
+          );
+          const waSendTo = cleanCmd.match(
+            /^(?:open\s+whatsapp\s+and\s+)?(?:send|message|text)\s+(.+?)\s+to\s+([a-z0-9 _.-]+?)(?:\s+(?:on|in)\s+whatsapp)?$/i,
+          );
+          const waSendNameFirst = cleanCmd.match(
+            /^(?:open\s+whatsapp\s+and\s+)?(?:send|message|text)\s+(?:a\s+whatsapp\s+message\s+to\s+|to\s+)?([a-z0-9 _.-]+?)\s+(?:on\s+whatsapp\s+)?(?:saying\s+|that\s+|:?\s*)(.+)$/i,
+          );
+          const waShort = cleanCmd.match(
+            /^whatsapp\s+(?:to\s+)?([a-z0-9 _.-]+?)\s+(?:saying\s+|:?\s*)(.+)$/i,
+          );
+
+          let name = "";
+          let msg = "";
+
+          if (waSayTo) {
+            msg = waSayTo[1].trim();
+            name = waSayTo[2].trim();
+          } else if (waSendTo) {
+            msg = waSendTo[1].trim();
+            name = waSendTo[2].trim();
+          } else if (waSendNameFirst) {
+            name = waSendNameFirst[1].trim();
+            msg = waSendNameFirst[2].replace(/\s+on\s+whatsapp$/i, "").trim();
+          } else if (waShort) {
+            name = waShort[1].trim();
+            msg = waShort[2].trim();
+          } else if (waSay) {
+            msg = waSay[1].trim();
+          }
+
+          if (msg) {
+            name = name.replace(/\s+(?:on|in)\s+whatsapp$/i, "").trim();
+            const phone = name ? WHATSAPP_CONTACTS[name.toLowerCase()] : "";
+            if (phone) {
+              const ok = triggerScheme(
+                `whatsapp://send?phone=${encodeURIComponent(phone)}&text=${encodeURIComponent(msg)}`,
+                `WhatsApp message to ${name}`,
+                { permissionKey: "whatsapp", source: "user" },
+              );
+              return {
+                reply: ok
+                  ? `Opened ${name}'s chat in WhatsApp with "${msg}". Press Enter to send.`
+                  : "Enable WhatsApp Desktop Messaging in the Access checklist to run this.",
+              };
+            }
+            const ok = triggerScheme(
+              `whatsapp://send?text=${encodeURIComponent(msg)}`,
+              "WhatsApp message",
+              { permissionKey: "whatsapp", source: "user" },
+            );
+            return {
+              reply: ok
+                ? name
+                  ? `${name} is not in your contacts. Click Contacts to add them, or pick the chat in WhatsApp.`
+                  : `Opened WhatsApp with "${msg}". Select a chat and press Enter to send.`
+                : "Enable WhatsApp Desktop Messaging in the Access checklist to run this.",
+            };
+          }
+
+          const ok = triggerScheme(MAC_APPS.whatsapp, "WhatsApp", {
+            permissionKey: "whatsapp",
+            source: "user",
+          });
+          return {
+            reply: ok
+              ? "Launching WhatsApp on your Mac."
+              : "Enable WhatsApp Desktop Messaging in the Access checklist to run this.",
+          };
+        }
+
+        // Write / create note in Apple Notes via macOS Shortcut (must stay above openMatch)
+        const notePatterns = [
+          /(?:open\s+notes\s+and\s+)?(?:write|type|add|save|put)\s+(.+?)\s+(?:in|to|into)\s+(?:my\s+|apple\s+)?notes?$/i,
+          /(?:open\s+notes\s+and\s+)(?:write|type|add)\s+(.+)$/i,
+          /^(?:create|make|take|add|write|new)\s+(?:a\s+)?note(?:\s+(?:saying|that|about|with))?\s*[:,-]?\s*(.+)$/i,
+          /^note\s+down\s+(.+)$/i,
+        ];
+        if (
+          !/\b(?:noesis|noises|nosis|gnosis)\s+notes?\b/i.test(text) &&
+          sourceApp !== "note"
+        ) {
+          for (const rx of notePatterns) {
+            const m = text.trim().match(rx);
+            if (m && m[1].trim()) {
+              const noteBody = m[1].trim();
+              const ok = runMacShortcut("Create Note", noteBody);
+              return {
+                reply: ok
+                  ? `Saved to Apple Notes: ${noteBody}.`
+                  : "Apple Notes action cancelled.",
+              };
+            }
+          }
+        }
+
+        // --- NOESIS SUITE COMMANDS ---
+        // 1. Suite-wide theme switcher
+        const themeMatch = lower.match(
+          /\b(?:theme|mode)\s+(?:to\s+)?(light|lite|dark|premium|gold|neon|cyber)\b|\b(?:set|switch|change)\s+(?:all\s+|noesis\s+|site\s+)?themes?\s+to\s+(light|lite|dark|premium|gold|neon|cyber)\b/,
+        );
+        if (themeMatch) {
+          const theme = normalizeThemeName(themeMatch[1] || themeMatch[2]);
+          if (theme && dispatchSuiteTheme(theme)) {
+            return {
+              reply: `Switched NOESIS suite theme to ${theme}.`,
+            };
+          }
+          return {
+            reply:
+              "Theme could not be queued for unopened NOESIS apps because browser storage is unavailable.",
+          };
+        }
+
+        // 2. Simulation controls
+        const simRunMatch =
+          lower.match(
+            /\b(run|start|play|resume|pause|stop|reset)\b.*\b(simulation|sim|experiment|lab|physics)\b|^(?:run|start|play|resume|pause|stop|reset)\s+(?:the\s+)?simulation$/,
+          ) ||
+          (normalizedSourceApp === "simulate" &&
+            lower.match(/^(run|start|play|resume|pause|stop|reset)$/));
+        if (simRunMatch) {
+          const verb = (simRunMatch[1] || simRunMatch[2] || "").toLowerCase();
+          const action =
+            verb === "pause" || verb === "stop"
+              ? "pause"
+              : verb === "reset"
+                ? "reset"
+                : "play";
+          const targetApp =
+            /\bsim(?:ulate|ulator|ulation)?\b/.test(lower) ||
+            normalizedSourceApp === "simulate"
+              ? "simulate"
+              : "physics";
+          const res = sendToNoesisApp(targetApp, action, {});
+          return {
+            reply: res.opened
+              ? `${action === "play" ? "Running" : action === "pause" ? "Paused" : "Reset"} ${NOESIS_APPS[targetApp].label}.`
+              : res.reply,
+          };
+        }
+
+        // 3. NOESIS Graph (multi-plot, flexible verbs, 2D/3D mode, clear/reset)
+        const graphModeMatch = lower.match(
+          /^(?:switch|change|set|go|turn)?\s*(?:(?:noesis\s+)?(?:graph|grapher)\s+)?(?:to\s+)?(2d|3d)(?:\s+mode)?$/,
+        );
+        if (
+          graphModeMatch ||
+          /\b(?:graph|grapher)\b.*\b(2d|3d)\b/.test(lower)
+        ) {
+          const dim = lower.includes("3d") ? "3d" : "2d";
+          const res = sendToNoesisApp("graph", "mode", { dim });
+          return {
+            reply: res.opened
+              ? `Switched NOESIS Graph to ${dim.toUpperCase()} mode.`
+              : res.reply,
+          };
+        }
+        if (
+          (sourceApp === "graph" &&
+            /^(?:clear|reset)(?:\s+(?:all|graph|equations|view))?$/.test(
+              lower,
+            )) ||
+          /^(?:clear|reset)\s+(?:noesis\s+)?(?:graph|grapher)$/.test(lower)
+        ) {
+          const action = lower.startsWith("clear") ? "clear" : "reset";
+          sendToNoesisApp("graph", action);
+          return {
+            reply:
+              action === "clear"
+                ? "Cleared NOESIS Graph."
+                : "Reset NOESIS Graph view.",
+          };
+        }
+        const plotMatch = text
+          .trim()
+          .match(
+            /^(?:open\s+(?:(?:noesis|noises|nosis|gnosis)\s+)?(?:graph|grapher)\s+and\s+)?(?:plot|graph|draw|show|add)\s+(?:(?:a|the)\s+)?(?:graphs?|equation|curve|function)?\s*(?:for|of)?\s*(.+?)(?:\s+(?:in|on)\s+(?:(?:noesis|noises|nosis|gnosis)\s+)?(?:graph|grapher))?$/i,
+          );
+        const bareGraphMath =
+          sourceApp === "graph" &&
+          /^(?:[yzr]\s*=|sin|cos|tan|sqrt|abs|ln|log|[0-9x^+\-*/().\s]+$)/i.test(
+            text.trim(),
+          ) &&
+          /[x0-9]/.test(text);
+        if (plotMatch || bareGraphMath) {
+          const rawExprs = plotMatch ? plotMatch[1] : text.trim();
+          const exprs = parseMultipleMathExprs(rawExprs);
+          if (exprs.length) {
+            const res = sendToNoesisApp("graph", "plot", { exprs });
+            return {
+              reply: res.opened
+                ? `Plotting ${exprs.join(" and ")} in NOESIS Graph.`
+                : res.reply,
+            };
+          }
+        }
+
+        // 3. NOESIS Pomodoro
+        const pomoCompoundStart = lower.match(
+          /^(?:open|launch)\s+(?:(?:noesis|noises|nosis|gnosis)\s+)?(?:pomo|pomodoro)\s+and\s+(?:(?:(?:start|resume)\s+)?(?:(?:a|the)\s+)?(?:focus\s+)?(?:pomo(?:doro)?\s+)?timer(?:\s+for\s+(\d{1,3})\s+minutes?)?|(?:start|resume))$/,
+        );
+        if (pomoCompoundStart) {
+          const minutes = pomoCompoundStart[1]
+            ? Number(pomoCompoundStart[1])
+            : undefined;
+          if (minutes !== undefined && (minutes < 1 || minutes > 180)) {
+            return {
+              reply: "Pomodoro timers must be between 1 and 180 minutes.",
+            };
+          }
+          const res = sendToNoesisApp(
+            "pomodoro",
+            "start",
+            minutes === undefined ? {} : { minutes },
+          );
+          return {
+            reply: res.opened
+              ? `Starting a ${minutes ? `${minutes}-minute ` : ""}NOESIS Pomodoro timer.`
+              : res.reply,
+          };
+        }
+
+        // Handle standalone Pomodoro start, pause, and mode commands.
+        const pomoStart =
+          /(?:open\s+(?:(?:noesis|noises|nosis|gnosis)\s+)?(?:pomo|pomodoro)\s+and\s+)?\b(?:start|resume)\s+(?:the\s+)?(?:pomo|pomodoro|focus\s+timer|timer)\b/.test(
+            lower,
+          ) ||
+          (sourceApp === "pomodoro" && /^(?:start|resume|go)$/.test(lower));
+        if (pomoStart) {
+          const res = sendToNoesisApp("pomodoro", "start");
+          return {
+            reply: res.opened ? "Starting NOESIS Pomodoro timer." : res.reply,
+          };
+        }
+        if (
+          /\b(?:pause|stop)\s+(?:the\s+)?(?:pomo|pomodoro|focus\s+timer|timer)\b/.test(
+            lower,
+          ) ||
+          (sourceApp === "pomodoro" && /^(?:pause|stop)$/.test(lower))
+        ) {
+          const res = sendToNoesisApp("pomodoro", "pause");
+          return {
+            reply: res.opened ? "Pausing NOESIS Pomodoro timer." : res.reply,
+          };
+        }
+        if (
+          /\b(?:reset|skip)\s+(?:the\s+)?(?:pomo|pomodoro|timer|session)\b/.test(
+            lower,
+          ) ||
+          (sourceApp === "pomodoro" && /^(?:reset|skip)$/.test(lower))
+        ) {
+          const action = lower.includes("skip") ? "skip" : "reset";
+          const res = sendToNoesisApp("pomodoro", action);
+          return {
+            reply: res.opened
+              ? `${action === "skip" ? "Skipping session" : "Resetting timer"} in NOESIS Pomodoro.`
+              : res.reply,
+          };
+        }
+        const pomoMode =
+          lower.match(/(?:pomo|pomodoro).*\b(focus|short|long)\b/) ||
+          (sourceApp === "pomodoro" && lower.match(/\b(focus|short|long)\b/));
+        if (pomoMode) {
+          const res = sendToNoesisApp("pomodoro", "mode", {
+            mode: pomoMode[1],
+          });
+          return {
+            reply: res.opened
+              ? `Switched NOESIS Pomodoro to ${pomoMode[1]} mode.`
+              : res.reply,
+          };
+        }
+        const pomoTask = text
+          .trim()
+          .match(
+            /^(?:open\s+(?:noesis\s+)?(?:pomo|pomodoro)\s+and\s+)?(?:add\s+task|todo)\s+(.+?)(?:\s+(?:to|in)\s+(?:noesis\s+)?(?:pomo|pomodoro))?$/i,
+          );
+        if (pomoTask) {
+          const task = pomoTask[1].trim().replace(/[.?!]+$/, "");
+          const res = sendToNoesisApp("pomodoro", "addTask", { text: task });
+          return {
+            reply: res.opened
+              ? `Added task "${task}" to NOESIS Pomodoro.`
+              : res.reply,
+          };
+        }
+
+        // 4. NOESIS Notes — Rename, Export/Download, Append ("below this"), and Create
+        const isNoesisNoteCtx =
+          /\b(?:noesis|noises|nosis|gnosis)\s+notes?\b/i.test(text) ||
+          sourceApp === "note";
+
+        // 4a. Rename note ("rename this note to Pets", "change title to Pets", "rename Cat to Pets")
+        const noteRenameMatch =
+          text.trim().match(
+            /^(?:rename|change\s+(?:the\s+)?(?:note\s+)?title\s+(?:of\s+)?|set\s+(?:the\s+)?(?:note\s+)?title\s+(?:of\s+)?|retitle|call)\s+(?:(?:this|the|current|active)\s+(?:(?:noesis|noises|nosis|gnosis)\s+)?notes?|(.+?)\s+notes?|(?:this|the|current|active))\s+(?:to|as)\s+(.+)$/i,
+          ) ||
+          (sourceApp === "note" &&
+            text.trim().match(
+              /^(?:rename|change\s+(?:the\s+)?title|set\s+(?:the\s+)?title|title)\s+(?:(?:this|it|note)\s+)?(?:to\s+)?(.+)$/i,
+            ));
+
+        if (
+          noteRenameMatch &&
+          (isNoesisNoteCtx || /\bnotes?\b|\btitle\b/i.test(text)) &&
+          !/\b(?:file|script|code|compile|compiler)\b/i.test(text)
+        ) {
+          const fromTitle =
+            noteRenameMatch.length >= 3 && noteRenameMatch[2]
+              ? (noteRenameMatch[1] || "").trim()
+              : "";
+          const rawNewTitle = (
+            noteRenameMatch.length >= 3 && noteRenameMatch[2]
+              ? noteRenameMatch[2]
+              : noteRenameMatch[1] || ""
+          )
+            .trim()
+            .replace(/[.?!]+$/, "")
+            .replace(/^["']|["']$/g, "");
+          if (rawNewTitle) {
+            const res = renameNoesisNote(rawNewTitle, fromTitle, sourceApp !== "note");
+            return {
+              reply: res.ok
+                ? `Renamed note to "${rawNewTitle}".`
+                : res.reply || "Could not rename the note.",
+            };
+          }
+        }
+
+        // 4b. Export / Download note ("export as pdf", "download note as word", "save note as markdown")
+        const noteExportMatch = text.trim().match(
+          /^(?:export|download|save|print)\s+(?:(?:this|the|current|active)\s+)?(?:(?:noesis|noises|nosis|gnosis)\s+)?(?:notes?\s+)?(?:(?:as|to|in)\s+)?(pdf|word|doc|docx|markdown|md|txt|text)(?:\s+(?:file|document))?$/i,
+        );
+        const noteDownloadBare =
+          (isNoesisNoteCtx || /\b(?:noesis\s+)?notes?\b/i.test(text)) &&
+          /^(?:export|download)\s+(?:(?:this|the|current|active)\s+)?(?:(?:noesis|noises|nosis|gnosis)\s+)?notes?$/i.test(
+            lower,
+          );
+        if ((noteExportMatch && (isNoesisNoteCtx || /\bnotes?\b/i.test(text))) || noteDownloadBare) {
+          const format = noteExportMatch ? noteExportMatch[1].toLowerCase() : "pdf";
+          const res = sendToNoesisApp("note", "export", { format });
+          const fmtLabel =
+            format === "word" || format === "doc" || format === "docx"
+              ? "Word"
+              : format === "md" || format === "markdown"
+                ? "Markdown"
+                : format === "txt" || format === "text"
+                  ? "Text"
+                  : "PDF";
+          return {
+            reply: res.opened
+              ? `Exporting note as ${fmtLabel} in NOESIS Notes.`
+              : res.reply,
+          };
+        }
+
+        // 4c. Write or Append ("below this", "under this", "add to this note", "append", "more about")
+        const noteAppendCueRx =
+          /\b(?:below\s+(?:this|it)|under\s+(?:this|it)|underneath|at\s+the\s+(?:bottom|end)|to\s+(?:this|the\s+current|the\s+active|the)\s+note|in\s+(?:this|the\s+current|the\s+active)\s+note|to\s+it|append|add\s+(?:more|additional)|more\s+info(?:rmation)?|additional\s+info(?:rmation)?|continue\s+(?:this|writing)|expand\s+(?:this|on))\b/i;
+        const stripNotePositional = (s) =>
+          String(s || "")
+            .replace(/[.?!]+$/, "")
+            .replace(
+              /\s+(?:below\s+(?:this|it)|under\s+(?:this|it)|underneath|at\s+the\s+(?:bottom|end)(?:\s+of\s+(?:this|the)\s+note)?|(?:in|to|into)\s+(?:this|the\s+current|the\s+active|the)\s+(?:(?:noesis|noises|nosis|gnosis)\s+)?notes?|(?:in|to|into)\s+it)\s*$/gi,
+              "",
+            )
+            .replace(
+              /\s+(?:in|to|into)\s+(?:noesis|noises|nosis|gnosis)\s+notes?$/i,
+              "",
+            )
+            .trim();
+
+        const noesisNoteWrite = text
+          .trim()
+          .match(
+            /^(?:open\s+(?:noesis|noises|nosis|gnosis)\s+notes?\s+and\s+)?(?:write|save|add|type|append|continue|expand|include|also\s+(?:write|add))\s+(.+)$/i,
+          );
+        if (
+          noesisNoteWrite &&
+          isNoesisNoteCtx &&
+          !/\b(?:file|script|code|compile|compiler)\b/i.test(text)
+        ) {
+          const isAppend = noteAppendCueRx.test(text);
+          const rawContent = stripNotePositional(noesisNoteWrite[1]);
+          const topicMatch = rawContent.match(
+            /^(?:(?:more|additional)\s+(?:info(?:rmation)?|details|notes?)\s+|something\s+|an?\s+(?:short\s+|additional\s+|extra\s+|brief\s+)?(?:note|section|paragraph|summary|essay|few\s+sentences|few\s+lines)\s+)?(?:about|on)\s+(.+)$/i,
+          );
+
+          if (topicMatch) {
+            const topic = stripNotePositional(topicMatch[1]);
+            if (topic) {
+              const title = topic.charAt(0).toUpperCase() + topic.slice(1);
+              if (isAppend) {
+                return {
+                  asyncAction: "appendNoesisNote",
+                  heading: title,
+                  topic,
+                  openTab: sourceApp !== "note",
+                };
+              }
+              const draft = upsertNoesisNote(
+                null,
+                title,
+                `Generating note about ${topic}...`,
+                sourceApp !== "note",
+              );
+              return {
+                asyncAction: "generateNoesisNote",
+                noteId: draft.id,
+                title,
+                topic,
+              };
+            }
+          }
+
+          const cleanBody = rawContent
+            .replace(/^(?:the\s+following|this|down|more|additional\s+info(?:rmation)?)\s*[:,-]?\s*/i, "")
+            .trim();
+          if (cleanBody) {
+            if (isAppend) {
+              const res = appendNoesisNote("", cleanBody, sourceApp !== "note");
+              return {
+                reply: res.opened
+                  ? `Added "${cleanBody}" to your current note.`
+                  : res.reply,
+              };
+            }
+            const res = upsertNoesisNote(
+              null,
+              "AXON Note",
+              cleanBody,
+              sourceApp !== "note",
+            );
+            return {
+              reply: res.opened
+                ? `Saved "${cleanBody}" to NOESIS Notes.`
+                : res.reply,
+            };
+          }
+        }
+
+        // 5. NOESIS Compile — Rename, Download/Export, Append Code, New File, Run, and Generate
+        const isCompileTarget =
+          /\b(?:(?:noesis|noises|nosis|gnosis)\s+)?(?:compile|compiler)\b/i.test(
+            text,
+          ) || sourceApp === "compile";
+
+        // 5a. Rename Compile file ("rename this file to main.py", "rename script.py to app.py")
+        const compileRenameMatch =
+          text.trim().match(
+            /^(?:open\s+(?:noesis\s+)?(?:compile|compiler)\s+and\s+)?rename\s+(?:(?:this|the|current|active)\s+(?:file|script|code)|([a-z0-9._-]+))\s+(?:to|as)\s+([a-z0-9._-]+)(?:\s+in\s+(?:noesis\s+)?(?:compile|compiler))?$/i,
+          ) ||
+          (sourceApp === "compile" &&
+            text.trim().match(/^rename\s+(?:(?:this|it)\s+)?(?:to\s+)?([a-z0-9._-]+)$/i));
+
+        if (
+          compileRenameMatch &&
+          (isCompileTarget || /\b(?:file|script|code)\b|\.[a-z0-9]{1,5}\b/i.test(text))
+        ) {
+          const oldName =
+            compileRenameMatch.length >= 3 && compileRenameMatch[2]
+              ? (compileRenameMatch[1] || "").trim()
+              : "";
+          const newName = (
+            compileRenameMatch.length >= 3 && compileRenameMatch[2]
+              ? compileRenameMatch[2]
+              : compileRenameMatch[1] || ""
+          ).trim();
+          const res = renameNoesisCompileFile(oldName, newName);
+          return {
+            reply: res.ok
+              ? `Renamed file to ${res.finalName || newName} in NOESIS Compile.`
+              : res.reply || "Could not rename the file.",
+          };
+        }
+
+        // 5b. Download / Export Compile file ("download this file", "export code", "download main.py")
+        const compileDownloadMatch =
+          text.trim().match(
+            /^(?:download|export|save)\s+(?:(?:this|the|current|active)\s+)?(?:file|code|script)(?:\s+in\s+(?:noesis\s+)?(?:compile|compiler))?$/i,
+          ) ||
+          (isCompileTarget &&
+            text.trim().match(
+              /^(?:download|export|save)\s+(?:file\s+)?([a-z0-9._-]+)(?:\s+from\s+(?:noesis\s+)?(?:compile|compiler))?$/i,
+            ));
+        if (compileDownloadMatch && (isCompileTarget || /\b(?:file|code|script)\b/i.test(text))) {
+          const targetName =
+            compileDownloadMatch[1] &&
+            !/^(?:this|the|current|active|file|code|script)$/i.test(compileDownloadMatch[1])
+              ? compileDownloadMatch[1].trim()
+              : "";
+          const res = sendToNoesisApp("compile", "download", { name: targetName });
+          return {
+            reply: res.opened
+              ? `Downloading ${targetName || "active file"} from NOESIS Compile.`
+              : res.reply,
+          };
+        }
+
+        const compileNew = text
+          .trim()
+          .match(
+            /^(?:open\s+(?:noesis\s+)?(?:compile|compiler)\s+and\s+)?(?:create|new)\s+file\s+([a-z0-9._-]+)(?:\s+in\s+(?:noesis\s+)?(?:compile|compiler))?$/i,
+          );
+        if (compileNew) {
+          const res = sendToNoesisApp("compile", "newFile", {
+            name: compileNew[1],
+          });
+          return {
+            reply: res.opened
+              ? `Created ${compileNew[1]} in NOESIS Compile.`
+              : res.reply,
+          };
+        }
+        if (
+          /^(?:open\s+(?:noesis\s+)?(?:compile|compiler)\s+and\s+)?run\s+(?:the\s+)?code(?:\s+in\s+(?:noesis\s+)?(?:compile|compiler))?$/.test(
+            lower,
+          ) ||
+          (sourceApp === "compile" && /^run$/.test(lower))
+        ) {
+          const res = sendToNoesisApp("compile", "run");
+          return {
+            reply: res.opened
+              ? "Running active file in NOESIS Compile."
+              : res.reply,
+          };
+        }
+
+        // 5c. Append / Add code to the active file in NOESIS Compile
+        const compileAppendCueRx =
+          /\b(?:below\s+(?:this|it)|under\s+(?:this|it)|at\s+the\s+(?:bottom|end)|to\s+(?:this|the\s+current|the\s+active|the)\s+(?:file|code|script)|in\s+(?:this|the\s+current|the\s+active)\s+(?:file|code|script)|append|add\s+(?:more|additional)|also\s+add|continue\s+(?:this|the)\s+(?:code|file|script))\b/i;
+
+        const explicitCodeReq = text
+          .trim()
+          .match(
+            /^(?:open\s+(?:(?:noesis|noises|nosis|gnosis)\s+)?(?:compile|compiler)\s+and\s+)?(?:write|generate|create|make|code|build|add|append|include|also\s+(?:write|add))\s+(?:me\s+)?(?:an?\s+)?(?:(python|py|javascript|js|typescript|ts|html|css|c\+\+|cpp|c|java|go|golang|rust|ruby|php|sql|json)\s+)?(code|script|program|function|method|class|loop|comments?|error\s+handling|algorithm|page|webpage|snippet)\s*(?:for|about|to|that|on|with)?\s*(.+)$/i,
+          );
+        const inCompileReq =
+          isCompileTarget &&
+          text
+            .trim()
+            .match(
+              /^(?:open\s+(?:(?:noesis|noises|nosis|gnosis)\s+)?(?:compile|compiler)\s+and\s+)?(?:write|generate|create|make|code|build|add|append|include|also\s+(?:write|add))\s+(?:me\s+)?(?:an?\s+)?(?:(python|py|javascript|js|typescript|ts|html|css|c\+\+|cpp|c|java|go|golang|rust|ruby|php|sql|json)\s+)?(.+?)(?:\s+(?:in|on|to)\s+(?:(?:noesis|noises|nosis|gnosis)\s+)?(?:compile|compiler))?$/i,
+            );
+
+        if (
+          (explicitCodeReq || inCompileReq) &&
+          !(/\bnotes?\b/i.test(text) && !isCompileTarget)
+        ) {
+          const isAppend =
+            compileAppendCueRx.test(text) ||
+            (sourceApp === "compile" && /^(?:add|append|include|also\s+add)\b/i.test(text.trim()));
+          const langWord =
+            (explicitCodeReq ? explicitCodeReq[1] : inCompileReq[1]) || "";
+          const kindWord = explicitCodeReq ? explicitCodeReq[2] : "";
+          const rawTopic =
+            (explicitCodeReq ? explicitCodeReq[3] : inCompileReq[2]) || "";
+
+          const activeCompileFile = activeAppContext.compile?.activeFile || "";
+          const activeExt =
+            activeCompileFile && activeCompileFile.includes(".")
+              ? activeCompileFile.split(".").pop().toLowerCase()
+              : "";
+
+          const ext =
+            COMPILE_LANG_ALIASES[langWord.toLowerCase()] ||
+            (isAppend && activeExt && COMPILE_LANG_NAMES[activeExt]
+              ? activeExt
+              : /^(?:page|webpage)$/i.test(kindWord)
+                ? "html"
+                : "py");
+          const autoRun =
+            !/\b(?:don'?t|do\s+not|without)\s+run(?:ning)?\b/i.test(text);
+
+          const topic = rawTopic
+            .replace(/[.?!]+$/, "")
+            .replace(
+              /\s+(?:below\s+(?:this|it)|under\s+(?:this|it)|at\s+the\s+(?:bottom|end)(?:\s+of\s+(?:this|the)\s+(?:file|code|script))?|(?:in|on|to)\s+(?:this|the\s+current|the\s+active|the)\s+(?:file|code|script))\s*$/gi,
+              "",
+            )
+            .replace(
+              /\s+(?:in|on|to)\s+(?:(?:noesis|noises|nosis|gnosis)\s+)?(?:compile|compiler)$/i,
+              "",
+            )
+            .replace(/\s+(?:and\s+)?(?:auto\s*)?run(?:\s+it)?$/i, "")
+            .replace(/\s+(?:don'?t|do\s+not|without)\s+run(?:ning)?$/i, "")
+            .replace(
+              /\s+(?:in|on|to)\s+(?:(?:noesis|noises|nosis|gnosis)\s+)?(?:compile|compiler)$/i,
+              "",
+            )
+            .replace(/^(?:for|about|to|on|that|with)\s+/i, "")
+            .trim();
+
+          if (topic) {
+            const langName = COMPILE_LANG_NAMES[ext] || ext.toUpperCase();
+            if (isAppend) {
+              return {
+                asyncAction: "appendNoesisCode",
+                filename: activeCompileFile,
+                ext,
+                langName,
+                topic:
+                  kindWord && !topic.toLowerCase().includes(kindWord.toLowerCase())
+                    ? `${kindWord} ${topic}`
+                    : topic,
+                autoRun,
+                openTab: sourceApp !== "compile",
+              };
+            }
+            const filename = buildCodeFilename(topic, ext);
+            upsertNoesisCompileFile(filename, makeCodePlaceholder(topic, ext), {
+              openTab: sourceApp !== "compile",
+              autoRun: false,
+            });
+            return {
+              asyncAction: "generateNoesisCode",
+              filename,
+              ext,
+              langName,
+              topic,
+              autoRun,
+            };
+          }
+        }
+
+        // 6. NOESIS Physics
+        const physExp =
+          text
+            .trim()
+            .match(
+              /^(?:open|load|start|show)\s+(.+?)(?:\s+(?:experiment|lab))?\s+in\s+(?:(?:noesis|noises|nosis|gnosis)\s+)?physics$/i,
+            ) ||
+          (sourceApp === "physics" &&
+            text
+              .trim()
+              .match(
+                /^(?:open|load|start|show)\s+(.+?)(?:\s+(?:experiment|lab))?$/i,
+              ));
+        if (physExp) {
+          const q = physExp[1].trim();
+          const res = sendToNoesisApp("physics", "openExp", { query: q });
+          return {
+            reply: res.opened ? `Opening ${q} in NOESIS Physics.` : res.reply,
+          };
+        }
+        if (
+          /^(?:open\s+(?:noesis\s+)?physics\s+and\s+)?(?:play|pause|reset)\s+physics$/.test(
+            lower,
+          ) ||
+          (sourceApp === "physics" && /^(?:play|pause|reset)$/.test(lower))
+        ) {
+          const action = lower.includes("reset")
+            ? "reset"
+            : lower.includes("pause")
+              ? "pause"
+              : "play";
+          const res = sendToNoesisApp("physics", action);
+          const actionLabel =
+            action === "reset"
+              ? "Reset"
+              : action === "pause"
+                ? "Paused simulation in"
+                : "Started simulation in";
+          return {
+            reply: res.opened ? `${actionLabel} NOESIS Physics.` : res.reply,
+          };
+        }
+
+        // Zoom controls for NOESIS Physics
+        if (
+          /\b(?:zoom\s+in|closer)\b/i.test(lower) &&
+          (/\bphysics\b/i.test(lower) || sourceApp === "physics")
+        ) {
+          const res = sendToNoesisApp("physics", "zoom", { direction: "in" });
+          return {
+            reply: res.opened ? "Zooming in on NOESIS Physics." : res.reply,
+          };
+        }
+        if (
+          /\b(?:zoom\s+out|pull\s+back)\b/i.test(lower) &&
+          (/\bphysics\b/i.test(lower) || sourceApp === "physics")
+        ) {
+          const res = sendToNoesisApp("physics", "zoom", { direction: "out" });
+          return {
+            reply: res.opened ? "Zooming out in NOESIS Physics." : res.reply,
+          };
+        }
+
+        // Change a quantity on the active physics experiment
+        const physSetMatch = text.trim().match(
+          /^(?:set|change|adjust)\s+(?:the\s+)?([a-z0-9 _-]+?)\s+(?:to|at)\s+(-?\d+(?:\.\d+)?)\s*(?:[a-zA-Z°%Ωμ/²³]+)?(?:\s+in\s+(?:noesis\s+)?physics)?$/i,
+        );
+        if (
+          physSetMatch &&
+          (sourceApp === "physics" || /\bphysics\b/i.test(text))
+        ) {
+          const key = physSetMatch[1].trim();
+          const res = sendToNoesisApp("physics", "setParam", {
+            key,
+            value: Number(physSetMatch[2]),
+          });
+          return {
+            reply: res.opened
+              ? `Updated ${key} in NOESIS Physics.`
+              : res.reply,
+          };
+        }
+
+        // Brief experiment summary
+        if (
+          /\b(?:about|info|summary|explain)\b.*\b(?:experiment|lab)\b/i.test(
+            lower,
+          ) &&
+          (sourceApp === "physics" || /\bphysics\b/i.test(lower))
+        ) {
+          const res = sendToNoesisApp("physics", "info", {});
+          return {
+            reply: res.opened
+              ? "Showing experiment summary in NOESIS Physics."
+              : res.reply,
+          };
+        }
+
+        // 7. NOESIS Simulate
+        const simAdd = text
+          .trim()
+          .match(
+            /^(?:add|place)\s+(?:an?\s+)?([a-z0-9]+)(?:\s+gate)?(?:\s+(?:in|to)\s+(?:noesis\s+)?(?:simulate|simulator))?$/i,
+          );
+        if (
+          simAdd &&
+          (/\b(?:simulate|simulator)\b/i.test(text) || sourceApp === "simulate")
+        ) {
+          const res = sendToNoesisApp("simulate", "addPart", {
+            type: simAdd[1].toUpperCase(),
+          });
+          return {
+            reply: res.opened
+              ? `Added ${simAdd[1].toUpperCase()} to NOESIS Simulate.`
+              : res.reply,
+          };
+        }
+        if (/truth\s+table/.test(lower)) {
+          const res = sendToNoesisApp("simulate", "truthTable");
+          return {
+            reply: res.opened
+              ? "Generated truth table in NOESIS Simulate."
+              : res.reply,
+          };
+        }
+
+        // 8. Plain "open <noesis app>" launchers (matches singular "noesis note" & "grapher")
+        const openNoesis = lower.match(
+          /^(?:open|launch)\s+(?:(?:noesis|noises|nosis|gnosis)\s+(notes?)|(?:(?:noesis|noises|nosis|gnosis)\s+)?(graph|grapher|compile|compiler|physics|pomo|pomodoro|simulate|simulator))(?:\s+(?:app|page|site|website))?$/,
+        );
+        if (openNoesis) {
+          const matchedWord = openNoesis[1] || openNoesis[2];
+          const alias = {
+            note: "note",
+            notes: "note",
+            graph: "graph",
+            grapher: "graph",
+            compile: "compile",
+            compiler: "compile",
+            physics: "physics",
+            pomo: "pomodoro",
+            pomodoro: "pomodoro",
+            simulate: "simulate",
+            simulator: "simulate",
+          }[matchedWord];
+          const res = sendToNoesisApp(alias, null);
+          return {
+            reply: res.opened
+              ? `Opening ${NOESIS_APPS[alias].label}.`
+              : res.reply,
+          };
+        }
+
+        // 4. Open Mac Apps OR Websites (honest popup detection!)
+        const openMatch = lower.match(
+          /^(?:open|launch|go to|visit|start)\s+(?:the\s+)?(.+?)(?:\s+website|\s+site|\s+app)?$/,
+        );
+        if (openMatch) {
+          const target = openMatch[1].trim();
+
+          // Check native Mac apps first
+          if (MAC_APPS[target]) {
+            const ok = triggerScheme(MAC_APPS[target], target);
+            return {
+              reply: ok
+                ? `Launching ${target} on your Mac.`
+                : `Launch of ${target} cancelled.`,
+            };
+          }
+
+          // Check known websites dictionary
+          if (WEB_SITES[target]) {
+            const res = openWebsiteSafely(WEB_SITES[target], target);
+            return { reply: res.reply };
+          }
+
+          // Partial match against known websites (e.g. "open my youtube")
+          const siteKey = Object.keys(WEB_SITES).find(
+            (k) => k.length > 2 && target.includes(k),
+          );
+          if (siteKey) {
+            const res = openWebsiteSafely(WEB_SITES[siteKey], siteKey);
+            return { reply: res.reply };
+          }
+
+          // Explicit domain like "open openai.com" or "go to news.ycombinator.com"
+          if (/^[a-z0-9-]+(\.[a-z0-9-]+)+(\/.*)?$/i.test(target)) {
+            const res = openWebsiteSafely(`https://${target}`, target);
+            return { reply: res.reply };
+          }
+
+          // Clean single-word website fallback (e.g. "open netflix" / "open hulu") -> search Google or .com?
+          // Better: search directly on Google so it actually opens a working page rather than dead domain
+          const res = openWebsiteSafely(
+            `https://www.google.com/search?q=${encodeURIComponent(target)}`,
+            target,
+          );
+          return { reply: res.opened ? `Searching for ${target}.` : res.reply };
+        }
+
+        // 5. Web & YouTube Search
+        const searchMatch = text.match(
+          /^(?:search|google|look up)\s+(?:for\s+)?(.+)$/i,
+        );
+        if (searchMatch) {
+          const q = searchMatch[1].trim();
+          const res = openWebsiteSafely(
+            `https://www.google.com/search?q=${encodeURIComponent(q)}`,
+            `Google search for ${q}`,
+          );
+          return {
+            reply: res.opened ? `Searching Google for ${q}.` : res.reply,
+          };
+        }
+
+        const ytMatch = text.match(
+          /^(?:open\s+youtube\s+and\s+)?play\s+(.+?)(?:\s+on youtube)?$/i,
+        );
+        if (ytMatch) {
+          const q = ytMatch[1].trim();
+          const ok = runMacShortcut("Play YouTube", q);
+          return {
+            reply: ok
+              ? `Playing ${q} on YouTube.`
+              : "YouTube playback cancelled.",
+          };
+        }
+
+        // 6. Time / Date / Identity
+        if (/what(?:'s| is) the time|current time/.test(lower)) {
+          return {
+            reply: `The time is ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}.`,
+          };
+        }
+        if (/what(?:'s| is) the date|today'?s date/.test(lower)) {
+          return {
+            reply: `Today is ${new Date().toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" })}.`,
+          };
+        }
+        if (/who are you|what is your name/.test(lower)) {
+          return {
+            reply: "I am NOESIS AXON, your local neural Mac interface.",
+          };
+        }
+
+        return null;
+      }
+
+      /* =========================================================================
+    6. AUTO-LOADING CACHED OPEN-SOURCE AI (WEBLLM via WEBGPU)
+    ========================================================================= */
+      const chatHistory = [
+        {
+          role: "system",
+          content:
+            "You are NOESIS AXON, a concise robotic Mac assistant. Reply in 1 to 2 sentences. " +
+            "Only append an action tag if the user explicitly asks to open a real site, app, or shortcut: " +
+            "[[URL:real_https_url]] for a real website, [[APP:name]] for a Mac app (notes, music, mail, calendar, messages, maps, settings), " +
+            "or [[SHORTCUT:Name]] for a macOS Shortcut. Never invent or output placeholder URLs.",
+        },
+      ];
+
+      async function loadLocalAI(auto = false) {
+        if (aiEngine || loadAiBtn.disabled) return;
+        if (!navigator.gpu) {
+          loadAiLabel.textContent = "No WebGPU";
+          if (!auto) {
+            speak(
+              "WebGPU is unavailable in this browser. Use Chrome or Safari on macOS to run the local AI model.",
+            );
+          }
+          aiBootDone = true;
+          maybeReleaseIntro();
+          return;
+        }
+
+        loadAiBtn.disabled = true;
+        setState("thinking", auto ? "Restoring AI" : "Loading AI");
+
+        try {
+          // Inside loadLocalAI():
+          const webllm = await import("https://esm.run/@mlc-ai/web-llm@0.2.79");
+          const modelId = "Llama-3.2-1B-Instruct-q4f16_1-MLC";
+          aiEngine = await webllm.CreateMLCEngine(modelId, {
+            initProgressCallback: (report) => {
+              const pct = Math.round((report.progress || 0) * 100);
+              statusText.textContent = pct > 0 ? `Core ${pct}%` : "Init WebGPU";
+              if (!auto || pct < 100) {
+                aiLine.textContent =
+                  report.text || "Loading cached neural core...";
+              }
+            },
+          });
+          loadAiLabel.textContent = "Llama-3.2 Online";
+          setState("idle", "Core Ready");
+          aiLine.textContent =
+            "NOESIS AXON neural core ready. All Mac systems nominal.";
+          if (!auto)
+            speak("NOESIS AXON neural core online. All Mac systems nominal.");
+        } catch (err) {
+          console.error(err);
+          loadAiBtn.disabled = false;
+          loadAiLabel.textContent = "Retry AI";
+          setState("idle", "Standby");
+          if (!auto)
+            speak(
+              "Local model failed to load. Direct Mac commands and camera remain active.",
+            );
+          aiBootDone = true;
+          maybeReleaseIntro();
+        }
+      }
+
+      loadAiBtn.addEventListener("click", () => loadLocalAI(false));
+
+      // Splits a long prompt into individual commands while keeping paired phrases intact
+      function splitCompoundCommands(raw) {
+        let working = raw.trim();
+
+        // 1. Keep NOESIS Notes, Rename, Export/Download, and Append commands whole (don't split on "and")
+        if (
+          /^(?:rename|retitle|change\s+(?:the\s+)?(?:note\s+)?title|export|download|append)\b/i.test(
+            working,
+          ) ||
+          /\b(?:below\s+(?:this|it)|under\s+(?:this|it)|to\s+this\s+(?:note|file|code)|at\s+the\s+(?:bottom|end))\b/i.test(
+            working,
+          )
+        ) {
+          return [working];
+        }
+        if (
+          /\b(?:noesis|noises|nosis|gnosis)\s+notes?\b/i.test(working) &&
+          /\b(?:write|type|add|save|put|note|append|rename|export|download)\b/i.test(working)
+        ) {
+          return [working];
+        }
+        // 1b. Keep AI code generation requests whole (don't split "write python code for X and run it")
+        if (
+          /\b(?:write|generate|create|make|code|build)\b/i.test(working) &&
+          (/\b(?:noesis\s+)?(?:compile|compiler)\b/i.test(working) ||
+            /\b(?:python|javascript|typescript|html|css|c\+\+|cpp|java|rust|golang|sql)(?!\w).*\b(?:code|script|program|function|algorithm|page|webpage|snippet)\b/i.test(
+              working,
+            ) ||
+            /\b(?:code|script|program|function|algorithm)\s+(?:for|about|to|that)\b/i.test(
+              working,
+            ))
+        ) {
+          return [working];
+        }
+
+        // 2. Keep multi-function plot commands whole (e.g. "plot cos(x), sin(x) and y=x^2")
+        if (
+          /^(?:open\s+(?:(?:noesis|noises|nosis|gnosis)\s+)?(?:graph|grapher)\s+and\s+)?(?:plot|graph)\b/i.test(
+            working,
+          )
+        ) {
+          const parts = working
+            .split(
+              /\s*(?:;|\band\s+then\b|\bthen\b|\band\s+(?=(?:switch|change|set|open|launch|start|pause|play|send|close|clear|reset)\b))\s*/i,
+            )
+            .map((s) => s.trim())
+            .filter(Boolean);
+          return parts.length ? parts : [working];
+        }
+
+        // 3. Keep "open <noesis app> and <action>" together as one command
+        if (
+          /^open\s+(?:(?:noesis|noises|nosis|gnosis)\s+)?(?:pomo|pomodoro|physics|compile|compiler|simulate|simulator)\s+and\s+/i.test(
+            working,
+          )
+        ) {
+          return [working];
+        }
+
+        // 3b. Keep single search / YouTube play queries intact even if the query contains "and"
+        if (
+          /^(?:(?:open\s+google\s+(?:and\s+)?)?(?:search|google|look\s+up)\b|(?:open\s+youtube\s+and\s+)?play\b)/i.test(
+            working,
+          ) &&
+          !/\s*(?:;|\band\s+then\b|\bthen\b)\s*/i.test(working)
+        ) {
+          return [working];
+        }
+
+        const protectedPhrases = [
+          {
+            rx: /\b(open\s+google)\s+and\s+(search|google|look\s+up)\b/gi,
+            rep: "$1 __AND__ $2",
+          },
+          {
+            rx: /\b(open\s+youtube)\s+and\s+(play|search|look\s+up)\b/gi,
+            rep: "$1 __AND__ $2",
+          },
+          {
+            rx: /\b(open\s+whatsapp)\s+and\s+(say|send|message|text)\b/gi,
+            rep: "$1 __AND__ $2",
+          },
+          {
+            rx: /\b(open\s+notes?)\s+and\s+(write|type|add|save|put)\b/gi,
+            rep: "$1 __AND__ $2",
+          },
+        ];
+
+        for (const p of protectedPhrases) {
+          working = working.replace(p.rx, p.rep);
+        }
+
+        const parts = working
+          .split(
+            /\s*(?:;|,(?!\s*\d)|\band\s+then\b|\bthen\b|\balso\b|\band\b)\s*/i,
+          )
+          .map((s) => s.replace(/__AND__/g, "and").trim())
+          .filter(Boolean);
+
+        return parts.length ? parts : [raw.trim()];
+      }
+
+      async function executeSingleCommand(clean, sourceApp = null) {
+        const direct = tryDirectCommandSync(clean, sourceApp);
+        if (direct) {
+          if (direct.asyncAction === "openCamera") {
+            const ok = await startCamera(true);
+            return ok ? "Full-screen optical matrix engaged." : "";
+          }
+          if (direct.asyncAction === "openCameraAndScan") {
+            const ok = await startCamera(true);
+            return ok
+              ? "Optical matrix engaged. Give me two seconds to lock targets, then say scan."
+              : "";
+          }
+          if (direct.asyncAction === "takePhoto") {
+            if (!camActive) {
+              const ok = await startCamera(true);
+              if (!ok) return "";
+              setTimeout(takeCameraSnapshot, 550);
+            } else {
+              takeCameraSnapshot();
+            }
+            return "Snapshot captured.";
+          }
+          if (direct.asyncAction === "appendNoesisNote") {
+            if (!aiEngine) {
+              return `Local AI is not loaded yet. Click Load AI first to generate an additional section about ${direct.topic}.`;
+            }
+            setState("thinking", "Appending Note");
+            try {
+              const gen = await aiEngine.chat.completions.create({
+                messages: [
+                  {
+                    role: "system",
+                    content:
+                      "You are a concise note writer. Write 3 to 5 clear, informative sentences about the user's topic to append to an existing note. Output only the paragraph body with no preamble or markdown.",
+                  },
+                  {
+                    role: "user",
+                    content: `Write an additional note section about ${direct.topic}.`,
+                  },
+                ],
+                temperature: 0.6,
+                max_tokens: 220,
+              });
+              const noteText =
+                gen.choices[0]?.message?.content?.trim() ||
+                `Key points about ${direct.topic}.`;
+              appendNoesisNote(direct.heading, noteText, direct.openTab);
+              return `Added a section about ${direct.topic} below your current note.`;
+            } catch (err) {
+              console.error(err);
+              return `Failed to generate the additional section about ${direct.topic}.`;
+            }
+          }
+          if (direct.asyncAction === "appendNoesisCode") {
+            if (!aiEngine) {
+              return `Local AI is not loaded yet. Click Load AI first to generate additional ${direct.langName} code for ${direct.topic}.`;
+            }
+            setState("thinking", "Appending Code");
+            try {
+              const gen = await aiEngine.chat.completions.create({
+                messages: [
+                  {
+                    role: "system",
+                    content:
+                      `You are a precise ${direct.langName} programmer. Output ONLY valid, clean ${direct.langName} code to append to the bottom of an existing file. No markdown backticks and no explanation.`,
+                  },
+                  {
+                    role: "user",
+                    content: `Write additional ${direct.langName} code to append for: ${direct.topic}`,
+                  },
+                ],
+                temperature: 0.25,
+                max_tokens: 360,
+              });
+              const cleanCode = extractCleanCode(
+                gen.choices[0]?.message?.content || "",
+              );
+              if (!cleanCode)
+                return `Failed to generate additional ${direct.langName} code for ${direct.topic}.`;
+
+              const res = appendNoesisCompileCode(cleanCode, {
+                name: direct.filename,
+                openTab: direct.openTab,
+                autoRun: direct.autoRun,
+              });
+              const targetLabel = direct.filename || res.name || "the active file";
+              return direct.autoRun
+                ? `Appended code to ${targetLabel} and running in NOESIS Compile.`
+                : `Appended code to ${targetLabel} in NOESIS Compile.`;
+            } catch (err) {
+              console.error(err);
+              return `Failed to generate additional ${direct.langName} code for ${direct.topic}.`;
+            }
+          }
+          if (direct.asyncAction === "generateNoesisNote") {
+            if (!aiEngine) {
+              upsertNoesisNote(
+                direct.noteId,
+                direct.title,
+                `Notes about ${direct.topic} (load Local AI to auto-generate).`,
+                false,
+              );
+              return `Local AI is still loading. Wait a moment and ask again to write about ${direct.topic}.`;
+            }
+            setState("thinking", "Writing Note");
+            try {
+              const gen = await aiEngine.chat.completions.create({
+                messages: [
+                  {
+                    role: "system",
+                    content:
+                      "You are a concise note writer. Write 4 to 6 clear, informative sentences about the user's topic. Output only the note body with no preamble or markdown.",
+                  },
+                  {
+                    role: "user",
+                    content: `Write a helpful note about ${direct.topic}.`,
+                  },
+                ],
+                temperature: 0.6,
+                max_tokens: 240,
+              });
+              const noteText =
+                gen.choices[0]?.message?.content?.trim() ||
+                `Key points about ${direct.topic}.`;
+              upsertNoesisNote(direct.noteId, direct.title, noteText, false);
+              return `Wrote a note about ${direct.topic} in NOESIS Notes.`;
+            } catch (err) {
+              console.error(err);
+              return `Failed to generate the note about ${direct.topic}.`;
+            }
+          }
+          if (direct.asyncAction === "generateNoesisCode") {
+            if (!aiEngine) {
+              upsertNoesisCompileFile(
+                direct.filename,
+                makeCodePlaceholder(
+                  `${direct.topic} — load Local AI first`,
+                  direct.ext,
+                ),
+                { openTab: false, autoRun: false },
+              );
+              return `Local AI is still loading. Wait a moment and ask again to write ${direct.langName} code for ${direct.topic}.`;
+            }
+
+            setState("thinking", "Coding");
+            try {
+              const gen = await aiEngine.chat.completions.create({
+                messages: [
+                  {
+                    role: "system",
+                    content:
+                      `You are a precise ${direct.langName} programmer. Output ONLY valid, complete, runnable ${direct.langName} source code with no markdown backticks and no explanation. ` +
+                      (direct.ext === "html"
+                        ? "Return a complete standalone HTML document with inline CSS/JS."
+                        : direct.ext === "java"
+                          ? "Use `public class Main` with a `main` method that prints clear output without waiting for stdin."
+                          : "Include sample values and print clear output to the console. Do not use interactive input prompts unless explicitly requested."),
+                  },
+                  {
+                    role: "user",
+                    content: `Write a clean ${direct.langName} program for: ${direct.topic}`,
+                  },
+                ],
+                temperature: 0.25,
+                max_tokens: 420,
+              });
+
+              const cleanCode = extractCleanCode(
+                gen.choices[0]?.message?.content || "",
+              );
+              if (!cleanCode)
+                return `Failed to generate ${direct.langName} code for ${direct.topic}.`;
+
+              upsertNoesisCompileFile(direct.filename, cleanCode, {
+                openTab: false,
+                autoRun: direct.autoRun,
+              });
+              return direct.autoRun
+                ? `Generated and running ${direct.filename} in NOESIS Compile.`
+                : `Generated ${direct.filename} in NOESIS Compile.`;
+            } catch (err) {
+              console.error(err);
+              return `Failed to generate ${direct.langName} code for ${direct.topic}.`;
+            }
+          }
+          if (direct.reply) return direct.reply;
+        }
+
+        // 2. Local WebLLM fallback for conversational parts
+        if (aiEngine) {
+          setState("thinking", "Processing");
+          const visualContext =
+            camActive && latestDetections.length
+              ? ` [Camera currently detects: ${latestDetections.map((d) => d.class).join(", ")}]`
+              : "";
+
+          chatHistory.push({ role: "user", content: clean + visualContext });
+          if (chatHistory.length > 11) chatHistory.splice(1, 2);
+
+          try {
+            const reply = await aiEngine.chat.completions.create({
+              messages: chatHistory,
+              temperature: 0.55,
+              max_tokens: 130,
+            });
+            let out =
+              reply.choices[0]?.message?.content?.trim() ||
+              "Directive acknowledged.";
+            let blockedNotice = "";
+
+            out = out.replace(/\[\[URL:([^\]]+)\]\]/g, (_, rawUrl) => {
+              const trimmed = rawUrl.trim();
+              if (
+                !/^https?:\/\/[a-z0-9.-]+\.[a-z]{2,}/i.test(trimmed) ||
+                /example\.(com|org|net)|real_https_url/i.test(trimmed)
+              ) {
+                return "";
+              }
+              const parsed = validateWebUrl(trimmed);
+              if (!parsed) return "";
+              const label = parsed.hostname.replace(/^www\./i, "") || "website";
+              showActionToast(`AI suggested link (${label})`, parsed.href, `Open ${label} ↗`);
+              blockedNotice = ` Click the button on screen to open ${label}.`;
+              return "";
+            });
+
+            out = out.replace(/\[\[SHORTCUT:([^\]]+)\]\]/g, (_, name) => {
+              runMacShortcut(name, "", "ai");
+              return "";
+            });
+
+            out = out
+              .replace(/\[\[APP:([^\]]+)\]\]/g, (_, app) => {
+                const key = app.toLowerCase().trim();
+                const url = Object.prototype.hasOwnProperty.call(MAC_APPS, key)
+                  ? MAC_APPS[key]
+                  : null;
+                if (url) {
+                  triggerScheme(url, key, {
+                    permissionKey: key === "whatsapp" ? "whatsapp" : "macApps",
+                    source: "ai",
+                  });
+                }
+                return "";
+              })
+              .trim();
+
+            const finalReply = (out + blockedNotice).trim() || "Done.";
+            chatHistory.push({ role: "assistant", content: finalReply });
+            return finalReply;
+          } catch (err) {
+            console.error(err);
+            setState("idle");
+            return "Neural inference fault detected.";
+          }
+        }
+
+        return "Local AI is still loading. Direct Mac commands are active.";
+      }
+
+      async function handlePrompt(text, sourceApp = null) {
+        const clean = text.trim();
+        if (!clean) return;
+        hideActionToast();
+        userLine.textContent = `"${clean}"`;
+
+        const commands = splitCompoundCommands(clean);
+        const replies = [];
+
+        let responseHandled = false;
+        try {
+          for (let i = 0; i < commands.length; i++) {
+            const res = await executeSingleCommand(commands[i], sourceApp);
+            if (res) replies.push(res);
+
+            // Small gap between multiple URL schemes / shortcuts so macOS doesn't drop one
+            if (i < commands.length - 1) {
+              await new Promise((r) => setTimeout(r, 320));
+            }
+          }
+
+          if (replies.length) {
+            const toastUrl = actionToast.classList.contains("visible")
+              ? currentToastUrl
+              : "";
+            speak(replies.join(" "), toastUrl);
+            responseHandled = true;
+          }
+        } finally {
+          if (!responseHandled && appState !== "speaking") {
+            setState("idle", wakeEnabled ? "Wake Armed" : undefined);
+          }
+        }
+      }
+
+      /* =========================================================================
+       7. HANDS-FREE "HEY NOESIS" WAKE WORD + VOICE RECOGNITION
+       ========================================================================= */
+      const SpeechRecognition =
+        window.SpeechRecognition || window.webkitSpeechRecognition;
+      const isSafari = /^((?!chrome|android).)*safari/i.test(
+        navigator.userAgent,
+      );
+      const wakeBtn = document.getElementById("wakeBtn");
+      const wakeLabel = document.getElementById("wakeLabel");
+
+      let recognition = null;
+      let isListening = false;
+      let wakeEnabled = false;
+      let awakeUntil = 0; // Timestamp when active command window closes
+      let restartTimer = null;
+      let micStream = null;
+      let lastHandledTranscript = "";
+
+      // Catch common speech-to-text spellings of "Noesis"
+      const WAKE_REGEX =
+        /\b(?:hey|hi|ok|okay|yo)?\s*(?:noesis|noises|nosis|noesys|no\s+isis|no\s+ces|axon)\b[,.:!?]?\s*/i;
+
+      async function initOptionalMicMeter() {
+        if (micAnalyser || isSafari) return;
+        try {
+          micStream = await navigator.mediaDevices.getUserMedia({
+            audio: true,
+          });
+          const ac = getAudioCtx();
+          if (!ac) {
+            stopOptionalMicMeter();
+            return;
+          }
+          const src = ac.createMediaStreamSource(micStream);
+          micAnalyser = ac.createAnalyser();
+          micAnalyser.fftSize = 64;
+          micBins = new Uint8Array(micAnalyser.frequencyBinCount);
+          src.connect(micAnalyser);
+        } catch {
+          // Fall back to synthetic energy pulse
+        }
+      }
+
+      function stopOptionalMicMeter() {
+        if (micStream) {
+          try {
+            micStream.getTracks().forEach((t) => t.stop());
+          } catch {}
+          micStream = null;
+        }
+        micAnalyser = null;
+        micBins = null;
+      }
+
+      function scheduleWakeRestart(delay = 350) {
+        clearTimeout(restartTimer);
+        if (!wakeEnabled || !recognition) return;
+        restartTimer = setTimeout(() => {
+          if (!wakeEnabled || isListening || appState === "speaking") return;
+          try {
+            recognition.start();
+          } catch {
+            // Retry shortly if browser is still releasing the mic
+            scheduleWakeRestart(600);
+          }
+        }, delay);
+      }
+
+      if (SpeechRecognition) {
+        recognition = new SpeechRecognition();
+        recognition.lang = "en-US";
+        recognition.interimResults = true;
+        recognition.continuous = true;
+
+        recognition.onstart = () => {
+          isListening = true;
+          lastHandledTranscript = "";
+          if (Date.now() < awakeUntil || !wakeEnabled) {
+            setState("listening", "Listening");
+          } else {
+            setState("idle", "Wake Armed");
+          }
+        };
+
+        recognition.onresult = (event) => {
+          // Ignore mic pickup while NOESIS AXON is speaking so it doesn't trigger itself
+          if (appState === "speaking") return;
+
+          let interim = "";
+          let finalText = "";
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const tr = event.results[i][0].transcript;
+            if (event.results[i].isFinal) finalText += tr;
+            else interim += tr;
+          }
+
+          const livePhrase = (finalText || interim).trim();
+          if (!livePhrase) return;
+
+          // Show live text only when awake or wake-word mode is off
+          if (!wakeEnabled || Date.now() < awakeUntil) {
+            userLine.textContent = livePhrase;
+          }
+
+          if (!finalText) return;
+          const cleanFinal = finalText.trim();
+          if (cleanFinal === lastHandledTranscript) return;
+          lastHandledTranscript = cleanFinal;
+
+          // MODE A: Manual click-to-speak (wake word is off)
+          if (!wakeEnabled) {
+            isListening = false;
+            try {
+              recognition.stop();
+            } catch {}
+            handlePrompt(cleanFinal);
+            return;
+          }
+
+          // MODE B: Already awake from a recent "Hey Noesis"
+          if (Date.now() < awakeUntil) {
+            awakeUntil = 0;
+            const stripped = cleanFinal.replace(WAKE_REGEX, "").trim();
+            handlePrompt(stripped || cleanFinal);
+            return;
+          }
+
+          // MODE C: Passive background listen waiting for "Hey Noesis"
+          const match = cleanFinal.match(WAKE_REGEX);
+          if (match) {
+            const afterWake = cleanFinal
+              .slice(match.index + match[0].length)
+              .trim();
+            if (afterWake.length >= 2) {
+              // One-shot command: "Hey Noesis, open YouTube"
+              playTelemetryTone(440, 720, 0.08, 0.05);
+              handlePrompt(afterWake);
+            } else {
+              // Just "Hey Noesis" -> open a 7-second listening window
+              awakeUntil = Date.now() + 7000;
+              userLine.textContent = "";
+              setState("listening", "Yes?");
+              playTelemetryTone(380, 680, 0.09, 0.06);
+            }
+          }
+        };
+
+        recognition.onend = () => {
+          isListening = false;
+          if (wakeEnabled) {
+            scheduleWakeRestart(300);
+          } else {
+            stopOptionalMicMeter();
+            if (appState === "listening") setState("idle");
+          }
+        };
+
+        recognition.onerror = (e) => {
+          isListening = false;
+          if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+            wakeEnabled = false;
+            wakeLabel.textContent = "Wake: Off";
+            stopOptionalMicMeter();
+            aiLine.textContent =
+              "Microphone blocked. Allow mic permission in browser settings.";
+            setState("idle");
+            return;
+          }
+          if (wakeEnabled) scheduleWakeRestart(500);
+          else {
+            stopOptionalMicMeter();
+            if (appState === "listening") setState("idle");
+          }
+        };
+      }
+
+      async function toggleWakeWord() {
+        getAudioCtx();
+        if (!recognition) {
+          speak(
+            "Speech recognition is not supported in this browser. Use Chrome or Safari.",
+          );
+          return;
+        }
+        wakeEnabled = !wakeEnabled;
+        wakeLabel.textContent = wakeEnabled ? "Wake: On" : "Wake: Off";
+        wakeBtn.style.borderColor = wakeEnabled ? "var(--listen)" : "";
+        wakeBtn.style.color = wakeEnabled ? "var(--listen)" : "";
+
+        if (wakeEnabled) {
+          await initOptionalMicMeter();
+          recognition.continuous = true;
+          playTelemetryTone(300, 620, 0.08, 0.05);
+          aiLine.textContent = 'Wake word active. Say "Hey Noesis" anytime.';
+          try {
+            recognition.start();
+          } catch {
+            scheduleWakeRestart(250);
+          }
+        } else {
+          clearTimeout(restartTimer);
+          awakeUntil = 0;
+          try {
+            recognition.stop();
+          } catch {}
+          stopOptionalMicMeter();
+          setState("idle");
+          aiLine.textContent = "Wake word paused.";
+        }
+      }
+
+      async function toggleVoice() {
+        getAudioCtx();
+        if (!recognition) {
+          speak(
+            "Voice recognition is not supported in this browser. Use Chrome or Safari, or type below.",
+          );
+          return;
+        }
+        window.speechSynthesis?.cancel();
+        stopMetallicResonator();
+
+        // If wake word is already running, clicking the orb simply triggers the command window immediately
+        if (wakeEnabled) {
+          awakeUntil = Date.now() + 8000;
+          setState("listening", "Listening");
+          playTelemetryTone(400, 650, 0.07, 0.05);
+          if (!isListening) scheduleWakeRestart(100);
+          return;
+        }
+
+        if (isListening) {
+          try {
+            recognition.stop();
+          } catch {}
+          isListening = false;
+          stopOptionalMicMeter();
+          setState("idle");
+          return;
+        }
+
+        recognition.continuous = false;
+        await initOptionalMicMeter();
+        try {
+          recognition.start();
+        } catch {
+          isListening = false;
+          setState("idle");
+        }
+      }
+
+      wakeBtn.addEventListener("click", toggleWakeWord);
+      micBtn.addEventListener("click", toggleVoice);
+      canvas.addEventListener("click", () => {
+        if (!camActive) toggleVoice();
+      });
+
+      promptForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        getAudioCtx();
+        const val = promptInput.value;
+        promptInput.value = "";
+        handlePrompt(val);
+      });
+
+      // Boot sequence — opt-in WebGPU AI (handles already-loaded module timing safely)
+      holdIntroText(true);
+
+      function bootAxonOnReady() {
+        if (pageReady) return;
+        pageReady = true;
+        aiBootDone = true;
+        loadAiLabel.textContent = "Load AI";
+        setState("idle", "Standby");
+        aiLine.textContent =
+          "Direct Mac commands & camera ready. Click Load AI to initialize local WebGPU LLM.";
+        maybeReleaseIntro();
+        if (!permissionsState.onboarded) {
+          setTimeout(openPermsModal, MIN_HOLD_MS + 700);
+        }
+      }
+
+      if (document.readyState === "complete") {
+        bootAxonOnReady();
+      } else {
+        window.addEventListener("load", bootAxonOnReady, { once: true });
+      }
+      })();
+    </script>
+  </body>
+</html>

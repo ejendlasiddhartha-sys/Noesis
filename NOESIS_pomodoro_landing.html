@@ -1,938 +1,1077 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en" data-theme="premium">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NOESIS pomo</title>
-  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
-
-  <style>
-    :root {
-      --bg: #0c0b0d;
-      --bg-grad: radial-gradient(ellipse 74% 62% at 52% 46%, #1b1714 0%, #121012 52%, #0c0b0d 88%);
-      --surface: rgba(20, 19, 23, 0.72);
-      --gold: #b69b72;
-      --gold-bright: #d4bc94;
-      --gold-dim: rgba(182, 155, 114, 0.22);
-      --soft-chalk: #ece7df;
-      --muted-sand: #9a9082;
-      --text-muted: rgba(154, 144, 130, 0.62);
-      --border-subtle: rgba(182, 155, 114, 0.14);
-      --border-strong: rgba(182, 155, 114, 0.30);
-      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
-      --font-mono: 'JetBrains Mono', "SF Mono", ui-monospace, monospace;
-      --ease-silk: cubic-bezier(0.22, 1, 0.36, 1);
-      --exit-transition-duration: 0.85s;
-    }
-
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html, body {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background-color: var(--bg);
-      background-image: var(--bg-grad);
-      color: var(--soft-chalk);
-      font-family: var(--font-sans);
-      -webkit-font-smoothing: antialiased;
-    }
-
-    /* Blacking-in / Blacking-out veil for entering and exiting the website */
-    .entry-veil {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      pointer-events: none;
-      opacity: 1;
-      background: #000000;
-      transition: opacity 0.95s var(--ease-silk), visibility 0.95s var(--ease-silk);
-    }
-
-    body.entered .entry-veil,
-    body.instant-entry .entry-veil {
-      opacity: 0;
-      visibility: hidden;
-    }
-
-    body.transitioning .entry-veil {
-      opacity: 1;
-      visibility: visible;
-      pointer-events: all;
-      transition: opacity var(--exit-transition-duration) var(--ease-silk),
-                  visibility var(--exit-transition-duration) var(--ease-silk);
-    }
-
-    /* Warm center glow */
-    .ambient-glow {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      opacity: 1;
-      background:
-        radial-gradient(ellipse 70% 60% at 54% 48%, rgba(182, 155, 114, 0.14), transparent 68%),
-        radial-gradient(circle at 66% 48%, rgba(212, 188, 148, 0.095), transparent 56%),
-        radial-gradient(circle at 24% 52%, rgba(182, 155, 114, 0.04), transparent 50%);
-      animation: glowEnterFade 2.6s var(--ease-silk) forwards;
-      transition: opacity 1.15s var(--ease-silk);
-    }
-
-    /* Subtle dotted drafting backdrop */
-    .bg-detail {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      background-image:
-        radial-gradient(circle, rgba(182, 155, 114, 0.16) 1.1px, transparent 1.1px),
-        radial-gradient(circle, rgba(212, 188, 148, 0.085) 0.9px, transparent 0.9px);
-      background-size: 100px 100px, 20px 20px;
-      background-position: 0 0, 0 0;
-      -webkit-mask-image: radial-gradient(ellipse 78% 72% at 56% 50%, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.42) 64%, transparent 96%);
-      mask-image: radial-gradient(ellipse 78% 72% at 56% 50%, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.42) 64%, transparent 96%);
-      transition: opacity 1.15s var(--ease-silk);
-    }
-
-
-    @keyframes glowEnterFade {
-      0% { opacity: 1; transform: scale(1.04); }
-      100% { opacity: 0.52; transform: scale(1); }
-    }
-
-    body.transitioning .ambient-glow,
-    body.transitioning .bg-detail,
-    body.transitioning {
-      animation: none;
-      opacity: 0;
-      transition-duration: var(--exit-transition-duration);
-    }
-
-    .app-shell {
-      position: relative;
-      z-index: 2;
-      width: 100vw;
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      opacity: 0;
-      transform: scale(1.015);
-      transform-origin: center center;
-      transition: opacity 0.95s var(--ease-silk),
-                  transform 0.95s var(--ease-silk);
-    }
-
-    body.entered .app-shell,
-    body.instant-entry .app-shell {
-      opacity: 1;
-      transform: scale(1);
-    }
-
-    body.instant-entry .app-shell {
-      transition: none;
-    }
-
-    /* Top Navigation Bar */
-    .top-nav {
-      height: 76px;
-      padding: 0 44px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid var(--border-subtle);
-      background: rgba(12, 11, 13, 0.45);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      flex-shrink: 0;
-      transition: opacity 0.55s var(--ease-silk), transform 0.55s var(--ease-silk);
-    }
-
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 20px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      color: var(--soft-chalk);
-    }
-
-    .brand-word {
-      display: inline-flex;
-      align-items: baseline;
-      gap: 5px;
-    }
-
-    .brand .accent-word {
-      color: var(--gold);
-      font-weight: 700;
-    }
-
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 30px;
-    }
-
-    .nav-link {
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--muted-sand);
-      text-decoration: none;
-      transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .nav-link:hover {
-      color: var(--soft-chalk);
-    }
-
-    .nav-link.console {
-      padding: 7px 15px;
-      border-radius: 7px;
-      border: 1px solid var(--border-strong);
-      background: rgba(182, 155, 114, 0.06);
-      color: var(--soft-chalk);
-    }
-
-    .nav-link.console:hover {
-      border-color: var(--gold);
-      background: rgba(182, 155, 114, 0.12);
-      box-shadow: 0 0 10px rgba(182, 155, 114, 0.08);
-    }
-
-    /* Main Split Content */
-    .main-content {
-      flex: 1;
-      min-height: 0;
-      display: grid;
-      grid-template-columns: 1fr 1.12fr;
-      position: relative;
-    }
-
-    /* Left Hero Column */
-    .hero-section {
-      padding: 48px 48px 44px 64px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: flex-start;
-      position: relative;
-      z-index: 3;
-      transition: opacity 0.55s var(--ease-silk), transform 0.55s var(--ease-silk);
-    }
-
-    .hero-inner {
-      width: 100%;
-      max-width: 480px;
-      margin: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-    }
-
-    /* Subtle monospace status eyebrow pill */
-    .hero-eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      height: 26px;
-      padding: 0 12px;
-      margin-bottom: 24px;
-      border-radius: 999px;
-      border: 1px solid var(--gold-dim);
-      background: rgba(20, 19, 23, 0.62);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      font-family: var(--font-mono);
-      font-size: 10px;
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--gold-bright);
-    }
-
-    .eyebrow-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--gold-bright);
-      box-shadow: 0 0 8px rgba(212, 188, 148, 0.75);
-      animation: eyebrowPulse 2.4s ease-in-out infinite;
-    }
-
-    @keyframes eyebrowPulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.86); }
-    }
-
-    .hero-title {
-      font-size: clamp(32px, 3.5vw, 48px);
-      font-weight: 800;
-      line-height: 1.1;
-      letter-spacing: -0.025em;
-      text-transform: uppercase;
-      color: var(--soft-chalk);
-      margin-bottom: 20px;
-    }
-
-    .hero-title .title-sub {
-      display: block;
-      margin-top: 4px;
-      font-size: 40px;
-    }
-
-    .hero-description {
-      font-size: 15px;
-      line-height: 1.7;
-      color: var(--muted-sand);
-      max-width: 420px;
-      margin-bottom: 34px;
-    }
-
-    .hero-cta-row {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 16px;
-    }
-
-    .btn-start {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      gap: 11px;
-      padding: 14px 26px;
-      border-radius: 8px;
-      border: 1px solid rgba(182, 155, 114, 0.48);
-      background: linear-gradient(135deg, rgba(182, 155, 114, 0.16) 0%, rgba(182, 155, 114, 0.05) 100%);
-      color: var(--soft-chalk);
-      font-family: var(--font-sans);
-      font-size: 14px;
-      font-weight: 600;
-      letter-spacing: 0.01em;
-      text-decoration: none;
-      cursor: pointer;
-      box-shadow: 0 0 18px rgba(182, 155, 114, 0.08), inset 0 1px 0 rgba(236, 231, 223, 0.09);
-      transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, transform 0.22s var(--ease-silk);
-    }
-
-    .btn-start:hover {
-      border-color: var(--gold-bright);
-      background: linear-gradient(135deg, rgba(182, 155, 114, 0.26) 0%, rgba(182, 155, 114, 0.09) 100%);
-      box-shadow: 0 0 26px rgba(182, 155, 114, 0.20), inset 0 1px 0 rgba(236, 231, 223, 0.14);
-      transform: translateY(-1.5px);
-    }
-
-    .btn-start:active {
-      transform: translateY(0.5px);
-    }
-
-    .btn-arrow {
-      color: var(--gold-bright);
-      transition: transform 0.22s ease;
-    }
-
-    .btn-start:hover .btn-arrow {
-      transform: translateX(3px);
-    }
-
-    .cta-hint {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      font-family: var(--font-mono);
-      font-size: 10.5px;
-      color: var(--text-muted);
-      letter-spacing: 0.03em;
-    }
-
-    .cta-hint kbd {
-      padding: 3px 7px;
-      border-radius: 5px;
-      border: 1px solid var(--gold-dim);
-      background: rgba(20, 19, 23, 0.72);
-      color: var(--muted-sand);
-      font-family: var(--font-mono);
-      font-size: 9.5px;
-      font-weight: 600;
-      line-height: 1;
-    }
-
-    /* Minimal 3-item horizontal feature strip */
-    .feature-strip {
-      width: 100%;
-      max-width: 440px;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      padding-top: 22px;
-      border-top: 1px solid var(--border-subtle);
-    }
-
-    .feature-item {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      padding: 0 16px;
-    }
-
-    .feature-item:first-child {
-      padding-left: 0;
-    }
-
-    .feature-item:last-child {
-      padding-right: 0;
-    }
-
-    .feature-item + .feature-item {
-      border-left: 1px solid var(--gold-dim);
-    }
-
-    .feature-value {
-      font-family: var(--font-mono);
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.02em;
-      color: var(--soft-chalk);
-    }
-
-    .feature-label {
-      font-size: 11px;
-      color: var(--text-muted);
-    }
-
-    .platform-tag {
-      margin-top: 28px;
-      font-family: var(--font-mono);
-      font-size: 10.5px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-    }
-
-    /* Right Interactive Preview Stage */
-    .pomo-section {
-      position: relative;
-      border-left: 1px solid var(--border-subtle);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 40px;
-      transition: border-color 0.5s ease;
-    }
-
-    /* Sleek Website Preview Box */
-    .preview-box {
-      position: relative;
-      width: 100%;
-      max-width: 580px;
-      aspect-ratio: 16 / 10;
-      border-radius: 16px;
-      border: 1px solid rgba(182, 155, 114, 0.28);
-      background: radial-gradient(circle at 50% 42%, #18151c 0%, #0b0a0c 82%);
-      box-shadow:
-        0 26px 64px rgba(0, 0, 0, 0.58),
-        0 0 0 1px rgba(255, 255, 255, 0.03) inset,
-        0 0 36px rgba(182, 155, 114, 0.08);
-      overflow: hidden;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      transform: scale(1);
-      transition:
-        transform 0.45s var(--ease-silk),
-        border-color 0.35s ease,
-        box-shadow 0.45s var(--ease-silk);
-      user-select: none;
-      z-index: 5;
-    }
-
-    .preview-box:hover {
-      transform: scale(1.018);
-      border-color: rgba(212, 188, 148, 0.62);
-      box-shadow:
-        0 32px 76px rgba(0, 0, 0, 0.68),
-        0 0 0 1px rgba(212, 188, 148, 0.14) inset,
-        0 0 48px rgba(182, 155, 114, 0.22);
-    }
-
-    /* Faint window chrome dots */
-    .preview-chrome {
-      position: absolute;
-      top: 14px;
-      left: 16px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      z-index: 4;
-      opacity: 0.6;
-      transition: opacity 0.35s ease;
-    }
-
-    .preview-chrome span {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: rgba(182, 155, 114, 0.34);
-      border: 1px solid rgba(212, 188, 148, 0.22);
-    }
-
-    /* Floating hover badge */
-    .preview-badge {
-      position: absolute;
-      top: 14px;
-      right: 16px;
-      z-index: 4;
-      padding: 5px 11px;
-      border-radius: 999px;
-      border: 1px solid rgba(212, 188, 148, 0.38);
-      background: rgba(18, 16, 20, 0.78);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      font-family: var(--font-mono);
-      font-size: 9.5px;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      color: var(--gold-bright);
-      opacity: 0;
-      transform: translateY(-4px);
-      transition: opacity 0.32s var(--ease-silk), transform 0.32s var(--ease-silk);
-      pointer-events: none;
-    }
-
-    .preview-box:hover .preview-badge {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    /* Miniature replica of NOESIS pomo inside the preview box */
-    .pomo-replica {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 24px 20px;
-      transform-origin: center center;
-      transition: transform 0.85s var(--ease-silk);
-    }
-
-    .rep-tabs {
-      display: inline-grid;
-      grid-template-columns: repeat(3, 1fr);
-      padding: 3px;
-      border-radius: 999px;
-      border: 1px solid rgba(182, 155, 114, 0.18);
-      background: rgba(0, 0, 0, 0.34);
-      margin-bottom: 24px;
-      gap: 2px;
-    }
-
-    .rep-tab {
-      padding: 5px 13px;
-      border-radius: 999px;
-      font-size: 9px;
-      font-weight: 500;
-      color: var(--muted-sand);
-      text-align: center;
-      white-space: nowrap;
-    }
-
-    .rep-tab.active {
-      background: linear-gradient(135deg, #c8ad82 0%, #b69b72 100%);
-      color: #12100d;
-      font-weight: 700;
-    }
-
-    .rep-mode-label {
-      font-family: var(--font-mono);
-      font-size: 7.5px;
-      letter-spacing: 0.24em;
-      color: rgba(154, 144, 130, 0.78);
-      margin-bottom: 8px;
-      text-transform: uppercase;
-    }
-
-    .rep-time {
-      font-family: var(--font-sans);
-      font-size: clamp(46px, 5.4vw, 68px);
-      font-weight: 300;
-      line-height: 0.96;
-      letter-spacing: -0.075em;
-      color: var(--soft-chalk);
-      font-variant-numeric: tabular-nums;
-      margin-bottom: 9px;
-    }
-
-    .rep-sessions {
-      font-size: 8.5px;
-      color: var(--muted-sand);
-      margin-bottom: 18px;
-    }
-
-    .rep-sessions strong {
-      color: var(--gold);
-      font-weight: 700;
-    }
-
-    .rep-progress-row {
-      width: 52%;
-      max-width: 240px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 20px;
-    }
-
-    .rep-progress-track {
-      flex: 1;
-      height: 3px;
-      border-radius: 999px;
-      background: rgba(182, 155, 114, 0.18);
-      overflow: hidden;
-    }
-
-    .rep-progress-pct {
-      font-family: var(--font-mono);
-      font-size: 7.5px;
-      color: var(--muted-sand);
-    }
-
-    .rep-actions {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 13px;
-    }
-
-    .rep-icon-btn {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      border: 1px solid rgba(182, 155, 114, 0.24);
-      background: rgba(182, 155, 114, 0.06);
-      color: var(--muted-sand);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .rep-icon-btn svg {
-      width: 11px;
-      height: 11px;
-    }
-
-    .rep-start-btn {
-      height: 31px;
-      padding: 0 20px;
-      border-radius: 999px;
-      border: 1px solid #c8ad82;
-      background: linear-gradient(135deg, #c8ad82 0%, #b69b72 100%);
-      color: #12100d;
-      font-size: 9px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .rep-start-btn svg {
-      width: 9px;
-      height: 9px;
-      fill: currentColor;
-    }
-
-    .rep-caption {
-      font-size: 8.5px;
-      color: rgba(154, 144, 130, 0.85);
-    }
-
-    .rep-footer-note {
-      position: absolute;
-      right: 16px;
-      bottom: 12px;
-      font-family: var(--font-mono);
-      font-size: 6.5px;
-      letter-spacing: 0.12em;
-      color: rgba(154, 144, 130, 0.62);
-      text-transform: uppercase;
-    }
-
-    /* Cloned expanding preview box used for the shared-element transition */
-    .preview-box.is-expanding {
-      position: fixed !important;
-      margin: 0 !important;
-      max-width: none !important;
-      aspect-ratio: auto !important;
-      z-index: 10000;
-      cursor: default;
-      pointer-events: none;
-      transition:
-        top 0.85s var(--ease-silk),
-        left 0.85s var(--ease-silk),
-        width 0.85s var(--ease-silk),
-        height 0.85s var(--ease-silk),
-        border-radius 0.85s var(--ease-silk),
-        border-color 0.6s ease,
-        box-shadow 0.85s var(--ease-silk),
-        transform 0.85s var(--ease-silk) !important;
-    }
-
-    .preview-box.is-expanding .preview-chrome,
-    .preview-box.is-expanding .preview-badge {
-      opacity: 0 !important;
-    }
-
-    .preview-box.is-expanded .pomo-replica {
-      transform: scale(1.48);
-    }
-
-    /* Transition Out State */
-    body.transitioning .top-nav {
-      opacity: 0;
-      transform: translateY(-18px);
-      pointer-events: none;
-    }
-
-    body.transitioning .hero-section {
-      opacity: 0;
-      transform: translateX(-28px);
-      pointer-events: none;
-    }
-
-    body.transitioning .pomo-section {
-      border-left-color: transparent;
-    }
-
-    @media (max-width: 900px) {
-      .top-nav {
-        padding: 0 22px;
-        height: 64px;
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NOESIS pomo</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root {
+        --bg: #0c0b0d;
+        --bg-grad: radial-gradient(
+          ellipse 74% 62% at 52% 46%,
+          #1b1714 0%,
+          #121012 52%,
+          #0c0b0d 88%
+        );
+        --surface: rgba(20, 19, 23, 0.72);
+        --gold: #b69b72;
+        --gold-bright: #d4bc94;
+        --gold-dim: rgba(182, 155, 114, 0.22);
+        --soft-chalk: #ece7df;
+        --muted-sand: #9a9082;
+        --text-muted: rgba(154, 144, 130, 0.62);
+        --border-subtle: rgba(182, 155, 114, 0.14);
+        --border-strong: rgba(182, 155, 114, 0.3);
+        --font-sans:
+          "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display",
+          sans-serif;
+        --font-mono: "JetBrains Mono", "SF Mono", ui-monospace, monospace;
+        --ease-silk: cubic-bezier(0.22, 1, 0.36, 1);
+        --exit-transition-duration: 0.85s;
       }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background-color: var(--bg);
+        background-image: var(--bg-grad);
+        color: var(--soft-chalk);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* Blacking-in / Blacking-out veil for entering and exiting the website */
+      .entry-veil {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        pointer-events: none;
+        opacity: 1;
+        background: #000000;
+        transition:
+          opacity 0.95s var(--ease-silk),
+          visibility 0.95s var(--ease-silk);
+      }
+
+      body.entered .entry-veil,
+      body.instant-entry .entry-veil {
+        opacity: 0;
+        visibility: hidden;
+      }
+
+      body.transitioning .entry-veil {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: all;
+        transition:
+          opacity var(--exit-transition-duration) var(--ease-silk),
+          visibility var(--exit-transition-duration) var(--ease-silk);
+      }
+
+      /* Warm center glow */
+      .ambient-glow {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        opacity: 1;
+        background:
+          radial-gradient(
+            ellipse 70% 60% at 54% 48%,
+            rgba(182, 155, 114, 0.14),
+            transparent 68%
+          ),
+          radial-gradient(
+            circle at 66% 48%,
+            rgba(212, 188, 148, 0.095),
+            transparent 56%
+          ),
+          radial-gradient(
+            circle at 24% 52%,
+            rgba(182, 155, 114, 0.04),
+            transparent 50%
+          );
+        animation: glowEnterFade 2.6s var(--ease-silk) forwards;
+        transition: opacity 1.15s var(--ease-silk);
+      }
+
+      /* Subtle dotted drafting backdrop */
+      .bg-detail {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        background-image:
+          radial-gradient(
+            circle,
+            rgba(182, 155, 114, 0.16) 1.1px,
+            transparent 1.1px
+          ),
+          radial-gradient(
+            circle,
+            rgba(212, 188, 148, 0.085) 0.9px,
+            transparent 0.9px
+          );
+        background-size:
+          100px 100px,
+          20px 20px;
+        background-position:
+          0 0,
+          0 0;
+        -webkit-mask-image: radial-gradient(
+          ellipse 78% 72% at 56% 50%,
+          rgba(0, 0, 0, 0.85) 0%,
+          rgba(0, 0, 0, 0.42) 64%,
+          transparent 96%
+        );
+        mask-image: radial-gradient(
+          ellipse 78% 72% at 56% 50%,
+          rgba(0, 0, 0, 0.85) 0%,
+          rgba(0, 0, 0, 0.42) 64%,
+          transparent 96%
+        );
+        transition: opacity 1.15s var(--ease-silk);
+      }
+
+      @keyframes glowEnterFade {
+        0% {
+          opacity: 1;
+          transform: scale(1.04);
+        }
+        100% {
+          opacity: 0.52;
+          transform: scale(1);
+        }
+      }
+
+      body.transitioning .ambient-glow,
+      body.transitioning .bg-detail,
+      body.transitioning {
+        animation: none;
+        opacity: 0;
+        transition-duration: var(--exit-transition-duration);
+      }
+
+      .app-shell {
+        position: relative;
+        z-index: 2;
+        width: 100vw;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        opacity: 0;
+        transform: scale(1.015);
+        transform-origin: center center;
+        transition:
+          opacity 0.95s var(--ease-silk),
+          transform 0.95s var(--ease-silk);
+      }
+
+      body.entered .app-shell,
+      body.instant-entry .app-shell {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      body.instant-entry .app-shell {
+        transition: none;
+      }
+
+      /* Top Navigation Bar */
+      .top-nav {
+        height: 76px;
+        padding: 0 44px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--border-subtle);
+        background: rgba(12, 11, 13, 0.45);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        flex-shrink: 0;
+        transition:
+          opacity 0.55s var(--ease-silk),
+          transform 0.55s var(--ease-silk);
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 20px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: var(--soft-chalk);
+      }
+
+      .brand-word {
+        display: inline-flex;
+        align-items: baseline;
+        gap: 5px;
+      }
+
+      .brand .accent-word {
+        color: var(--gold);
+        font-weight: 700;
+      }
+
       .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 30px;
+      }
+
+      .nav-link {
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--muted-sand);
+        text-decoration: none;
+        transition:
+          color 0.2s ease,
+          border-color 0.2s ease,
+          background-color 0.2s ease,
+          box-shadow 0.2s ease;
+      }
+
+      .nav-link:hover {
+        color: var(--soft-chalk);
+      }
+
+      .nav-link.console {
+        padding: 7px 15px;
+        border-radius: 7px;
+        border: 1px solid var(--border-strong);
+        background: rgba(182, 155, 114, 0.06);
+        color: var(--soft-chalk);
+      }
+
+      .nav-link.console:hover {
+        border-color: var(--gold);
+        background: rgba(182, 155, 114, 0.12);
+        box-shadow: 0 0 10px rgba(182, 155, 114, 0.08);
+      }
+
+      /* Main Split Content */
+      .main-content {
+        flex: 1;
+        min-height: 0;
+        display: grid;
+        grid-template-columns: 1fr 1.12fr;
+        position: relative;
+      }
+
+      /* Left Hero Column */
+      .hero-section {
+        padding: 48px 48px 44px 64px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: flex-start;
+        position: relative;
+        z-index: 3;
+        transition:
+          opacity 0.55s var(--ease-silk),
+          transform 0.55s var(--ease-silk);
+      }
+
+      .hero-inner {
+        width: 100%;
+        max-width: 480px;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      /* Subtle monospace status eyebrow pill */
+      .hero-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 26px;
+        padding: 0 12px;
+        margin-bottom: 24px;
+        border-radius: 999px;
+        border: 1px solid var(--gold-dim);
+        background: rgba(20, 19, 23, 0.62);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        font-family: var(--font-mono);
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--gold-bright);
+      }
+
+      .eyebrow-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--gold-bright);
+        box-shadow: 0 0 8px rgba(212, 188, 148, 0.75);
+        animation: eyebrowPulse 2.4s ease-in-out infinite;
+      }
+
+      @keyframes eyebrowPulse {
+        0%,
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 0.45;
+          transform: scale(0.86);
+        }
+      }
+
+      .hero-title {
+        font-size: clamp(32px, 3.5vw, 48px);
+        font-weight: 800;
+        line-height: 1.1;
+        letter-spacing: -0.025em;
+        text-transform: uppercase;
+        color: var(--soft-chalk);
+        margin-bottom: 20px;
+      }
+
+      .hero-title .title-sub {
+        display: block;
+        margin-top: 4px;
+        font-size: 40px;
+      }
+
+      .hero-description {
+        font-size: 15px;
+        line-height: 1.7;
+        color: var(--muted-sand);
+        max-width: 420px;
+        margin-bottom: 34px;
+      }
+
+      .hero-cta-row {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
         gap: 16px;
       }
-      .nav-link:not(.console) {
-        display: none;
+
+      .btn-start {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 11px;
+        padding: 14px 26px;
+        border-radius: 8px;
+        border: 1px solid rgba(182, 155, 114, 0.48);
+        background: linear-gradient(
+          135deg,
+          rgba(182, 155, 114, 0.16) 0%,
+          rgba(182, 155, 114, 0.05) 100%
+        );
+        color: var(--soft-chalk);
+        font-family: var(--font-sans);
+        font-size: 14px;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+        text-decoration: none;
+        cursor: pointer;
+        box-shadow:
+          0 0 18px rgba(182, 155, 114, 0.08),
+          inset 0 1px 0 rgba(236, 231, 223, 0.09);
+        transition:
+          background 0.25s ease,
+          border-color 0.25s ease,
+          box-shadow 0.25s ease,
+          transform 0.22s var(--ease-silk);
       }
-      .main-content {
-        grid-template-columns: 1fr;
-        grid-template-rows: auto 1fr;
+
+      .btn-start:hover {
+        border-color: var(--gold-bright);
+        background: linear-gradient(
+          135deg,
+          rgba(182, 155, 114, 0.26) 0%,
+          rgba(182, 155, 114, 0.09) 100%
+        );
+        box-shadow:
+          0 0 26px rgba(182, 155, 114, 0.2),
+          inset 0 1px 0 rgba(236, 231, 223, 0.14);
+        transform: translateY(-1.5px);
       }
-      .hero-section {
-        padding: 32px 24px 20px;
+
+      .btn-start:active {
+        transform: translateY(0.5px);
       }
-      .hero-inner {
-        max-width: 100%;
+
+      .btn-arrow {
+        color: var(--gold-bright);
+        transition: transform 0.22s ease;
       }
-      .hero-eyebrow {
-        margin-bottom: 16px;
+
+      .btn-start:hover .btn-arrow {
+        transform: translateX(3px);
       }
-      .hero-description {
-        margin-bottom: 24px;
+
+      .cta-hint {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        color: var(--text-muted);
+        letter-spacing: 0.03em;
       }
+
+      .cta-hint kbd {
+        padding: 3px 7px;
+        border-radius: 5px;
+        border: 1px solid var(--gold-dim);
+        background: rgba(20, 19, 23, 0.72);
+        color: var(--muted-sand);
+        font-family: var(--font-mono);
+        font-size: 9.5px;
+        font-weight: 600;
+        line-height: 1;
+      }
+
+      /* Minimal 3-item horizontal feature strip */
       .feature-strip {
-        max-width: 100%;
-        padding-top: 16px;
-      }
-      .platform-tag {
-        margin-top: 18px;
-      }
-      .pomo-section {
-        border-left: none;
-        border-top: 1px solid var(--border-subtle);
-        padding: 24px;
-      }
-      .preview-box {
+        width: 100%;
         max-width: 440px;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        padding-top: 22px;
+        border-top: 1px solid var(--border-subtle);
       }
-    }
-  </style>
-</head>
-<body>
 
-  <div class="entry-veil" id="entryVeil" aria-hidden="true"></div>
-  <div class="ambient-glow"></div>
-  <div class="bg-detail"></div>
+      .feature-item {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 0 16px;
+      }
 
-  <div class="app-shell">
-    <header class="top-nav">
-      <div class="brand">
-        <div class="brand-word">
-          <span>NOESIS</span><span class="accent-word">pomo</span>
-        </div>
-      </div>
-      <nav class="nav-links">
-        <a href="NOESIS_pomodoro.html" class="nav-link launch-trigger">Timer</a>
-        <a href="NOESIS_pomodoro.html" class="nav-link launch-trigger">Tasks</a>
-        <a href="NOESIS_pomodoro.html" class="nav-link launch-trigger">Themes</a>
-        <a href="NOESIS_pomodoro.html" class="nav-link launch-trigger">Workspace</a>
-        <a href="NOESIS_pomodoro.html" class="nav-link console launch-trigger">Launch Studio</a>
-      </nav>
-    </header>
+      .feature-item:first-child {
+        padding-left: 0;
+      }
 
-    <main class="main-content">
-      <section class="hero-section">
-        <div class="hero-inner">
-          <h1 class="hero-title">
-            Focus
-            <span class="title-sub">Just What You Need.</span>
-          </h1>
-          <p class="hero-description">
-            A curated Pomodoro focus studio with liquid glass themes, adaptive typography, task management, and zero-distraction rhythm.
-          </p>
-          <div class="hero-cta-row">
-            <a href="NOESIS_pomodoro.html" class="btn-start launch-trigger" id="startBtn">
-              <span>Initialize Timer</span>
-              <span class="btn-arrow">&rarr;</span>
-            </a>
-          </div>
-        </div>
-        <div class="platform-tag">
-          NOESIS. Focus Timer &amp; Task Studio
-        </div>
-      </section>
+      .feature-item:last-child {
+        padding-right: 0;
+      }
 
-      <section class="pomo-section" id="pomoSection">
-        <div class="preview-box" id="previewBox" role="button" tabindex="0" aria-label="Enter NOESIS pomo">
-          <div class="preview-chrome" aria-hidden="true">
-            <span></span><span></span><span></span>
-          </div>
-          <div class="preview-badge" aria-hidden="true">Click to enter NOESIS pomo &#x2197;</div>
+      .feature-item + .feature-item {
+        border-left: 1px solid var(--gold-dim);
+      }
 
-          <div class="pomo-replica">
-            <div class="rep-tabs">
-              <div class="rep-tab active">Focus</div>
-              <div class="rep-tab">Short break</div>
-              <div class="rep-tab">Long break</div>
-            </div>
-            <div class="rep-mode-label">FOCUS SESSION</div>
-            <div class="rep-time">25:00</div>
-            <div class="rep-sessions"><strong>0</strong> sessions completed</div>
-            <div class="rep-progress-row">
-              <div class="rep-progress-track"></div>
-              <span class="rep-progress-pct">0%</span>
-            </div>
-            <div class="rep-actions">
-              <div class="rep-icon-btn" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8"/><path d="M3 3v5h5"/></svg>
-              </div>
-              <div class="rep-start-btn" aria-hidden="true">
-                <svg viewBox="0 0 20 20"><path d="M6 3.9c0-.7.8-1.1 1.4-.7l9 5.7a1.3 1.3 0 0 1 0 2.2l-9 5.7c-.6.4-1.4 0-1.4-.7V3.9Z"/></svg>
-                <span>Start focus</span>
-              </div>
-              <div class="rep-icon-btn" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 10 7-10 7V5Z"/><path d="M19 5v14"/></svg>
-              </div>
-            </div>
-            <div class="rep-caption">Find your rhythm. You&rsquo;ve got this.</div>
-            <div class="rep-footer-note">NEXT LONG BREAK IN 4 SESSIONS</div>
-          </div>
-        </div>
-      </section>
-    </main>
-  </div>
+      .feature-value {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        color: var(--soft-chalk);
+      }
 
-  <script>
-    (() => {
-      'use strict';
+      .feature-label {
+        font-size: 11px;
+        color: var(--text-muted);
+      }
 
-      const navEntry = performance.getEntriesByType?.('navigation')?.[0];
-      const isBackForward = navEntry?.type === 'back_forward';
+      .platform-tag {
+        margin-top: 28px;
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+      }
 
-      function triggerEntryFade() {
-        if (isBackForward) {
-          document.body.classList.add('instant-entry');
-          return;
+      /* Right Interactive Preview Stage */
+      .pomo-section {
+        position: relative;
+        border-left: 1px solid var(--border-subtle);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 40px;
+        transition: border-color 0.5s ease;
+      }
+
+      /* Sleek Website Preview Box */
+      .preview-box {
+        position: relative;
+        width: 100%;
+        max-width: 580px;
+        aspect-ratio: 16 / 10;
+        border-radius: 16px;
+        border: 1px solid rgba(182, 155, 114, 0.28);
+        background: radial-gradient(circle at 50% 42%, #18151c 0%, #0b0a0c 82%);
+        box-shadow:
+          0 26px 64px rgba(0, 0, 0, 0.58),
+          0 0 0 1px rgba(255, 255, 255, 0.03) inset,
+          0 0 36px rgba(182, 155, 114, 0.08);
+        overflow: hidden;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        transform: scale(1);
+        transition:
+          transform 0.45s var(--ease-silk),
+          border-color 0.35s ease,
+          box-shadow 0.45s var(--ease-silk);
+        user-select: none;
+        z-index: 5;
+      }
+
+      .preview-box:hover {
+        transform: scale(1.018);
+        border-color: rgba(212, 188, 148, 0.62);
+        box-shadow:
+          0 32px 76px rgba(0, 0, 0, 0.68),
+          0 0 0 1px rgba(212, 188, 148, 0.14) inset,
+          0 0 48px rgba(182, 155, 114, 0.22);
+      }
+
+      /* Faint window chrome dots */
+      .preview-chrome {
+        position: absolute;
+        top: 14px;
+        left: 16px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        z-index: 4;
+        opacity: 0.6;
+        transition: opacity 0.35s ease;
+      }
+
+      .preview-chrome span {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: rgba(182, 155, 114, 0.34);
+        border: 1px solid rgba(212, 188, 148, 0.22);
+      }
+
+      /* Floating hover badge */
+      .preview-badge {
+        position: absolute;
+        top: 14px;
+        right: 16px;
+        z-index: 4;
+        padding: 5px 11px;
+        border-radius: 999px;
+        border: 1px solid rgba(212, 188, 148, 0.38);
+        background: rgba(18, 16, 20, 0.78);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        font-family: var(--font-mono);
+        font-size: 9.5px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        color: var(--gold-bright);
+        opacity: 0;
+        transform: translateY(-4px);
+        transition:
+          opacity 0.32s var(--ease-silk),
+          transform 0.32s var(--ease-silk);
+        pointer-events: none;
+      }
+
+      .preview-box:hover .preview-badge {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      /* Miniature replica of NOESIS pomo inside the preview box */
+      .pomo-replica {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 24px 20px;
+        transform-origin: center center;
+        transition: transform 0.85s var(--ease-silk);
+      }
+
+      .rep-tabs {
+        display: inline-grid;
+        grid-template-columns: repeat(3, 1fr);
+        padding: 3px;
+        border-radius: 999px;
+        border: 1px solid rgba(182, 155, 114, 0.18);
+        background: rgba(0, 0, 0, 0.34);
+        margin-bottom: 24px;
+        gap: 2px;
+      }
+
+      .rep-tab {
+        padding: 5px 13px;
+        border-radius: 999px;
+        font-size: 9px;
+        font-weight: 500;
+        color: var(--muted-sand);
+        text-align: center;
+        white-space: nowrap;
+      }
+
+      .rep-tab.active {
+        background: linear-gradient(135deg, #c8ad82 0%, #b69b72 100%);
+        color: #12100d;
+        font-weight: 700;
+      }
+
+      .rep-mode-label {
+        font-family: var(--font-mono);
+        font-size: 7.5px;
+        letter-spacing: 0.24em;
+        color: rgba(154, 144, 130, 0.78);
+        margin-bottom: 8px;
+        text-transform: uppercase;
+      }
+
+      .rep-time {
+        font-family: var(--font-sans);
+        font-size: clamp(46px, 5.4vw, 68px);
+        font-weight: 300;
+        line-height: 0.96;
+        letter-spacing: -0.075em;
+        color: var(--soft-chalk);
+        font-variant-numeric: tabular-nums;
+        margin-bottom: 9px;
+      }
+
+      .rep-sessions {
+        font-size: 8.5px;
+        color: var(--muted-sand);
+        margin-bottom: 18px;
+      }
+
+      .rep-sessions strong {
+        color: var(--gold);
+        font-weight: 700;
+      }
+
+      .rep-progress-row {
+        width: 52%;
+        max-width: 240px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 20px;
+      }
+
+      .rep-progress-track {
+        flex: 1;
+        height: 3px;
+        border-radius: 999px;
+        background: rgba(182, 155, 114, 0.18);
+        overflow: hidden;
+      }
+
+      .rep-progress-pct {
+        font-family: var(--font-mono);
+        font-size: 7.5px;
+        color: var(--muted-sand);
+      }
+
+      .rep-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 13px;
+      }
+
+      .rep-icon-btn {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        border: 1px solid rgba(182, 155, 114, 0.24);
+        background: rgba(182, 155, 114, 0.06);
+        color: var(--muted-sand);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .rep-icon-btn svg {
+        width: 11px;
+        height: 11px;
+      }
+
+      .rep-start-btn {
+        height: 31px;
+        padding: 0 20px;
+        border-radius: 999px;
+        border: 1px solid #c8ad82;
+        background: linear-gradient(135deg, #c8ad82 0%, #b69b72 100%);
+        color: #12100d;
+        font-size: 9px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .rep-start-btn svg {
+        width: 9px;
+        height: 9px;
+        fill: currentColor;
+      }
+
+      .rep-caption {
+        font-size: 8.5px;
+        color: rgba(154, 144, 130, 0.85);
+      }
+
+      .rep-footer-note {
+        position: absolute;
+        right: 16px;
+        bottom: 12px;
+        font-family: var(--font-mono);
+        font-size: 6.5px;
+        letter-spacing: 0.12em;
+        color: rgba(154, 144, 130, 0.62);
+        text-transform: uppercase;
+      }
+
+      /* Cloned expanding preview box used for the shared-element transition */
+      .preview-box.is-expanding {
+        position: fixed !important;
+        margin: 0 !important;
+        max-width: none !important;
+        aspect-ratio: auto !important;
+        z-index: 10000;
+        cursor: default;
+        pointer-events: none;
+        transition:
+          top 0.85s var(--ease-silk),
+          left 0.85s var(--ease-silk),
+          width 0.85s var(--ease-silk),
+          height 0.85s var(--ease-silk),
+          border-radius 0.85s var(--ease-silk),
+          border-color 0.6s ease,
+          box-shadow 0.85s var(--ease-silk),
+          transform 0.85s var(--ease-silk) !important;
+      }
+
+      .preview-box.is-expanding .preview-chrome,
+      .preview-box.is-expanding .preview-badge {
+        opacity: 0 !important;
+      }
+
+      .preview-box.is-expanded .pomo-replica {
+        transform: scale(1.48);
+      }
+
+      /* Transition Out State */
+      body.transitioning .top-nav {
+        opacity: 0;
+        transform: translateY(-18px);
+        pointer-events: none;
+      }
+
+      body.transitioning .hero-section {
+        opacity: 0;
+        transform: translateX(-28px);
+        pointer-events: none;
+      }
+
+      body.transitioning .pomo-section {
+        border-left-color: transparent;
+      }
+
+      @media (max-width: 900px) {
+        .top-nav {
+          padding: 0 22px;
+          height: 64px;
         }
-        requestAnimationFrame(() => {
+        .nav-links {
+          gap: 16px;
+        }
+        .nav-link:not(.console) {
+          display: none;
+        }
+        .main-content {
+          grid-template-columns: 1fr;
+          grid-template-rows: auto 1fr;
+        }
+        .hero-section {
+          padding: 32px 24px 20px;
+        }
+        .hero-inner {
+          max-width: 100%;
+        }
+        .hero-eyebrow {
+          margin-bottom: 16px;
+        }
+        .hero-description {
+          margin-bottom: 24px;
+        }
+        .feature-strip {
+          max-width: 100%;
+          padding-top: 16px;
+        }
+        .platform-tag {
+          margin-top: 18px;
+        }
+        .pomo-section {
+          border-left: none;
+          border-top: 1px solid var(--border-subtle);
+          padding: 24px;
+        }
+        .preview-box {
+          max-width: 440px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="entry-veil" id="entryVeil" aria-hidden="true"></div>
+    <div class="ambient-glow"></div>
+    <div class="bg-detail"></div>
+
+    <div class="app-shell">
+      <header class="top-nav">
+        <div class="brand">
+          <div class="brand-word">
+            <span>NOESIS</span><span class="accent-word">pomo</span>
+          </div>
+        </div>
+        <nav class="nav-links">
+          <a href="NOESIS_pomodoro.html" class="nav-link launch-trigger"
+            >Timer</a
+          >
+          <a href="NOESIS_pomodoro.html" class="nav-link launch-trigger"
+            >Tasks</a
+          >
+          <a href="NOESIS_pomodoro.html" class="nav-link launch-trigger"
+            >Themes</a
+          >
+          <a href="NOESIS_pomodoro.html" class="nav-link launch-trigger"
+            >Workspace</a
+          >
+          <a href="NOESIS_pomodoro.html" class="nav-link console launch-trigger"
+            >Launch Studio</a
+          >
+        </nav>
+      </header>
+
+      <main class="main-content">
+        <section class="hero-section">
+          <div class="hero-inner">
+            <h1 class="hero-title">
+              Focus
+              <span class="title-sub">Just What You Need.</span>
+            </h1>
+            <p class="hero-description">
+              A curated Pomodoro focus studio with liquid glass themes, adaptive
+              typography, task management, and zero-distraction rhythm.
+            </p>
+            <div class="hero-cta-row">
+              <a
+                href="NOESIS_pomodoro.html"
+                class="btn-start launch-trigger"
+                id="startBtn"
+              >
+                <span>Initialize Timer</span>
+                <span class="btn-arrow">&rarr;</span>
+              </a>
+            </div>
+          </div>
+          <div class="platform-tag">NOESIS. Focus Timer &amp; Task Studio</div>
+        </section>
+
+        <section class="pomo-section" id="pomoSection">
+          <div
+            class="preview-box"
+            id="previewBox"
+            role="button"
+            tabindex="0"
+            aria-label="Enter NOESIS pomo"
+          >
+            <div class="preview-chrome" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </div>
+            <div class="preview-badge" aria-hidden="true">
+              Click to enter NOESIS pomo &#x2197;
+            </div>
+
+            <div class="pomo-replica">
+              <div class="rep-tabs">
+                <div class="rep-tab active">Focus</div>
+                <div class="rep-tab">Short break</div>
+                <div class="rep-tab">Long break</div>
+              </div>
+              <div class="rep-mode-label">FOCUS SESSION</div>
+              <div class="rep-time">25:00</div>
+              <div class="rep-sessions">
+                <strong>0</strong> sessions completed
+              </div>
+              <div class="rep-progress-row">
+                <div class="rep-progress-track"></div>
+                <span class="rep-progress-pct">0%</span>
+              </div>
+              <div class="rep-actions">
+                <div class="rep-icon-btn" aria-hidden="true">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M3 12a9 9 0 1 0 2.64-6.36L3 8" />
+                    <path d="M3 3v5h5" />
+                  </svg>
+                </div>
+                <div class="rep-start-btn" aria-hidden="true">
+                  <svg viewBox="0 0 20 20">
+                    <path
+                      d="M6 3.9c0-.7.8-1.1 1.4-.7l9 5.7a1.3 1.3 0 0 1 0 2.2l-9 5.7c-.6.4-1.4 0-1.4-.7V3.9Z"
+                    />
+                  </svg>
+                  <span>Start focus</span>
+                </div>
+                <div class="rep-icon-btn" aria-hidden="true">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="m5 5 10 7-10 7V5Z" />
+                    <path d="M19 5v14" />
+                  </svg>
+                </div>
+              </div>
+              <div class="rep-caption">
+                Find your rhythm. You&rsquo;ve got this.
+              </div>
+              <div class="rep-footer-note">NEXT LONG BREAK IN 4 SESSIONS</div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      (() => {
+        "use strict";
+
+        const navEntry = performance.getEntriesByType?.("navigation")?.[0];
+        const isBackForward = navEntry?.type === "back_forward";
+
+        function triggerEntryFade() {
+          if (isBackForward) {
+            document.body.classList.add("instant-entry");
+            return;
+          }
           requestAnimationFrame(() => {
-            document.body.classList.add('entered');
+            requestAnimationFrame(() => {
+              document.body.classList.add("entered");
+            });
           });
-        });
-      }
-
-      window.addEventListener('pageshow', (event) => {
-        if (event.persisted || isBackForward) {
-          document.body.classList.remove('transitioning');
-          document.body.classList.add('instant-entry');
-          const oldClone = document.getElementById('expandingPreviewClone');
-          if (oldClone) oldClone.remove();
-          previewBox.style.visibility = '';
         }
-      });
 
-      triggerEntryFade();
+        window.addEventListener("pageshow", (event) => {
+          if (event.persisted || isBackForward) {
+            document.body.classList.remove("transitioning");
+            document.body.classList.add("instant-entry");
+            const oldClone = document.getElementById("expandingPreviewClone");
+            if (oldClone) oldClone.remove();
+            previewBox.style.visibility = "";
+          }
+        });
 
-      const previewBox = document.getElementById('previewBox');
-      const launchTriggers = document.querySelectorAll('.launch-trigger');
-      let isTransitioning = false;
-      const TRANSITION_DURATION = 850;
+        triggerEntryFade();
 
-      function startTransition(e) {
-        if (e) e.preventDefault();
-        if (isTransitioning) return;
-        isTransitioning = true;
+        const previewBox = document.getElementById("previewBox");
+        const launchTriggers = document.querySelectorAll(".launch-trigger");
+        let isTransitioning = false;
+        const TRANSITION_DURATION = 850;
 
-        // Capture exact starting rectangle of the preview box
-        const rect = previewBox.getBoundingClientRect();
+        function startTransition(e) {
+          if (e) e.preventDefault();
+          if (isTransitioning) return;
+          isTransitioning = true;
 
-        // Clone preview box into fixed viewport layer for silky shared-element expansion
-        const clone = previewBox.cloneNode(true);
-        clone.id = 'expandingPreviewClone';
-        clone.classList.add('is-expanding');
-        clone.style.top = `${rect.top}px`;
-        clone.style.left = `${rect.left}px`;
-        clone.style.width = `${rect.width}px`;
-        clone.style.height = `${rect.height}px`;
-        clone.style.transform = 'none';
-        document.body.appendChild(clone);
+          // Capture exact starting rectangle of the preview box
+          const rect = previewBox.getBoundingClientRect();
 
-        // Hide the original box in the grid while clone expands
-        previewBox.style.visibility = 'hidden';
+          // Clone preview box into fixed viewport layer for silky shared-element expansion
+          const clone = previewBox.cloneNode(true);
+          clone.id = "expandingPreviewClone";
+          clone.classList.add("is-expanding");
+          clone.style.top = `${rect.top}px`;
+          clone.style.left = `${rect.left}px`;
+          clone.style.width = `${rect.width}px`;
+          clone.style.height = `${rect.height}px`;
+          clone.style.transform = "none";
+          document.body.appendChild(clone);
 
-        // Trigger layout-out fade for navbar, hero, and ambient dots
-        document.body.classList.add('transitioning');
+          // Hide the original box in the grid while clone expands
+          previewBox.style.visibility = "hidden";
 
-        // Animate clone to fill the entire viewport
-        requestAnimationFrame(() => {
+          // Trigger layout-out fade for navbar, hero, and ambient dots
+          document.body.classList.add("transitioning");
+
+          // Animate clone to fill the entire viewport
           requestAnimationFrame(() => {
-            clone.classList.add('is-expanded');
-            clone.style.top = '0px';
-            clone.style.left = '0px';
-            clone.style.width = '100vw';
-            clone.style.height = '100vh';
-            clone.style.borderRadius = '0px';
-            clone.style.borderColor = 'transparent';
-            clone.style.boxShadow = 'none';
+            requestAnimationFrame(() => {
+              clone.classList.add("is-expanded");
+              clone.style.top = "0px";
+              clone.style.left = "0px";
+              clone.style.width = "100vw";
+              clone.style.height = "100vh";
+              clone.style.borderRadius = "0px";
+              clone.style.borderColor = "transparent";
+              clone.style.boxShadow = "none";
+            });
           });
+
+          setTimeout(() => {
+            window.location.href = "NOESIS_pomodoro.html";
+          }, TRANSITION_DURATION + 40);
+        }
+
+        previewBox.addEventListener("click", startTransition);
+        previewBox.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            startTransition(e);
+          }
         });
 
-        setTimeout(() => {
-          window.location.href = 'NOESIS_pomodoro.html';
-        }, TRANSITION_DURATION + 40);
-      }
-
-      previewBox.addEventListener('click', startTransition);
-      previewBox.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          startTransition(e);
-        }
-      });
-
-      launchTriggers.forEach(el => el.addEventListener('click', startTransition));
-    })();
-  </script>
-</body>
+        launchTriggers.forEach((el) =>
+          el.addEventListener("click", startTransition),
+        );
+      })();
+    </script>
+  </body>
 </html>

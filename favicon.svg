@@ -1,6 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000" role="img" aria-label="Golden N Monogram">
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 1000 1000"
+  width="1000"
+  height="1000"
+  role="img"
+  aria-label="Golden N Monogram"
+>
   <defs>
-    <linearGradient id="gold-gradient" x1="180" y1="190" x2="820" y2="810" gradientUnits="userSpaceOnUse">
+    <linearGradient
+      id="gold-gradient"
+      x1="180"
+      y1="190"
+      x2="820"
+      y2="810"
+      gradientUnits="userSpaceOnUse"
+    >
       <stop offset="0%" stop-color="#F7DF88" />
       <stop offset="28%" stop-color="#DFB145" />
       <stop offset="52%" stop-color="#FCE89C" />
@@ -9,12 +23,11 @@
     </linearGradient>
   </defs>
 
-  
   <rect width="1000" height="1000" fill="#0B0E14" />
 
   <g fill="url(#gold-gradient)">
-    
-    <path d="
+    <path
+      d="
       M 180 190
       L 326 190
       L 628 492
@@ -38,9 +51,9 @@
       L 372 810
       L 180 810
       Z
-    " />
+    "
+    />
 
-    
     <circle cx="654" cy="220" r="34" />
   </g>
 </svg>
