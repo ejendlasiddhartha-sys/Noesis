@@ -2,18 +2,33 @@
 .DS_Store
 Thumbs.db
 Desktop.ini
+desktop.ini
+$RECYCLE.BIN/
+System Volume Information/
 
 # Local editor/workspace settings
 .vscode/
 .idea/
 *.swp
 *.swo
+*.sublime-workspace
+*.code-workspace
 
 # Dependencies and generated build output
 node_modules/
 dist/
 build/
 coverage/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cache/
+.vite/
+.parcel-cache/
+.next/
+.nuxt/
+out/
+target/
 
 # Logs and temporary files
 *.log
@@ -22,10 +37,17 @@ yarn-debug.log*
 pnpm-debug.log*
 *.tmp
 *.temp
+*.bak
+*.backup
+*~
 
 # Python local tooling/cache
 __pycache__/
 *.py[cod]
+*.egg-info/
+.tox/
+.nox/
+.ipynb_checkpoints/
 .venv/
 venv/
 
@@ -33,6 +55,55 @@ venv/
 .env
 .env.*
 !.env.example
+!.env.template
+*.env
+credentials*.json
+secrets*.json
+service-account*.json
+firebase-adminsdk*.json
+.npmrc
+.yarnrc
+.pypirc
+
+# Private keys, certificates, and authentication material
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+id_rsa
+id_rsa.*
+id_ed25519
+id_ed25519.*
+.ssh/
+.aws/
+.azure/
+.gcloud/
+.config/gcloud/
+
+# Local databases, dumps, and backups
+*.sqlite
+*.sqlite3
+*.db
+*.mdb
+*.sql.gz
+*.dump
+
+# Archives and downloadable release bundles
+*.zip
+*.7z
+*.rar
+*.tar
+*.tar.gz
+*.tgz
+
+# Compiled and executable artifacts
+*.exe
+*.dll
+*.so
+*.dylib
+*.class
 
 # Root-level scratch notes/task capture
 /Errors.txt
