@@ -1,53 +1,56 @@
-# JUST
+# NOESIS Studio
 
-JUST is a collection of standalone browser-based tools and interactive experiences. The pages are plain HTML, CSS, and JavaScript; there is no shared application framework, package manifest, or build step.
+A set of browser-based tools for learning, building and focusing: graphing, circuit simulation, coding, notes, a focus timer, 3D physics and anatomy labs, and a voice assistant.
 
-## Applications
+Everything is plain HTML, CSS and JavaScript. There is no build step and nothing to install.
 
-| Page | Description |
-| --- | --- |
-| [`main_page.html`](./main_page.html) | Landing hub for the Graph, Simulate, Compile, Pomo, and Notes experiences. |
-| [`JUST_graph.html`](./JUST_graph.html) | 2D and 3D mathematical graphing and visualization. |
-| [`JUST_simulate.html`](./JUST_simulate.html) | Interactive circuit-building and simulation workspace. |
-| [`JUST_compile.html`](./JUST_compile.html) | Browser-based code editor and compiler playground. |
-| [`JUST_pomodoro.html`](./JUST_pomodoro.html) | Focus timer and task manager. |
-| [`JUST_note.html`](./JUST_note.html) | Notes, editing, and sketching workspace. |
-| [`JUST_physics.html`](./JUST_physics.html) | Interactive 3D modern-physics laboratory. |
-| [`Noesis_Biology.html`](./Noesis_Biology.html) | Interactive anatomy viewer with procedural systems and the Écorché GLB model. |
+## Quick start
 
-The `*_landing.html` pages are promotional/interactive entry pages for the corresponding workspaces. Physics and Biology are currently standalone pages rather than cards in the main hub.
-
-## Run locally
-
-Serve the project directory over HTTP (rather than opening the pages with `file://`). For example, from the project root in PowerShell:
-
-```powershell
-python -m http.server 8000
+```bash
+git clone https://github.com/ejendlasiddhartha-sys/Noesis.git
+cd Noesis
+python3 -m http.server 8000
 ```
 
-Then open:
+Then open <http://localhost:8000/Main_page.html>.
 
-- <http://localhost:8000/main_page.html>
-- <http://localhost:8000/Noesis_Biology.html>
-- <http://localhost:8000/JUST_physics.html>
+Python only serves the files, so any static server works. Opening pages directly with `file://` can break model and file loading.
 
-Python is used here only as a convenient static file server. No `pip`, `npm`, or build command is required. Stop the server with `Ctrl+C`.
+## What's inside
 
-## External resources and storage
+| Tool | File | What it does |
+| --- | --- | --- |
+| Hub | [`Main_page.html`](./Main_page.html) | Starting point for the studio |
+| Graph | [`NOESIS_graph.html`](./NOESIS_graph.html) | 2D and 3D math visualization |
+| Simulate | [`NOESIS_simulate.html`](./NOESIS_simulate.html) | Circuit building and simulation |
+| Compile | [`NOESIS_compile.html`](./NOESIS_compile.html) | Multi-language code editor and runner |
+| Notes | [`NOESIS_note.html`](./NOESIS_note.html) | Writing and sketching |
+| Pomo | [`NOESIS_pomodoro.html`](./NOESIS_pomodoro.html) | Focus timer and tasks |
+| Physics | [`NOESIS_physics.html`](./NOESIS_physics.html) | 3D modern physics lab |
+| Biology | [`NOESIS_biology.html`](./NOESIS_biology.html) | 3D human anatomy viewer |
+| AXON | [`NOESIS_AXON.html`](./NOESIS_AXON.html) | Voice and text assistant |
 
-- Several pages load libraries and fonts from CDNs; an internet connection is required for those resources.
-- The Biology viewer uses Three.js r128, GLTFLoader, and Anime.js 3.2.2 from CDNs. Keep [`ecorche.glb`](./ecorche.glb), [`ecorche.structures.json`](./ecorche.structures.json), and [`ECORCHE_ATTRIBUTION.md`](./ECORCHE_ATTRIBUTION.md) alongside `Noesis_Biology.html`; the viewer requests these files by their root-relative names.
-- The Compile page can use remote code-execution services, and lazily loads Pyodide for supported Python workflows.
-- Some tools store preferences or user-created content in browser `localStorage` or IndexedDB. This project has no application server or centralized data store.
+Graph, Simulate, Compile, Notes and Pomo also have `*_landing.html` intro pages. Biology and AXON are opened by their own URLs.
 
-## Anatomy model status
+## AXON
 
-The included Écorché collection is a male anatomy model. The current files do not include a female model or a validated skin layer; the UI marks these assets as pending rather than substituting another anatomy. The model attribution file describes the source datasets and applicable terms. Review that file and include all required notices/license texts before redistributing the model.
+AXON takes typed or spoken commands and can drive the other tools. [`noesis-bridge.js`](./noesis-bridge.js) connects them over a `BroadcastChannel`, so keep the tabs in the same browser and on the same origin.
 
-## Before publishing
+- **Local AI (optional):** click to load Llama 3.2 1B, which runs in the browser through WebLLM. It needs WebGPU and downloads the model on first use.
+- **macOS actions:** opening apps, running Apple Shortcuts and preparing WhatsApp messages work only from `localhost` or `file://`, and are controlled by a permissions checklist.
+- **Voice privacy:** speech recognition is provided by the browser and may send audio to the browser vendor's servers.
+- **Contacts:** you can add them in the app, or in a `local-contacts.json` file of `"name": "phone number"` pairs. Never commit that file.
 
-- This checkout has no root-level project `LICENSE`; do not assume that the complete application is MIT-licensed or otherwise open-source. Choose and add a project license only if its authors have approved one.
-- [`ECORCHE_ATTRIBUTION.md`](./ECORCHE_ATTRIBUTION.md) refers to upstream paths such as `model/`, `tools/`, and `LICENSES/` that are not present in this checkout. Reconcile those references and ensure the required model license materials accompany any public distribution.
-- Several pages reference `favicon.svg`, but that file is not currently present.
-- The main hub contains lowercase Pomodoro/Notes `data-target` names that differ in case from the files on disk. Case-sensitive static hosts may not resolve those routes correctly.
-- There is no automated test suite or build pipeline in the current folder.
+## Network and data
+
+- Libraries, fonts and models load from CDNs and external hosts, so you need an internet connection.
+- Compile runs some languages in the browser and sends others to remote services (Wandbox or Judge0). Don't run code containing secrets. A Judge0 API key can be entered in the app.
+- Preferences and your work are kept in browser storage. Clearing site data may delete them, so export anything important.
+
+## Anatomy model
+
+The Biology viewer uses `ecorche.glb` and `ecorche.structures.json`; keep both beside the HTML file. The model is derived from BodyParts3D and Z-Anatomy and released under CC BY-SA 4.0. See [`ECORCHE_ATTRIBUTION.md`](./ECORCHE_ATTRIBUTION.md) for credits and required notices.
+
+## License
+
+Code is released under the [MIT License](./LICENSE). The anatomy model has its own license, described above.
