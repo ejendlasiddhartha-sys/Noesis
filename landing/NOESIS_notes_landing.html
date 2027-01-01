@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>NOESIS notes</title>
-    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -443,7 +443,7 @@
         transform: translateY(0);
       }
 
-      /* Full 1:1 replica of NOESIS_note.html scaled to fit preview-box */
+      /* Full 1:1 replica of ../apps/NOESIS_note.html scaled to fit preview-box */
       .live-stage {
         position: absolute;
         top: 0;
@@ -472,7 +472,7 @@
         opacity: 0.3;
       }
 
-      /* Exact NOESIS_note.html Topbar (52px) */
+      /* Exact ../apps/NOESIS_note.html Topbar (52px) */
       .jn-topbar {
         position: relative;
         z-index: 2;
@@ -581,7 +581,7 @@
         stroke-linejoin: round;
       }
 
-      /* Exact NOESIS_note.html Workspace */
+      /* Exact ../apps/NOESIS_note.html Workspace */
       .jn-workspace {
         position: relative;
         z-index: 2;
@@ -897,13 +897,13 @@
           <span>NOESIS</span><span class="accent-word">notes</span>
         </div>
         <nav class="nav-links">
-          <a href="NOESIS_note.html" class="nav-link launch-trigger">Editor</a>
-          <a href="NOESIS_note.html" class="nav-link launch-trigger"
+          <a href="../apps/NOESIS_note.html" class="nav-link launch-trigger">Editor</a>
+          <a href="../apps/NOESIS_note.html" class="nav-link launch-trigger"
             >Markdown</a
           >
-          <a href="NOESIS_note.html" class="nav-link launch-trigger">Sketch</a>
-          <a href="NOESIS_note.html" class="nav-link launch-trigger">Themes</a>
-          <a href="NOESIS_note.html" class="nav-link console launch-trigger"
+          <a href="../apps/NOESIS_note.html" class="nav-link launch-trigger">Sketch</a>
+          <a href="../apps/NOESIS_note.html" class="nav-link launch-trigger">Themes</a>
+          <a href="../apps/NOESIS_note.html" class="nav-link console launch-trigger"
             >Launch Studio</a
           >
         </nav>
@@ -924,7 +924,7 @@
               Markdown preview.
             </p>
             <a
-              href="NOESIS_note.html"
+              href="../apps/NOESIS_note.html"
               class="btn-start launch-trigger"
               id="startBtn"
             >
@@ -947,7 +947,7 @@
               Click to enter NOESIS notes &#x2197;
             </div>
 
-            <!-- Pixel-accurate 1:1 viewport replica of NOESIS_note.html -->
+            <!-- Pixel-accurate 1:1 viewport replica of ../apps/NOESIS_note.html -->
             <div class="live-stage" id="liveStage" aria-hidden="true">
               <div class="jn-topbar">
                 <div class="jn-left">
@@ -1244,7 +1244,7 @@
           if (isTransitioning || !previewBox) return;
 
           const targetHref =
-            e?.currentTarget?.getAttribute("href") || "NOESIS_note.html";
+            e?.currentTarget?.getAttribute("href") || "../apps/NOESIS_note.html";
           isTransitioning = true;
 
           const rect = previewBox.getBoundingClientRect();

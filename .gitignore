@@ -108,3 +108,9 @@ id_ed25519.*
 # Root-level scratch notes/task capture
 /Errors.txt
 /New Text Document.txt
+
+# Private WhatsApp contacts
+local-contacts.json
+
+#Axon Console
+axon-console.txt

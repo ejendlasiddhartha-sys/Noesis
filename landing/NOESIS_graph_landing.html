@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>NOESIS graph — Simulate Everything</title>
-    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -49,7 +49,7 @@
         -webkit-font-smoothing: antialiased;
       }
 
-      /* Continuation fade-in veil from index.html transition */
+      /* Continuation fade-in veil from ../Main_page.html transition */
       .entry-veil {
         position: fixed;
         inset: 0;
@@ -72,7 +72,7 @@
         visibility: hidden;
       }
 
-      /* Subtle premium golden ambient glow matching NOESIS_graph.html */
+      /* Subtle premium golden ambient glow matching ../apps/NOESIS_graph.html */
       .ambient-glow {
         position: fixed;
         inset: 0;
@@ -415,7 +415,7 @@
         border-top: 1px solid rgba(182, 155, 114, 0.12);
       }
 
-      /* Transition Out State — Syncs Directly Into NOESIS_graph.html */
+      /* Transition Out State — Syncs Directly Into ../apps/NOESIS_graph.html */
       body.transitioning .top-nav {
         opacity: 0;
         transform: translateY(-18px);
@@ -483,15 +483,15 @@
           <span>NOESIS</span><span class="accent-word">graph</span>
         </div>
         <nav class="nav-links">
-          <a href="NOESIS_graph.html" class="nav-link launch-trigger"
+          <a href="../apps/NOESIS_graph.html" class="nav-link launch-trigger"
             >Simulations</a
           >
-          <a href="NOESIS_graph.html" class="nav-link launch-trigger">Graphs</a>
-          <a href="NOESIS_graph.html" class="nav-link launch-trigger"
+          <a href="../apps/NOESIS_graph.html" class="nav-link launch-trigger">Graphs</a>
+          <a href="../apps/NOESIS_graph.html" class="nav-link launch-trigger"
             >Workspace</a
           >
-          <a href="NOESIS_graph.html" class="nav-link launch-trigger">Docs</a>
-          <a href="NOESIS_graph.html" class="nav-link console launch-trigger"
+          <a href="../apps/NOESIS_graph.html" class="nav-link launch-trigger">Docs</a>
+          <a href="../apps/NOESIS_graph.html" class="nav-link console launch-trigger"
             >Console</a
           >
         </nav>
@@ -508,7 +508,7 @@
             designed with quiet restraint and uncompromising precision.
           </p>
           <a
-            href="NOESIS_graph.html"
+            href="../apps/NOESIS_graph.html"
             class="btn-start launch-trigger"
             id="startBtn"
           >
@@ -983,7 +983,7 @@
           document.body.classList.add("transitioning");
 
           setTimeout(() => {
-            window.location.href = "NOESIS_graph.html";
+            window.location.href = "../apps/NOESIS_graph.html";
           }, TRANSITION_DURATION + 90);
         }
 

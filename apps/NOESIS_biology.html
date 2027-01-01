@@ -4,7 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0c0b0d" />
-  <title>JUST bio — Interactive 3D Human Biology</title>
+  <title>NOESIS bio — Interactive 3D Human Biology</title>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -13,7 +14,7 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
   <style>
     /* =========================================================
-       1. UNIFIED JUST DESIGN TOKENS & 4-THEME SYSTEM
+       1. UNIFIED NOESIS DESIGN TOKENS & 4-THEME SYSTEM
        ========================================================= */
     :root {
       color-scheme: dark;
@@ -225,7 +226,7 @@
     }
 
     /* =========================================================
-       3. TOP BAR (52px UNIFIED JUST SUITE)
+       3. TOP BAR (52px UNIFIED NOESIS SUITE)
        ========================================================= */
     .topbar {
       position: fixed;
@@ -986,7 +987,7 @@
   <!-- TOP BAR -->
   <header class="topbar glass">
     <div class="top-left">
-      <div class="brand">JUST <span>bio</span></div>
+      <div class="brand">NOESIS <span>bio</span></div>
       <button class="icon-btn active" id="toggleSidebarBtn" title="Toggle Anatomy Explorer" aria-label="Toggle Sidebar">
         <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg>
       </button>
@@ -1254,7 +1255,7 @@
     <div class="hud-pill glass" id="hudPill">
       <strong id="hudSystem">OVERVIEW</strong> · Click to inspect · Double-tap to isolate &amp; reveal internals · Drag to orbit
     </div>
-    <a class="model-credit" href="ECORCHE_ATTRIBUTION.md" target="_blank" rel="noreferrer">
+    <a class="model-credit" href="../ECORCHE_ATTRIBUTION.md" target="_blank" rel="noreferrer">
       Open model: Écorché / BodyParts3D / Z-Anatomy · CC BY-SA 4.0
     </a>
   </div>
@@ -1277,10 +1278,10 @@
       const SYSTEM_DATA = {
         overview: {
           title: "Human Body Overview",
-          summary: "Unified 3D anatomical view layering the Skeletal, Nervous, Cardiac, and Muscular systems. Click or double-tap any system to zoom directly into its isolated view, or adjust layer transparency sliders to inspect internal structures.",
+          summary: "Unified 3D anatomical view layering the Skeletal, Nervous, Cardiac, and Muscular systems. Click or double-tap any system to zoom directly into its isolated view, or adNOESIS layer transparency sliders to inspect internal structures.",
           table: [
             ["Skeletal", "206 adult bones; narrower heart-shaped pelvic inlet (<70° subpubic angle), larger brow ridge, Q-angle ~12°.", "206 adult bones; wider oval pelvic inlet (>80–90° subpubic angle), smoother frontal bone, Q-angle ~15–18°."],
-            ["Nervous", "~8–11% larger total volume scaling with body size; larger SDN-POA/INAH-3; microglial neuropathic pain pathways.", "Higher adjusted gray-to-white ratio & cortical thickness; higher baseline vagal tone (HRV); T-cell pain signaling."],
+            ["Nervous", "~8–11% larger total volume scaling with body size; larger SDN-POA/INAH-3; microglial neuropathic pain pathways.", "Higher adNOESISed gray-to-white ratio & cortical thickness; higher baseline vagal tone (HRV); T-cell pain signaling."],
             ["Cardiac", "20–30% greater LV mass; resting HR ~70–72 bpm; shorter QTc (~450 ms upper normal).", "Smaller heart & coronary diameter; resting HR ~74–78 bpm; longer QTc (~460–470 ms); estrogenic NO vasodilation."],
             ["Muscular", "~35–40% more total skeletal muscle mass; larger Type II fast-twitch CSA; higher absolute upper-body strength.", "Greater proportion of Type I slow-twitch oxidative area; superior fatigue resistance; identical specific tension per unit area."]
           ]
@@ -1301,7 +1302,7 @@
           title: "Nervous System",
           summary: "Rapid electrochemical communication network divided into the CNS (brain protected by dura, arachnoid, and pia mater + CSF; spinal cord extending to L1–L2) and PNS (12 cranial nerves incl. vagus CN X; 31 spinal nerves: 8C, 12T, 5L, 5S, 1Co; Somatic, Autonomic Sympathetic T1–L2 norepinephrine vs Parasympathetic CN III/VII/IX/X & S2–S4 acetylcholine, and Enteric).",
           table: [
-            ["Volume & Scaling", "~8–11% larger total intracranial/brain volume scaling with body size.", "Slightly higher gray-to-white matter ratio and cortical thickness when adjusted for volume."],
+            ["Volume & Scaling", "~8–11% larger total intracranial/brain volume scaling with body size.", "Slightly higher gray-to-white matter ratio and cortical thickness when adNOESISed for volume."],
             ["Regional Dimorphism", "Larger hypothalamic SDN-POA / INAH-3 and bed nucleus of stria terminalis (BNST).", "Distinct neuroendocrine regulation within hypothalamic and limbic nuclei."],
             ["Pain & Nociception", "Greater microglial involvement in neuropathic pain pathways.", "Lower pain thresholds; T-cell-mediated pain pathways and estrogenic opioid receptor modulation."],
             ["Autonomic Tone", "Lower resting vagal tone and higher resting muscle sympathetic nerve activity.", "Higher baseline parasympathetic (vagal) tone reflected in higher heart rate variability (HRV)."]
@@ -1384,7 +1385,7 @@
           {
             id: "nv_parietal", name: "Parietal Lobe", division: "CNS · Cerebrum", color: "#dfa08c",
             desc: "Superior-posterior cerebral cortex integrating somatosensory input (touch, temperature, pain, proprioception) and spatial orientation.",
-            specs: ["Contains primary somatosensory cortex (postcentral gyrus)", "Females often exhibit slightly greater adjusted cortical thickness"],
+            specs: ["Contains primary somatosensory cortex (postcentral gyrus)", "Females often exhibit slightly greater adNOESISed cortical thickness"],
             focus: { tx: 0, ty: 1.32, tz: -0.15, radius: 1.45, phi: 1.2, alpha: 0.7 }
           },
           {
@@ -1566,7 +1567,7 @@
          2. APPLICATION STATE & CAMERA CONTROLLER
          ========================================================= */
       const MODEL_COLLECTIONS = {
-        male: { glb: "ecorche.glb", metadata: "ecorche.structures.json" },
+        male: { glb: "../assets/anatomy/ecorche.glb", metadata: "../assets/anatomy/ecorche.structures.json" },
         female: null
       };
 
@@ -3577,7 +3578,7 @@
           updateCardiacMetrics();
           animate(performance.now());
         } catch (err) {
-          console.error("JUST bio initialization error:", err);
+          console.error("NOESIS bio initialization error:", err);
         }
       };
     })();

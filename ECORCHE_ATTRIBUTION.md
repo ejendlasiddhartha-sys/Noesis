@@ -25,7 +25,7 @@ The Z-Anatomy meshes were taken from the glTF export published by the BodyExplor
 
 ## Changes made to the source data
 
-The model in `model/` differs from the sources in these ways. [`tools/`](tools/README.md) reproduces them all from the original files.
+The model files differ from the sources in these ways. The build scripts that reproduce these changes are not included in this repository.
 
 1. **Selection.** About 575 BodyParts3D meshes are kept: bones, cartilages, teeth, sclera and cornea, and skeletal muscles. Vessels, nerves, organs, ligaments and skin are dropped. The Z-Anatomy structures listed above are added.
 2. **Coordinates.** The data is converted from millimetres in the BodyParts3D frame to metres, Y up, the figure facing +Z, soles on y = 0.
@@ -39,7 +39,7 @@ The model in `model/` differs from the sources in these ways. [`tools/`](tools/R
 
 ## Licence of this work
 
-- Model files (`model/ecorche.glb`, `model/ecorche.meshopt.glb`, `model/ecorche.structures.json`, `docs/preview.jpg`): **CC BY-SA 4.0**, full text in [LICENSES/CC-BY-SA-4.0.txt](LICENSES/CC-BY-SA-4.0.txt).
-- Code (`index.html`, `tools/`): **MIT**, full text in [LICENSES/MIT.txt](LICENSES/MIT.txt).
+- Model files ([`ecorche.glb`](assets/anatomy/ecorche.glb), [`ecorche.structures.json`](assets/anatomy/ecorche.structures.json)): **CC BY-SA 4.0**, full text in [LICENSES/CC-BY-SA-4.0.txt](LICENSES/CC-BY-SA-4.0.txt).
+- NOESIS code, including the viewer in [`NOESIS_biology.html`](apps/NOESIS_biology.html): **MIT**, see [LICENSE](LICENSE).
 
 There is no warranty for either. This is not a medical device and must not be used for diagnosis or treatment.
